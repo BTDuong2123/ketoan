@@ -27,7 +27,7 @@ export function SpreadsheetAiPage() {
 
   return (
     <>
-      <PageHeader title="Bảng tính AI" code="TI01" subtitle="Phân tích số liệu kế toán trong bảng tính có trợ lý AI" helpKey="bang-tinh-ai"
+      <PageHeader title="Bảng tính AI" code="TI01" subtitle="Phân tích số liệu kế toán trong bảng tính có trợ lý AI" helpKey="ai-spreadsheet"
         actions={<Button onClick={copyTsv} disabled={!ds.data}><Copy size={16} /> Sao chép số liệu</Button>} />
       <Card style={{ marginBottom: 14 }}>
                   <div className="filters" style={{ borderBottom: 0 }}>

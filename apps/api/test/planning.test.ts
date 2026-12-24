@@ -62,10 +62,10 @@ describe('Định mức chi phí', () => {
     expect((await call(ctx, 'GET', `/api/v1/cost-norms?period=${nextMonth}`)).body.data).toHaveLength(2);
 
     const rep = (await call(ctx, 'GET', `/api/v1/reports/cost-vs-norm?from=${m}&to=${m}`)).body.data.rows;
-    const dien = rep.find((r: { branchCode: string; costItemCode: string }) => r.branchCode === 'CN01' && r.costItemCode === 'KM-DIEN');
-    expect(dien).toMatchObject({ norm: 3000000, actual: 4000000, diff: 1000000, over: true, costItemName: 'Tiền điện' });
-    const nuoc = rep.find((r: { branchCode: string; costItemCode: string }) => r.branchCode === '' && r.costItemCode === 'KM-NUOC');
-    expect(nuoc).toMatchObject({ norm: 2000000, actual: 1500000, diff: -500000, over: false, pct: 75 });
+    const electricity = rep.find((r: { branchCode: string; costItemCode: string }) => r.branchCode === 'CN01' && r.costItemCode === 'KM-DIEN');
+    expect(electricity).toMatchObject({ norm: 3000000, actual: 4000000, diff: 1000000, over: true, costItemName: 'Tiền điện' });
+    const water = rep.find((r: { branchCode: string; costItemCode: string }) => r.branchCode === '' && r.costItemCode === 'KM-NUOC');
+    expect(water).toMatchObject({ norm: 2000000, actual: 1500000, diff: -500000, over: false, pct: 75 });
   });
 
   it('định mức theo bộ phận: so với chi phí của bộ phận đó; "mọi bộ phận" so với tổng; bộ phận lạ bị từ chối', async () => {

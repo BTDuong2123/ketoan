@@ -17,7 +17,7 @@ const OPEN_KEY = 'ketoan.sidenav.open';
 export function SideNav({ title, items, onCollapse, onResizeStart }: { title: React.ReactNode; items: MenuItem[]; onCollapse: () => void; onResizeStart?: (e: React.MouseEvent) => void }) {
   const location = useLocation();
   const { isPinned, toggle: togglePin } = usePins();
-  const [open, setOpen] = useState<string[]>(() => readLocal<string[]>(OPEN_KEY, ['nghiep-vu']));
+  const [open, setOpen] = useState<string[]>(() => readLocal<string[]>(OPEN_KEY, ['operations']));
   const active = (path?: string) => Boolean(path && (path === '/' ? location.pathname === '/' : location.pathname === path || location.pathname.startsWith(`${path}/`)));
 
   // Mở sẵn nhóm chứa màn đang xem.

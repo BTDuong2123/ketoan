@@ -1,9 +1,9 @@
 /** Khối tên, mã, phân loại của form mặt hàng. */
 import { Field, Button } from '@/components/ui';
 import { ListPicker } from '@/components/pickers';
-import { SKU_SUFFIXES } from '@ketoan/contracts/mua-hang';
+import { SKU_SUFFIXES } from '@ketoan/contracts/purchasing';
 import type { SkuPreview } from './product-form-common';
-import { MaHangGiaiThich, MaHangCha } from './ProductCodeFields';
+import { SkuExplanation, ParentSkuField } from './ProductCodeFields';
 import { type ClassKind, type FullProduct, parseNum } from './product-full-common';
 
 /** Khối tên, mã, phân loại của mặt hàng. */
@@ -45,10 +45,10 @@ export function ProductNameFields({ pick, v, pickGroup, skuErr, isNew, set, setS
               {isNew && <Button type="button" size="sm" onClick={() => void genSku(v.groupCode, true)} title="Lấy mã kế tiếp theo nhóm hàng đã chọn (thay mã đang có)">Sinh mã</Button>}
               <Button type="button" variant="help" size="sm" onClick={() => setHelp(true)} title="Quy tắc mã hàng, mã biến thể, cách kiểm tra">?</Button>
             </div>
-            <MaHangGiaiThich sku={v.sku} hint={skuHint} auto={skuAuto} isNew={isNew} />
+            <SkuExplanation sku={v.sku} hint={skuHint} auto={skuAuto} isNew={isNew} />
           </Field>
           <Field label="Barcode" hint="Nhiều mã cách nhau dấu /"><input className="input mono" value={v.barcode} onChange={(e) => set({ barcode: e.target.value })} /></Field>
-          <MaHangCha sku={v.sku} isNew={isNew} value={v.parentSku ?? null} onChange={(parentSku) => set({ parentSku })} />
+          <ParentSkuField sku={v.sku} isNew={isNew} value={v.parentSku ?? null} onChange={(parentSku) => set({ parentSku })} />
           <Field label="Tên hàng (*)" full><input className="input" value={v.name} onChange={(e) => set({ name: e.target.value })} /></Field>
           {(() => {
             // Có nhóm hàng và ngành / nhãn khớp cây nhóm: chỉ hiện (một chỗ khai — nhóm hàng); chưa khớp thì vẫn chọn tay được.

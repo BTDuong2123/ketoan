@@ -42,13 +42,13 @@ export function ManualVoucherForm(props: ManualVoucherFormProps) {
       onSave={() => doSave(false)} onSaveNew={() => doSave(true)} printSlot={<PrintButton bare screen={VOUCHER_SCREEN['manual']} templates={VOUCHER_TEMPLATES['manual']} disabled={!existing} getDocs={(): PrintSheet[] => (existing ? [{ type: 'manual', docNo: existing.docNo, voucher: existing.payload, signatures, branchName: branches?.find((b) => b.code === existing.payload.branchCode)?.name ?? existing.payload.branchCode }] : [])} />} onExport={exportRows} onDelete={doDelete} onClose={onClose}
       error={error} readOnlyText={readOnlyReason(existing, { external: false })}
     >
-          <div className="vf-head-grid vf-head-grid-3">
+          <div className="voucher-form-head-grid voucher-form-head-grid-3">
             <L c={1} r={1} req>Số chứng từ</L>
             <C c={1} r={1}><input className="input mono" value={h.docNo} disabled={dis || Boolean(existing)} placeholder="Tự cấp khi ghi" onChange={(e) => set({ docNo: e.target.value })} /></C>
             <L c={1} r={2} req>Ngày chứng từ</L>
             <C c={1} r={2}><input type="date" className="input" style={{ fontWeight: 700 }} value={h.docDate} disabled={dis} onChange={(e) => set({ docDate: e.target.value })} /></C>
             <L c={1} r={3}>Diễn giải</L>
-            <div className="vf-cell" style={{ gridColumn: '2 / 5', gridRow: 3 }}><input className="input" value={h.description} disabled={dis} onChange={(e) => set({ description: e.target.value })} /></div>
+            <div className="voucher-form-cell" style={{ gridColumn: '2 / 5', gridRow: 3 }}><input className="input" value={h.description} disabled={dis} onChange={(e) => set({ description: e.target.value })} /></div>
 
             <L c={2} r={1}>Lý do</L>
             <C c={2} r={1}><ListPicker items={reasonList.map((r) => ({ code: r.code, name: r.name }))} value={h.reasonCode} disabled={dis} onChange={(v) => set({ reasonCode: v })} /></C>
@@ -66,24 +66,24 @@ export function ManualVoucherForm(props: ManualVoucherFormProps) {
             <C c={3} r={3}><BranchPicker activeOnly value={branchCode} disabled={dis || Boolean(existing)} onChange={(c) => set({ branchCode: c })} /></C>
           </div>
 
-          <div className="vf-toolbar vf-sub">
+          <div className="voucher-form-toolbar voucher-form-sub">
             <button disabled={dis} onClick={addRow}><Plus size={15} className="text-ok" /> Thêm chi tiết phiếu</button>
             <button disabled={dis || activeKey === null} onClick={() => removeRow(activeKey)}><X size={15} className="text-bad" /> Xóa chi tiết phiếu</button>
           </div>
           <ManualVoucherLines rows={rows} activeKey={activeKey} setActiveKey={setActiveKey} dis={dis} removeRow={removeRow} setRow={setRow} addRow={addRow} money2={money2} existing={existing} taxCodes={taxCodes} text={text} dim={dim} employees={employees} departments={departments} contracts={contracts} costItems={costItems} totalCredit={totalCredit} totalDebit={totalDebit} />
 
-          <div className="vf-toolbar vf-sub">
+          <div className="voucher-form-toolbar voucher-form-sub">
             <button disabled={dis || !active} onClick={addCounter}><Plus size={15} className="text-ok" /> Thêm chi tiết phiếu</button>
             <button disabled={dis || activeCounter === null} onClick={() => removeCounter(activeCounter)}><X size={15} className="text-bad" /> Xóa chi tiết phiếu</button>
             <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>
               {active ? <>Tài khoản đối ứng của dòng <b className="mono">{active.account || '…'}</b> {amountOf(active) ? <>({sideOf(active) === 'debit' ? 'PS Nợ' : 'PS Có'} {money(amountOf(active))}{parseAmount(active.taxAmount) ? <> + thuế {money(parseAmount(active.taxAmount))} = {money(needOf(active))}</> : null})</> : null}</> : 'Chọn một dòng ở lưới trên'}
             </span>
           </div>
-          <div className="vf-grid-wrap" style={{ maxHeight: '26vh', minHeight: 100 }}>
-            <table className="vf-grid">
+          <div className="voucher-form-grid-wrap" style={{ maxHeight: '26vh', minHeight: 100 }}>
+            <table className="voucher-form-grid">
               <thead>
                 <tr>
-                  <th className="vf-act" /><th style={{ minWidth: 90 }}>Tài khoản</th><th className="vf-act" />
+                  <th className="voucher-form-act" /><th style={{ minWidth: 90 }}>Tài khoản</th><th className="voucher-form-act" />
                   <th style={{ minWidth: 110 }}>{counterSide === 'credit' ? 'PS Có' : 'PS Nợ'}</th><th style={{ minWidth: 110 }}>Đối tượng</th>
                   <th style={{ minWidth: 100 }}>Nhân viên</th><th style={{ minWidth: 260 }}>Diễn giải</th><th style={{ minWidth: 100 }}>Bộ phận</th>
                   <th style={{ minWidth: 100 }}>Hợp đồng</th><th style={{ minWidth: 100 }}>Khoản mục</th>
@@ -92,9 +92,9 @@ export function ManualVoucherForm(props: ManualVoucherFormProps) {
               <tbody>
                 {active?.counters.map((c) => (
                   <tr key={c.key} className={activeCounter === c.key ? 'active' : undefined} onFocus={() => setActiveCounter(c.key)} onClick={() => setActiveCounter(c.key)}>
-                    <td className="vf-act"><button disabled={dis} title="Xóa" onClick={() => removeCounter(c.key)}><Trash2 size={14} className="text-bad" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Xóa" onClick={() => removeCounter(c.key)}><Trash2 size={14} className="text-bad" /></button></td>
                     <td><AccountPicker postingOnly hideName className="input mono" value={c.account} disabled={dis} onChange={(v) => setCounter(active.key, c.key, { account: v })} /></td>
-                    <td className="vf-act"><button disabled={dis} title="Thêm" onClick={addCounter}><Plus size={14} className="text-ok" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Thêm" onClick={addCounter}><Plus size={14} className="text-ok" /></button></td>
                     <td><input className="input num" inputMode="numeric" value={c.amount} disabled={dis} onChange={(e) => setCounter(active.key, c.key, { amount: e.target.value })} onBlur={() => setCounter(active.key, c.key, { amount: showAmount(c.amount) })} /></td>
                     <td><PartnerPicker activeOnly={!existing} hideName value={c.partner} disabled={dis} onChange={(v) => setCounter(active.key, c.key, { partner: v })} /></td>
                     <td>{dim(c.employee, employees, (v) => setCounter(active.key, c.key, { employee: v }))}</td>
@@ -108,7 +108,7 @@ export function ManualVoucherForm(props: ManualVoucherFormProps) {
               {active && (
                 <tfoot>
                   <tr>
-                    <td className="vf-act" /><td className="num">{active.counters.length}</td><td className="vf-act" />
+                    <td className="voucher-form-act" /><td className="num">{active.counters.length}</td><td className="voucher-form-act" />
                     <td className="num">{money(active.counters.reduce((s, c) => s + parseAmount(c.amount), 0), { blankZero: false })}</td>
                     <td colSpan={6} />
                   </tr>

@@ -55,7 +55,7 @@ function valueOf(s: ExportAdjustSheet, l: AdjLine): number {
   return Math.abs(l.cost ?? l.amountBeforeTax ?? 0);
 }
 /** Phân kho của phiếu: các mã kho trên dòng (trống = kho mặc định của chi nhánh), "Chi nhánh — kho mã · tên". */
-const khoText = (s: ExportAdjustSheet, ctx: PrintCtx) => `${ctx.branchName(s.branchCode)} — kho ${[...new Set(s.lines.map((l) => l.warehouseCode ?? ''))].map((c) => ctx.kho(s.branchCode, c || undefined)).filter((x, i, a) => a.indexOf(x) === i).join(', ') || ctx.kho(s.branchCode)}`;
+const warehouseText = (s: ExportAdjustSheet, ctx: PrintCtx) => `${ctx.branchName(s.branchCode)} — kho ${[...new Set(s.lines.map((l) => l.warehouseCode ?? ''))].map((c) => ctx.warehouse(s.branchCode, c || undefined)).filter((x, i, a) => a.indexOf(x) === i).join(', ') || ctx.warehouse(s.branchCode)}`;
 const reasonText = (s: ExportAdjustSheet) => [s.reasonCode && `${s.reasonCode}${s.reasonName ? ` — ${s.reasonName}` : ''}`, s.description].filter(Boolean).join('. ');
 
 /** Phiếu điều chỉnh giảm / tăng: bảng hàng có giá trị. */
@@ -67,7 +67,7 @@ function AdjustSheet({ s, ctx }: { s: ExportAdjustSheet; ctx: PrintCtx }) {
       <OrgHead ctx={ctx} branchCode={s.branchCode} />
       <Title title={up ? 'PHIẾU ĐIỀU CHỈNH TĂNG' : 'PHIẾU ĐIỀU CHỈNH GIẢM'} sub={s.label} date={s.docDate} no={s.docNo} />
       <Fields rows={[
-        ['Chi nhánh / kho', khoText(s, ctx)],
+        ['Chi nhánh / kho', warehouseText(s, ctx)],
         ['Lý do điều chỉnh', reasonText(s)],
         ...(s.partnerName ? [['Đối tượng', s.partnerName] as Row] : []),
         ...(s.employeeName ? [['Nhân viên', s.employeeName] as Row] : []),
@@ -82,7 +82,7 @@ function AdjustSheet({ s, ctx }: { s: ExportAdjustSheet; ctx: PrintCtx }) {
         { h: 'Thành tiền', w: 96, num: true, v: (l) => mb(valueOf(s, l)) },
         { h: 'Ghi chú', w: 100, v: (l) => l.note ?? '' },
       ]} foot={<tr><td colSpan={4} className="c">Cộng</td><td className="num">{qty(s.lines.reduce((a, l) => a + Math.abs(qtyOf(l)), 0))}</td><td /><td className="num">{m(total)}</td><td /></tr>} />
-      <div className="pd-words">Tổng giá trị (viết bằng chữ): <i>{words(total)}</i></div>
+      <div className="sheet-words">Tổng giá trị (viết bằng chữ): <i>{words(total)}</i></div>
       <Signs date={s.docDate} items={[{ title: 'Người lập phiếu' }, { title: 'Thủ kho' }, { title: 'Kế toán trưởng' }, { title: 'Giám đốc', note: '(Ký, họ tên, đóng dấu)' }]} />
       <Foot ctx={ctx} />
     </>
@@ -92,12 +92,12 @@ function AdjustSheet({ s, ctx }: { s: ExportAdjustSheet; ctx: PrintCtx }) {
 /** Phiếu xuất kho 02-VT (mẫu chung StockForm): giá xuất = giá vốn đã ghi sổ, Nợ / Có theo bút toán. */
 const stockOut = (s: ExportAdjustSheet, ctx: PrintCtx): StockData => ({
   dir: 'out', branchCode: s.branchCode, docNo: s.docNo, date: s.docDate, person: s.partnerName || s.employeeName, price: 'value',
-  reason: `${s.label}${reasonText(s) ? ` — ${reasonText(s)}` : ''}`, warehouse: khoText(s, ctx),
+  reason: `${s.label}${reasonText(s) ? ` — ${reasonText(s)}` : ''}`, warehouse: warehouseText(s, ctx),
   debit: s.debitAccounts.join(', '), credit: s.creditAccounts.join(', '),
   lines: s.lines.map((l) => { const q = Math.abs(qtyOf(l)); return { sku: l.sku, name: l.name, unit: l.unit, qty: q, actual: q, amount: valueOf(s, l) }; }),
 });
 
 export const EXPORT_ADJUST_TEMPLATES: PrintTemplate<ExportAdjustSheet>[] = [
   { id: 'dcg', name: 'Phiếu điều chỉnh giảm (tăng)', paper: 'A4', source: 'rptDieuChinhGiam.rpt, rptDieuChinhTang.rpt', render: (s, c) => <AdjustSheet s={s} ctx={c} /> },
-  { id: 'pxk', name: 'Phiếu xuất kho 02-VT', paper: 'A4', source: 'mẫu chuẩn', render: (s, c) => <StockForm s={stockOut(s, c)} ctx={c} /> },
+  { id: 'issue-note', name: 'Phiếu xuất kho 02-VT', paper: 'A4', source: 'mẫu chuẩn', render: (s, c) => <StockForm s={stockOut(s, c)} ctx={c} /> },
 ];

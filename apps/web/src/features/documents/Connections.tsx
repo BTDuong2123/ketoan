@@ -3,7 +3,7 @@
  *   ConnectionsModal — khai các hệ thống nguồn (đầu chuẩn của hệ thống bán hàng, WooCommerce…), thử kết nối;
  *   PullModal        — kéo chứng từ của các kết nối đang bật trong khoảng ngày về thẻ Chờ định khoản;
  *   useConnections   — danh sách kết nối (lọc theo Nguồn, tên nguồn trong bảng).
- * Đầu chuẩn hệ thống nguồn phải dựng: docs/cong-ket-noi.md.
+ * Đầu chuẩn hệ thống nguồn phải dựng: docs/connections.md.
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

@@ -59,7 +59,7 @@ export const ADDIN_ROUTES = [
 ];
 ```
 
-Mục menu lấy từ `manifest.menu` (API trả qua `/api/v1/system/addins`), tự hiện ở nhóm `menuParent`. Dùng `PageHeader` với `helpKey` và viết `docs/huong-dan/<helpKey>.md` để có nút Hướng dẫn.
+Mục menu lấy từ `manifest.menu` (API trả qua `/api/v1/system/addins`), tự hiện ở nhóm `menuParent`. Dùng `PageHeader` với `helpKey` và viết `docs/guides/<helpKey>.md` để có nút Hướng dẫn.
 
 ## 3. Bật, tắt
 
@@ -71,4 +71,4 @@ Biến môi trường `ADDINS`: `*` (tất cả), danh sách mã cách nhau dấ
 |---|---|
 | `excel-export` | Dùng lại dịch vụ báo cáo, trả tệp CSV |
 | `spreadsheet-ai` | Có mục menu, trang riêng, nhúng ứng dụng ngoài qua cấu hình |
-| `tro-ly` | Trợ lý tầng 1: mô phỏng định khoản phiếu mẫu (chạy bộ định khoản thật rồi huỷ, `POST /simulate`), tìm tính năng, hỏi đáp từ `docs/tro-ly/*.md`. Thêm luồng: `flows.ts` (web) + `sampleDocument()` (api); thêm câu hỏi: viết mục `##` trong `docs/tro-ly/` |
+| `assistant` | Trợ lý tầng 1: mô phỏng định khoản phiếu mẫu (chạy bộ định khoản thật rồi huỷ, `POST /simulate`), tìm tính năng, hỏi đáp từ `docs/assistant/*.md`. Thêm luồng: `flows.ts` (web) + `sampleDocument()` (api); thêm câu hỏi: viết mục `##` trong `docs/assistant/` |

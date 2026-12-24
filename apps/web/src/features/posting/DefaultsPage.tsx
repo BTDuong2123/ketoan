@@ -38,7 +38,7 @@ export function DefaultsPage() {
 
   return (
     <>
-      <PageHeader title="Tài khoản ngầm định" code="ACC41" subtitle="Tài khoản dùng khi chứng từ, lý do, mặt hàng không chỉ định" helpKey="tai-khoan-ngam-dinh" />
+      <PageHeader title="Tài khoản ngầm định" code="ACC41" subtitle="Tài khoản dùng khi chứng từ, lý do, mặt hàng không chỉ định" helpKey="default-accounts" />
       <Card>
                   <div className="catalog-toolbar">
                     <Button size="sm" disabled={!canWrite || save.isPending} onClick={() => save.mutate()}><Save size={14} /> Ghi</Button>

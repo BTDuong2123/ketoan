@@ -22,7 +22,7 @@ export default defineAddIn({
     name: 'Bảng tính AI',
     version: '0.1.0',
     description: 'Mở số liệu kế toán trong bảng tính có trợ lý AI để phân tích, lập biểu tuỳ ý.',
-    menuParent: 'tien-ich',
+    menuParent: 'utilities',
     menu: [{ key: 'spreadsheet-ai', label: 'Bảng tính AI', path: '/addins/spreadsheet-ai', code: 'TI01' }],
   },
   register(app) {

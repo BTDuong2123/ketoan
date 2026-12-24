@@ -54,5 +54,5 @@ function TransferUnc({ s, ctx }: { s: CashTransferSheet; ctx: PrintCtx }) {
 
 export const CASH_TRANSFER_TEMPLATES: PrintTemplate<CashTransferSheet>[] = [
   { id: 'pct', name: 'Phiếu chuyển tiền', paper: 'A5L', source: 'rptPhieuChuyenTien.rpt', render: (s, c) => <TransferSheet s={s} ctx={c} /> },
-  { id: 'unc', name: 'Ủy nhiệm chi (chuyển khoản)', paper: 'A4', source: 'rptUNC001.rpt', render: (s, c) => <TransferUnc s={s} ctx={c} /> },
+  { id: 'payment-order', name: 'Ủy nhiệm chi (chuyển khoản)', paper: 'A4', source: 'rptUNC001.rpt', render: (s, c) => <TransferUnc s={s} ctx={c} /> },
 ];

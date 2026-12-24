@@ -37,7 +37,7 @@ export function WarehousesPage() {
 
   return (
     <>
-      <PageHeader title="Danh mục kho" code="DM12" subtitle="Kho của từng chi nhánh — kho mặc định nhận các dòng nhập xuất không ghi mã kho" helpKey="chi-nhanh" />
+      <PageHeader title="Danh mục kho" code="DM12" subtitle="Kho của từng chi nhánh — kho mặc định nhận các dòng nhập xuất không ghi mã kho" helpKey="branches" />
       <Card>
                   <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>
                     <span className="muted">Chi nhánh</span>

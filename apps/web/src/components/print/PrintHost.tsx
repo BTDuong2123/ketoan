@@ -5,7 +5,7 @@
  *   - <PrintButton> (PrintButton.tsx) cho người dùng chọn mẫu, nhớ mẫu mặc định theo mã màn.
  *   - <PrintJob> dựng các tờ vào cuối <body>, ẩn ứng dụng, gọi hộp thoại in của trình duyệt; in xong thì gỡ.
  *
- * Khổ giấy dùng trang có tên (@page pA4, pA5L…) khai ở styles/tai-lieu-in.css.
+ * Khổ giấy dùng trang có tên (@page pA4, pA5L…) khai ở styles/print-document.css.
  * Nhiều chứng từ in một lần: mỗi chứng từ một trang (hoặc nhiều trang nếu mẫu có `copies` > 1, ví dụ phiếu 2 liên).
  */
 import { useEffect, type ReactNode } from 'react';
@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/lib/auth';
 import { useTenant } from '@/features/system/TenantPage';
 import { useBranches } from '@/components/filters';
-import { khoFullLabel, useKho } from '@/components/phieu-hang/ChonKho';
+import { warehouseFullLabel, useWarehouses } from '@/components/goods-document/WarehousePicker';
 import type { PrintOverrides } from '@ketoan/contracts';
 import { PrintOverridesCtx } from './overrides';
 
@@ -26,7 +26,7 @@ export interface PrintCtx {
   org: { name: string; address: string; taxCode: string; phone: string; logo: string | null };
   branchName: (code: string | undefined) => string;
   /** Phân kho thật "mã · tên": mã trống = kho mặc định của chi nhánh (như sổ kho tự gán). */
-  kho: (branchCode: string | undefined, warehouseCode?: string) => string;
+  warehouse: (branchCode: string | undefined, warehouseCode?: string) => string;
   userName: string;
 }
 
@@ -58,7 +58,7 @@ export function usePrintCtx(): PrintCtx {
   const { user } = useAuth();
   const { data: tenant } = useTenant();
   const { data: branches } = useBranches();
-  const khoAll = useKho();
+  const allWarehouses = useWarehouses();
   return {
     org: {
       name: tenant?.name ?? user?.tenant.name ?? '',
@@ -68,7 +68,7 @@ export function usePrintCtx(): PrintCtx {
       logo: tenant?.logo ?? null,
     },
     branchName: (code) => (code ? branches?.find((b) => b.code === code)?.name ?? code : ''),
-    kho: (branchCode, warehouseCode) => khoFullLabel(khoAll, branchCode, warehouseCode),
+    warehouse: (branchCode, warehouseCode) => warehouseFullLabel(allWarehouses, branchCode, warehouseCode),
     userName: user?.fullName ?? '',
   };
 }
@@ -89,11 +89,11 @@ export function PrintJob<T>({ job, onDone }: { job: PrintJobSpec<T>; onDone: () 
   const ov = job.overrides ?? {};
   const paper = ov.paper ?? tpl.paper;
   const copies = ov.copies ?? tpl.copies ?? 1;
-  const foot = ov.footer ? <div className="pd-footer-note">{ov.footer}</div> : null;
+  const foot = ov.footer ? <div className="sheet-footer-note">{ov.footer}</div> : null;
   const pages: ReactNode[] = [];
-  if (tpl.many && tpl.renderAll) pages.push(<div key="all" className="pdoc" data-paper={paper}>{tpl.renderAll(docs, ctx)}{foot}</div>);
+  if (tpl.many && tpl.renderAll) pages.push(<div key="all" className="print-page" data-paper={paper}>{tpl.renderAll(docs, ctx)}{foot}</div>);
   else docs.forEach((d, i) => {
-    for (let c = 1; c <= copies; c++) pages.push(<div key={`${i}-${c}`} className="pdoc" data-paper={paper}>{tpl.render(d, { ...ctx, copy: c })}{foot}</div>);
+    for (let c = 1; c <= copies; c++) pages.push(<div key={`${i}-${c}`} className="print-page" data-paper={paper}>{tpl.render(d, { ...ctx, copy: c })}{foot}</div>);
   });
-  return createPortal(<PrintOverridesCtx.Provider value={ov}><div className="pdoc-root">{pages}</div></PrintOverridesCtx.Provider>, document.body);
+  return createPortal(<PrintOverridesCtx.Provider value={ov}><div className="print-page-root">{pages}</div></PrintOverridesCtx.Provider>, document.body);
 }

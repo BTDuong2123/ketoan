@@ -97,37 +97,37 @@ export function BranchCheckList({ value, onChange, onRestore }: { value: string;
   const isCurrent = (p: BranchPreset) => p.codes.length === picked.size && p.codes.every((c) => picked.has(c));
 
   return (
-    <div className="rp-branches">
-      <div className="rp-branches-head">
+    <div className="report-branches">
+      <div className="report-branches-head">
         <input className="input" placeholder="Tìm mã, tên chi nhánh" value={text} onChange={(e) => setText(e.target.value)} />
         <label className="checkbox" title="Tích / bỏ tích tất cả"><input type="checkbox" checked={allOn} onChange={() => onChange(allOn ? BRANCH_NONE : '')} /> Chọn</label>
       </div>
-      <div className="rp-branches-list">
+      <div className="report-branches-list">
         {shown.map((b) => (
-          <label key={b.code} className="rp-branch" title={`${b.code} — ${b.name}`}>
-            <span className="mono rp-branch-code">{b.code}</span>
-            <span className="rp-branch-name">{b.name}</span>
+          <label key={b.code} className="report-branch" title={`${b.code} — ${b.name}`}>
+            <span className="mono report-branch-code">{b.code}</span>
+            <span className="report-branch-name">{b.name}</span>
             <input type="checkbox" checked={picked.has(b.code)} onChange={() => toggle(b.code)} />
           </label>
         ))}
         {shown.length === 0 && <div className="muted" style={{ padding: 6 }}>Không thấy chi nhánh nào</div>}
       </div>
       {presetsOpen && (
-        <div className="rp-presets">
-          {presets.length === 0 && newName === null && <div className="muted rp-presets-empty">Chưa có bộ chọn nào. Tích các chi nhánh rồi bấm "Lưu bộ chọn".</div>}
+        <div className="report-presets">
+          {presets.length === 0 && newName === null && <div className="muted report-presets-empty">Chưa có bộ chọn nào. Tích các chi nhánh rồi bấm "Lưu bộ chọn".</div>}
           {presets.map((p) => (
-            <div key={p.name} className={`rp-preset${isCurrent(p) ? ' current' : ''}`}>
-              <button type="button" className="rp-preset-use" onClick={() => usePreset(p)} title={p.codes.join(', ')}>
-                <span className="rp-preset-name">{p.name}</span>
+            <div key={p.name} className={`report-preset${isCurrent(p) ? ' current' : ''}`}>
+              <button type="button" className="report-preset-use" onClick={() => usePreset(p)} title={p.codes.join(', ')}>
+                <span className="report-preset-name">{p.name}</span>
                 <span className="muted">{p.codes.length} CN</span>
               </button>
-              <button type="button" className="rp-preset-del" title="Xoá bộ chọn" onClick={() => removePreset(p)}><X size={12} /></button>
+              <button type="button" className="report-preset-del" title="Xoá bộ chọn" onClick={() => removePreset(p)}><X size={12} /></button>
             </div>
           ))}
           {newName === null ? (
-            <button type="button" className="rp-preset-add" onClick={() => setNewName('')}><Plus size={12} /> Lưu bộ chọn mới ({picked.size} chi nhánh đang tích)</button>
+            <button type="button" className="report-preset-add" onClick={() => setNewName('')}><Plus size={12} /> Lưu bộ chọn mới ({picked.size} chi nhánh đang tích)</button>
           ) : (
-            <form className="rp-preset-new" data-no-search onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); addPreset(); }}>
+            <form className="report-preset-new" data-no-search onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); addPreset(); }}>
               <input className="input" autoFocus placeholder="Tên, ví dụ: Chi nhánh Phú Thọ" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNewName(null); }} />
               <Button type="submit" variant="primary">Lưu</Button>
               <Button type="button" onClick={() => setNewName(null)}>Huỷ</Button>
@@ -135,11 +135,11 @@ export function BranchCheckList({ value, onChange, onRestore }: { value: string;
           )}
         </div>
       )}
-      <div className="rp-branches-foot">
+      <div className="report-branches-foot">
         <span className="muted">{allOn ? `Tất cả ${all.length} chi nhánh` : picked.size === 0 ? 'Chưa chọn chi nhánh nào' : `Đang chọn ${picked.size} / ${all.length}`}</span>
         <button
           type="button"
-          className={`rp-preset-btn${presetsOpen ? ' on' : ''}`}
+          className={`report-preset-btn${presetsOpen ? ' on' : ''}`}
           title="Chọn nhanh theo bộ chi nhánh đã lưu"
           onClick={() => { setPresets(readPresets()); setPresetsOpen((x) => !x); setNewName(null); }}
         >

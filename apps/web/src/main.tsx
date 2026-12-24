@@ -5,6 +5,7 @@ import './styles/theme.css';
 import { setAdminUrl } from './lib/sourceDoc';
 import { installColumnResize } from './lib/colResize';
 import { installTableNav } from './lib/tableNav';
+import { redirectLegacyLocation } from './lib/legacyPaths';
 import { installPrintCatalog } from './printCatalog';
 
 function render() {
@@ -23,6 +24,7 @@ function render() {
  * bán hàng (để mở phiếu gốc ở tab mới — lib/sourceDoc.ts); không trả lời thì vẫn chạy bình thường.
  */
 async function boot() {
+  redirectLegacyLocation();
   try {
     const res = await fetch('/api/v1/auth/wp-sso');
     const json = (await res.json()) as { ok: boolean; data?: { adminUrl?: string | null } };

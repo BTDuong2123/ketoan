@@ -4,7 +4,7 @@
  */
 import { Link, useLocation } from 'react-router-dom';
 import { BarChart3, LayoutGrid } from 'lucide-react';
-import { ModuleIcon } from '../phan-he/icons';
+import { ModuleIcon } from '../domains/icons';
 import type { AppModule } from './menu';
 
 export function ModuleRail({ modules, current, logo, tenantName }: { modules: AppModule[]; current: string; logo?: string | null; tenantName?: string }) {

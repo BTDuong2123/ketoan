@@ -6,7 +6,7 @@
  *
  * NGUỒN DỮ LIỆU — mỗi loại phiếu chọn một trong hai (màn API → Nguồn dữ liệu màn hình, nhớ theo máy):
  *   mock  dữ liệu giả ở trình duyệt (lib/mockStore.ts), nạp từ tệp JSON mẫu của màn — dùng khi API chưa xong;
- *   api   API thật — endpoint ĐỀ XUẤT dưới đây (docs/api/13-phieu-nhap-tay.md), bạn phụ trách API viết rồi bật lên.
+ *   api   API thật — endpoint ĐỀ XUẤT dưới đây (docs/api/13-manual-documents.md), bạn phụ trách API viết rồi bật lên.
  * Màn hình chỉ gọi tradeApi(kind, seed): đổi nguồn không phải sửa màn.
  */
 import { api } from './api';
@@ -102,7 +102,7 @@ export function setSource(kind: TradeKind, s: DataSource) {
   try { localStorage.setItem(SRC_KEY + kind, s); } catch { /* bỏ qua */ }
 }
 
-/** Endpoint ĐỀ XUẤT cho API thật (một tài nguyên chung, lọc theo docType) — xem docs/api/13-phieu-nhap-tay.md. */
+/** Endpoint ĐỀ XUẤT cho API thật (một tài nguyên chung, lọc theo docType) — xem docs/api/13-manual-documents.md. */
 export const TRADE_ENDPOINT = '/api/v1/trade-documents';
 
 export interface TradeApi {

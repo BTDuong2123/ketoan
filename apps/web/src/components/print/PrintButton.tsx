@@ -111,31 +111,31 @@ export function PrintButton<T>({ screen, memoryKey, templates, getDocs, disabled
   const cls = bare ? undefined : small ? 'btn btn-sm' : 'btn';
   if (!def) return <button type="button" className={cls} disabled title="Mọi mẫu in của màn này đã bị tắt ở Hệ thống → Mẫu in (HT05)"><Printer size={15} /> {label}</button>;
   return (
-    <span className="pbtn" ref={box}>
+    <span className="print-button" ref={box}>
       <button type="button" className={cls} disabled={disabled || busy} title={title ?? `In theo mẫu: ${def.template.name}`} onClick={() => void run(def)}>
         <Printer size={15} /> {label}
       </button>
       {list.length > 1 && (
-        <button type="button" className={`${cls ?? ''} pbtn-caret`} disabled={disabled || busy} title="Chọn mẫu in" onClick={() => setOpen((o) => !o)}>
+        <button type="button" className={`${cls ?? ''} print-button-caret`} disabled={disabled || busy} title="Chọn mẫu in" onClick={() => setOpen((o) => !o)}>
           <ChevronDown size={14} />
         </button>
       )}
       {open && createPortal(
-        <div className="pbtn-menu" role="menu" ref={menu} style={pos} data-view-ok>
+        <div className="print-button-menu" role="menu" ref={menu} style={pos} data-view-ok>
           {list.map((x) => {
             const t = x.template;
             const copies = x.overrides.copies ?? t.copies;
             return (
-              <div key={t.id} className="pbtn-row">
+              <div key={t.id} className="print-button-row">
                 <button type="button" role="menuitem" className={t.id === def.template.id ? 'on' : undefined} onClick={() => void run(x)}>
                   <b>{t.name}</b>
                   <span>{PAPER_LABEL[x.overrides.paper ?? t.paper]}{copies && copies > 1 ? ` · ${copies} liên` : ''}</span>
                 </button>
-                {eff?.userId && !t.screen && <button type="button" className="pbtn-star" title="Đặt làm mẫu mặc định của tôi (lưu theo tài khoản)" onClick={() => void makeMine(t.id)}><Star size={13} /></button>}
+                {eff?.userId && !t.screen && <button type="button" className="print-button-star" title="Đặt làm mẫu mặc định của tôi (lưu theo tài khoản)" onClick={() => void makeMine(t.id)}><Star size={13} /></button>}
               </div>
             );
           })}
-          <div className="pbtn-note">
+          <div className="print-button-note">
             {resolved.defaultScope ? `Mẫu mặc định do ${SCOPE_LABEL[resolved.defaultScope]} đặt (Hệ thống → Mẫu in, HT05).` : `Mẫu vừa chọn được nhớ làm mặc định của màn ${screen} trên máy này.`}
             {resolved.hidden ? ` ${resolved.hidden} mẫu đang tắt.` : ''}
           </div>

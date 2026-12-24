@@ -27,10 +27,10 @@ export async function defaultDataRoutes(app: FastifyInstance): Promise<void> {
       const { tenantId } = authOf(req);
       const out = [];
       for (const d of DATASETS) {
-        const desc = d.file.endsWith('.jsonl') ? readSeed(d.file).head._mo_ta : 'Hệ thống tài khoản: tên, tính chất, theo dõi chi tiết và các cờ tính chất của từng tài khoản.';
+        const desc = d.file.endsWith('.jsonl') ? readSeed(d.file).head._description : 'Hệ thống tài khoản: tên, tính chất, theo dõi chi tiết và các cờ tính chất của từng tài khoản.';
         out.push({ key: d.key, title: d.title, file: d.file, screens: d.screens, description: desc, seedCount: seedCount(d.file), currentCount: await d.current(db, tenantId) });
       }
-      const items = readSeed('mat-hang-tai-khoan.jsonl').rows.length;
+      const items = readSeed('product-accounts.jsonl').rows.length;
       return ok({ datasets: out, seedItems: items });
     },
   });
@@ -40,12 +40,12 @@ export async function defaultDataRoutes(app: FastifyInstance): Promise<void> {
     schema: { tags, summary: 'Nội dung tệp gốc của một bộ', params: z.object({ key: z.string() }), querystring: z.object({ search: z.string().optional(), file: z.enum(['main', 'items']).default('main') }) },
     handler: async (req) => {
       const d = datasetOf(req.params.key);
-      const file = req.query.file === 'items' && d.key === 'posting_groups' ? 'mat-hang-tai-khoan.jsonl' : d.file;
+      const file = req.query.file === 'items' && d.key === 'posting_groups' ? 'product-accounts.jsonl' : d.file;
       if (!file.endsWith('.jsonl')) throw Errors.validation('Bộ này lưu dạng CSV: xem ở danh mục Tài khoản');
       const { head, rows } = readSeed(file);
       const s = (req.query.search ?? '').trim().toLowerCase();
       const hit = s ? rows.filter((x) => JSON.stringify(x).toLowerCase().includes(s)) : rows;
-      return ok({ columns: head._cot, total: rows.length, matched: hit.length, rows: hit });
+      return ok({ columns: head._columns, total: rows.length, matched: hit.length, rows: hit });
     },
   });
 

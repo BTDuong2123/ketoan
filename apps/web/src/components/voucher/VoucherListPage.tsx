@@ -106,7 +106,7 @@ export function VoucherListPage<R extends { id: string; docKey: string }>({
       <SideField label="Đến ngày"><input type="date" className="input" value={draft.to} min={draft.from} onChange={(e) => setDraft((x) => ({ ...x, to: e.target.value }))} /></SideField>
       <span className="muted" style={{ fontSize: 12, marginTop: 2 }}>Chi nhánh</span>
       <BranchCheckList value={draft.branchCodes} onChange={(branchCodes) => setDraft((x) => ({ ...x, branchCodes }))} onRestore={(branchCodes) => { setDraft((x) => ({ ...x, branchCodes })); setF((x) => ({ ...x, branchCodes })); }} />
-      <div className="rp-actions">
+      <div className="report-actions">
         <Button type="button" variant="primary" onClick={search} disabled={query.isFetching}><Search size={14} /> Tìm kiếm</Button>
         {extraPanel?.(picked, run)}
       </div>
@@ -118,7 +118,7 @@ export function VoucherListPage<R extends { id: string; docKey: string }>({
       <PageHeader title={title} code={code} subtitle={subtitle} helpKey={helpKey} />
       <ReportSideLayout panel={panel}>
         <Card style={{ padding: 0 }}>
-                        <div className="vf-toolbar">
+                        <div className="voucher-form-toolbar">
                           {addButtons.map((b) => <button key={b.key} disabled={!canWrite || b.disabled} title={b.title} onClick={() => { setNotice(null); b.onClick(); }}>{b.icon}{b.label}</button>)}
                           <button disabled={busy} onClick={() => { const r = one(); if (r) run(async () => { openNextInEdit(); await onOpen(r); }); }}><Pencil size={15} /> Sửa</button>
                           {onCopy && <button disabled={!canWrite || busy} onClick={() => { const r = one(); if (r) run(async () => { setNotice(null); await onCopy(r); }); }}><Copy size={15} /> Copy</button>}

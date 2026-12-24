@@ -55,7 +55,7 @@ export function LedgerForm<R>({ d, ctx }: { d: LedgerData<R>; ctx: PrintCtx }) {
     if (sums) for (const c of cols) if (c.sum && !(c.key in cells)) cells[c.key] = m(sums.reduce((a, r) => a + c.sum!(r), 0));
     const n = span(cells, Boolean(sums));
     return (
-      <tr key={k} className={x.strong ? 'pd-strong' : undefined}>
+      <tr key={k} className={x.strong ? 'sheet-strong' : undefined}>
         <td colSpan={n} className={x.strong ? 'c' : undefined}>{x.label}</td>
         {cols.slice(n).map((c) => <td key={c.key} className={c.num ? 'num' : c.center ? 'c' : undefined}>{cells[c.key] ?? ''}</td>)}
       </tr>
@@ -69,7 +69,7 @@ export function LedgerForm<R>({ d, ctx }: { d: LedgerData<R>; ctx: PrintCtx }) {
     for (const r of d.rows) { const k = d.groupBy.key(r); map.set(k, [...(map.get(k) ?? []), r]); }
     let n = 0;
     for (const [k, rs] of map) {
-      rowsOut.push(<tr key={`g${k}`} className="pd-group"><td colSpan={cols.length}>{d.groupBy.label(k, rs)}</td></tr>);
+      rowsOut.push(<tr key={`g${k}`} className="sheet-group"><td colSpan={cols.length}>{d.groupBy.label(k, rs)}</td></tr>);
       rowsOut.push(...body(rs, n)); n += rs.length;
       if (d.groupBy.subtotal) rowsOut.push(extraRow({ label: d.groupBy.subtotal }, `s${k}`, rs));
     }
@@ -88,19 +88,19 @@ export function LedgerForm<R>({ d, ctx }: { d: LedgerData<R>; ctx: PrintCtx }) {
   }
   const period = d.period ?? (d.from || d.to ? `Từ ngày ${date(d.from)} đến ngày ${date(d.to)}` : '');
   return (
-    <div className="pd-ledger">
+    <div className="sheet-ledger">
       <OrgHead ctx={ctx} branchCode={d.branchCode} form={d.form} formNote={d.formNote} />
-      <div className="pd-title" style={{ margin: '6px 0' }}><h1>{ov.title || d.title}</h1>{period && <div className="pd-date">{period}</div>}</div>
+      <div className="sheet-title" style={{ margin: '6px 0' }}><h1>{ov.title || d.title}</h1>{period && <div className="sheet-date">{period}</div>}</div>
       {d.info && d.info.length > 0 && <Fields rows={d.info} />}
-      <table className="pd-table compact">
+      <table className="sheet-table compact">
         <thead>
           <tr>{top}</tr>
           {twoRows && <tr>{cols.filter((c) => c.group).map((c) => <th key={c.key} style={{ width: c.w }}>{c.h}</th>)}</tr>}
         </thead>
         <tbody>{rowsOut}</tbody>
       </table>
-      {d.note && <div className="pd-note">{d.note}</div>}
-      {d.bookNote && <div className="pd-note">- Sổ này có .... trang, đánh số từ trang 01 đến trang .... &nbsp; - Ngày mở sổ: ....................</div>}
+      {d.note && <div className="sheet-note">{d.note}</div>}
+      {d.bookNote && <div className="sheet-note">- Sổ này có .... trang, đánh số từ trang 01 đến trang .... &nbsp; - Ngày mở sổ: ....................</div>}
       {d.signs !== false && <Signs date={true} items={d.signs ?? BOOK_SIGNS} />}
       <Foot ctx={ctx} />
     </div>

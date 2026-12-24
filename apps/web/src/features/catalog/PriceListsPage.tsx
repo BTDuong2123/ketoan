@@ -52,7 +52,7 @@ export function PriceListsPage() {
 
   return (
     <>
-      <PageHeader title="Bảng giá bán" code="DM14" subtitle="Bảng giá công ty và bảng giá chi nhánh, chi nhánh áp bảng giá nào; chọn một bảng giá để xem và sửa giá từng mặt hàng ở dưới" helpKey="bang-gia" />
+      <PageHeader title="Bảng giá bán" code="DM14" subtitle="Bảng giá công ty và bảng giá chi nhánh, chi nhánh áp bảng giá nào; chọn một bảng giá để xem và sửa giá từng mặt hàng ở dưới" helpKey="price-lists" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}
@@ -152,7 +152,7 @@ function PriceListForm({ value, lists, onClose }: { value: Editing; lists: Price
         </div>
       </fieldset>
       {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
-      {help && <HelpDrawer guideKey="bang-gia" onClose={() => setHelp(false)} />}
+      {help && <HelpDrawer guideKey="price-lists" onClose={() => setHelp(false)} />}
     </Modal>
   );
 }

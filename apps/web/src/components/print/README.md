@@ -12,34 +12,34 @@ Mọi mẫu in phiếu, chứng từ đều dựng trên thư mục này. In b�
 
 Căn cứ in dưới mẫu số: `FORM_NOTE` trong `blocks.tsx` (chế độ kế toán hiện hành, TT99/2025); mẫu thuế truyền `formNote` riêng.
 
-Kiểu chữ, khổ giấy: `styles/tai-lieu-in.css` (lớp `.pd-*`, trang có tên `pA4`, `pA5L`, `pRoll`…).
+Kiểu chữ, khổ giấy: `styles/print-document.css` (lớp `.pd-*`, trang có tên `pA4`, `pA5L`, `pRoll`…).
 
 ## Mẫu của từng màn ở đâu
 
 | Màn | Tệp mẫu |
 |---|---|
 | ACC51–54, ACC16 (và CN02–04 dùng lại) | `features/vouchers/VoucherPrint.tsx` |
-| BH10, BH11, KHO01 | `components/phieu-hang/printTemplates.tsx` |
+| BH10, BH11, KHO01 | `components/goods-document/printTemplates.tsx` |
 | BH06 | `features/documents/ExportAdjustPrint.tsx` |
 | Q2 | `features/documents/CashTransferPrint.tsx` |
 | BT03 | `features/vouchers/OffsetPrint.tsx` |
-| MH03 | `phan-he/mua-hang/chung-tu/mauIn.tsx` |
-| CN05 | `phan-he/quy/debts/paymentRequestPrint.tsx` |
-| ACC28, ACC30, ACC22, ACC23 | `phan-he/tai-san/assets/assetPrint.tsx` |
+| MH03 | `domains/purchasing/documents/purchasePrint.tsx` |
+| CN05 | `domains/cash/debts/paymentRequestPrint.tsx` |
+| ACC28, ACC30, ACC22, ACC23 | `domains/assets/assets/assetPrint.tsx` |
 | DM10 | `features/catalog/productPrint.tsx` |
 | DM14 | `features/catalog/priceListPrint.tsx` |
-| Sổ, báo cáo kế toán (ACC8–13, 38–93…) | `phan-he/ke-toan/reports/mauIn/*.tsx` |
-| Báo cáo thuế, tờ khai, B09, B01D | `phan-he/thue/mauIn/*.tsx` |
-| Báo cáo kho (ACC82, ACC83, ACC49, HH01, BH04, KQ01) | `phan-he/kho/inventory/mauIn/`, `phan-he/kho/reports/mauIn/` |
-| Báo cáo bán hàng (BH01–05) | `phan-he/ban-hang/sales/mauIn/baoCaoBanHang.tsx` |
-| Báo cáo mua hàng (MH10, MH11) | `phan-he/mua-hang/mauIn/baoCaoMua.tsx` |
-| Sổ tài sản (ACC29, ACC42, ACC85, ACC27) | `phan-he/tai-san/assets/mauIn/soTaiSan.tsx` |
+| Sổ, báo cáo kế toán (ACC8–13, 38–93…) | `domains/accounting/reports/print-templates/*.tsx` |
+| Báo cáo thuế, tờ khai, B09, B01D | `domains/tax/print-templates/*.tsx` |
+| Báo cáo kho (ACC82, ACC83, ACC49, HH01, BH04, KQ01) | `domains/inventory/inventory/print-templates/`, `domains/inventory/reports/print-templates/` |
+| Báo cáo bán hàng (BH01–05) | `domains/sales/sales/print-templates/salesReport.tsx` |
+| Báo cáo mua hàng (MH10, MH11) | `domains/purchasing/print-templates/purchaseReport.tsx` |
+| Sổ tài sản (ACC29, ACC42, ACC85, ACC27) | `domains/assets/assets/print-templates/assetRegister.tsx` |
 
 ## Sửa một mẫu
 
 - Mẫu chuẩn (phiếu thu / chi, nhập / xuất kho, ủy nhiệm chi, bill 80mm): sửa trong `forms.tsx` — mọi màn dùng mẫu đó đổi theo.
 - Mẫu riêng của một màn: sửa trong tệp mẫu của màn (bảng trên).
-- Đổi khổ giấy, lề: `paper` của mẫu; lề từng khổ ở `@page` trong `tai-lieu-in.css`.
+- Đổi khổ giấy, lề: `paper` của mẫu; lề từng khổ ở `@page` trong `print-document.css`.
 
 ## Thêm mẫu cho một màn đã có nút In
 
@@ -67,7 +67,7 @@ Thêm một phần tử vào mảng mẫu của màn. Nếu là loại phiếu �
 - Thanh công cụ của hộp phiếu tự định dạng nút: thêm `bare`.
 - Một màn có nhiều loại chứng từ, mỗi loại một bộ mẫu: thêm `memoryKey={\`MH03:${kind}\`}` để mẫu mặc định nhớ riêng theo loại.
 
-Phân hệ (`phan-he/<x>`) chỉ import lõi: `@/components/print` là lõi, dùng được ở mọi phân hệ.
+Phân hệ (`domains/<x>`) chỉ import lõi: `@/components/print` là lõi, dùng được ở mọi phân hệ.
 
 ## Mẫu in cho màn sổ / báo cáo
 
@@ -76,7 +76,7 @@ Dùng `LedgerForm`: khai cột (tiêu đề hai tầng bằng `group`, cột có
 - In số liệu màn đang xem (điều kiện lọc đã áp dụng + kết quả truy vấn) — không gọi lại máy chủ.
 - Mẫu cuối danh sách luôn là `screenTemplate()` — "In bảng đang xem" như nút In cũ.
 - Màn có bảng lọc bên trái: truyền nút vào `SideActions` / `FilterLayout` qua prop `print`.
-- Tệp mẫu đặt trong thư mục `mauIn/` cạnh màn (vd `phan-he/ke-toan/reports/mauIn/soNhatKyChung.tsx`).
+- Tệp mẫu đặt trong thư mục `mauIn/` cạnh màn (vd `domains/accounting/reports/print-templates/generalJournal.tsx`).
 
 ```tsx
 <SideActions onSearch={…} onExport={…} busy={q.isFetching}

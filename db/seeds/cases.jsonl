@@ -1,0 +1,1 @@
+{"_table": "cases", "_description": "Vụ việc: công ty chưa khai mã chuẩn nào. Quay về gốc xoá các mã tự thêm chưa dùng, khoá mã đã dùng.", "_columns": ["code", "name", "parent_code", "note", "is_active"]}

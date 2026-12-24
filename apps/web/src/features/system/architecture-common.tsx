@@ -17,5 +17,5 @@ export interface SchemaDto { groups: SchemaGroup[]; tables: SchemaTable[] }
 
 /** Tên bảng bấm được. */
 export function T({ name, onTable }: { name: string; onTable: (n: string) => void }) {
-  return <button className="kt-table-link mono" onClick={() => onTable(name)} title="Xem cấu trúc bảng">{name}</button>;
+  return <button className="arch-table-link mono" onClick={() => onTable(name)} title="Xem cấu trúc bảng">{name}</button>;
 }

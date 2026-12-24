@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { SpreadsheetAiPage } from './spreadsheet-ai/SpreadsheetAiPage';
-import { TroLyPage } from './tro-ly/TroLyPage';
+import { AssistantPage } from './assistant/AssistantPage';
 
 export interface AddInRoute {
   addinId: string;
@@ -14,5 +14,5 @@ export interface AddInRoute {
 
 export const ADDIN_ROUTES: AddInRoute[] = [
   { addinId: 'spreadsheet-ai', path: '/addins/spreadsheet-ai', element: <SpreadsheetAiPage /> },
-  { addinId: 'tro-ly', path: '/addins/tro-ly', element: <TroLyPage /> },
+  { addinId: 'assistant', path: '/addins/assistant', element: <AssistantPage /> },
 ];

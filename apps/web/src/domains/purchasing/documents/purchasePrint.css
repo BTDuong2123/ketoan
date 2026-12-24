@@ -1,0 +1,5 @@
+/* Mẫu in chứng từ mua hàng (MH03): đề mục phần, đoạn văn biên bản, dòng lô / hạn dùng dưới tên hàng. */
+.print-page .purchase-sec { font-weight: 700; margin: 8px 0 3px; }
+.print-page .purchase-p { margin: 4px 0; text-align: justify; }
+.print-page .purchase-sub { font-size: 0.85em; color: #333; }
+.print-page .purchase-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0; }

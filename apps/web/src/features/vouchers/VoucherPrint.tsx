@@ -56,7 +56,7 @@ function signItems(s: PrintSheet, names?: Partial<Record<string, string>>): Sign
     return {
       title: t,
       note: t === 'Giám đốc' ? '(Ký, họ tên, đóng dấu)' : '(Ký, họ tên)',
-      stamp: sg ? <div className="pd-signed">Đã ký xác nhận<br /><b>{sg.signerName}</b><br />{dateTime(sg.signedAt)}</div> : undefined,
+      stamp: sg ? <div className="sheet-signed">Đã ký xác nhận<br /><b>{sg.signerName}</b><br />{dateTime(sg.signedAt)}</div> : undefined,
       name: sg ? undefined : names?.[t],
     };
   });
@@ -134,8 +134,8 @@ function ManualSheet({ s, ctx }: { s: PrintSheet; ctx: PrintCtx }) {
         { h: 'Số tiền', w: 110, num: true, v: (l) => m(l.amount) },
         { h: 'Ghi chú', w: 120, v: (l) => [l.invoiceNo && `HĐ ${l.invoiceNo}`, l.taxAmount ? `Thuế ${m(l.taxAmount)}` : ''].filter(Boolean).join(' · ') },
       ]} foot={<tr><td colSpan={4} className="c">Cộng</td><td className="num">{m(total)}</td><td className="num">{tax ? `Thuế ${m(tax)}` : ''}</td></tr>} />
-      <div className="pd-words">Số tiền viết bằng chữ: <i>{words(total + tax)}</i></div>
-      <div className="pd-words">Chứng từ gốc kèm theo: {v.reference || '..........................................'}</div>
+      <div className="sheet-words">Số tiền viết bằng chữ: <i>{words(total + tax)}</i></div>
+      <div className="sheet-words">Chứng từ gốc kèm theo: {v.reference || '..........................................'}</div>
       <Signs date={v.docDate} items={signItems(s)} />
       <Foot ctx={ctx} text={s.branchName} />
     </>
@@ -160,7 +160,7 @@ export const VOUCHER_TEMPLATES: Record<VoucherType, PrintTemplate<PrintSheet>[]>
   bank_receipt: [tpl({ id: 'bc', name: 'Phiếu báo có', paper: 'A5L', source: 'rdlcPhieuBaoCo.rdlc', render: (s, ctx) => <BankSheet s={s} ctx={ctx} /> })],
   bank_payment: [
     tpl({ id: 'bn', name: 'Phiếu báo nợ', paper: 'A5L', source: 'rdlcPhieuBaoNo.rdlc', render: (s, ctx) => <BankSheet s={s} ctx={ctx} /> }),
-    tpl({ id: 'unc', name: 'Ủy nhiệm chi', paper: 'A4', source: 'rdlcPhieuBaoNoVCBCP.rdlc, rptUNC001.rpt', render: (s, ctx) => <UncForm u={uncData(s, ctx)} /> }),
+    tpl({ id: 'payment-order', name: 'Ủy nhiệm chi', paper: 'A4', source: 'rdlcPhieuBaoNoVCBCP.rdlc, rptUNC001.rpt', render: (s, ctx) => <UncForm u={uncData(s, ctx)} /> }),
   ],
   manual: [tpl({ id: 'pk', name: 'Phiếu kế toán', paper: 'A4', source: 'rdlcPhieuketoan.rdlc', render: (s, ctx) => <ManualSheet s={s} ctx={ctx} /> })],
 };

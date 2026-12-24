@@ -50,7 +50,7 @@ export function PartnersPage({ fixedKind }: { fixedKind?: 'customer' | 'supplier
   const employees = useEmployees();
   // ?them=1: mở thẳng form thêm mới (nút "+" chọn đối tượng ở trang quản trị).
   useEffect(() => {
-    if (canWrite && new URLSearchParams(window.location.search).get('them') === '1') {
+    if (canWrite && new URLSearchParams(window.location.search).get('add') === '1') {
       setEditing({ isNew: true, kind: fixedKind ?? 'customer', isActive: true, groupCode: null });
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,7 +96,7 @@ export function PartnersPage({ fixedKind }: { fixedKind?: 'customer' | 'supplier
 
   return (
     <>
-      <PageHeader title={screen?.title ?? 'Đối tượng'} code={screen?.code ?? 'DM03'} subtitle={screen?.subtitle ?? 'Khách hàng, nhà cung cấp, nhân viên, đơn vị nội bộ'} helpKey="doi-tuong" />
+      <PageHeader title={screen?.title ?? 'Đối tượng'} code={screen?.code ?? 'DM03'} subtitle={screen?.subtitle ?? 'Khách hàng, nhà cung cấp, nhân viên, đơn vị nội bộ'} helpKey="partners" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

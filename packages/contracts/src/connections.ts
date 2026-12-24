@@ -14,7 +14,7 @@
  *                 Còn nextCursor thì gọi tiếp. "cancelled": phiếu đã gửi nay bị xoá ở nguồn → huỷ chứng từ (đảo bút toán).
  *                 Sau mỗi trang phần mềm báo nhận: POST <url> { received: [{docKey, version, status}], rejected: [{docKey, message}],
  *                 cancelled: [{docKey}] }.
- *                 Chi tiết: docs/cong-ket-noi.md.
+ *                 Chi tiết: docs/connections.md.
  *   woocommerce — đơn hàng WooCommerce (REST API v3, khoá consumer key / secret) được đổi sang hoá đơn bán.
  *
  * Cấu hình lưu trong cài đặt của đơn vị (không có bảng riêng); khoá bí mật chỉ trả về dạng che.

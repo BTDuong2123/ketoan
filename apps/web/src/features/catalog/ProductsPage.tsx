@@ -117,13 +117,13 @@ export function ProductsPage() {
 
   return (
     <>
-      <PageHeader title="Mặt hàng" code="DM10" subtitle="Danh mục hàng chuẩn: thông tin, đơn vị tính + tỉ lệ quy đổi, giá bán bảng giá công ty / chi nhánh, trạng thái bán — hệ thống bán hàng kéo về" helpKey="mat-hang" />
-      <div className="acc17">
-        <Card className="acc17-tree">
-                        <div className="acc17-tree-head">Nhóm hàng</div>
+      <PageHeader title="Mặt hàng" code="DM10" subtitle="Danh mục hàng chuẩn: thông tin, đơn vị tính + tỉ lệ quy đổi, giá bán bảng giá công ty / chi nhánh, trạng thái bán — hệ thống bán hàng kéo về" helpKey="products" />
+      <div className="product-account">
+        <Card className="product-account-tree">
+                        <div className="product-account-tree-head">Nhóm hàng</div>
                         {classes.group.isLoading ? <Loading /> : <GroupTree classes={classes.group.data ?? []} value={group} onChange={(g) => { setGroup(g); setPage(1); }} />}
                       </Card>
-        <Card className="acc17-main">
+        <Card className="product-account-main">
                         <CatalogToolbar
                           canWrite={canWrite}
                           hasSelection={Boolean(sel)}

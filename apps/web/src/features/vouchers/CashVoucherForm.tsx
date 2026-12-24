@@ -48,7 +48,7 @@ export function CashVoucherForm(props: CashVoucherFormProps) {
           {/* Đầu phiếu: lưới 6 cột (nhãn, ô) × 3; Địa chỉ, Diễn giải kéo dài từ cột 2 sang hết cột 3. */}
           <CashVoucherHeader h={h} dis={dis} existing={existing} set={set} moneySide={moneySide} accountMap={accountMap} moneyAccounts={moneyAccounts} isBank={isBank} banks={banks} setFinding={setFinding} setProblem={setProblem} reasonList={reasonList} employees={employees} pickPartner={pickPartner} branchCode={branchCode} employeeName={employeeName} partnerName={partnerName} />
 
-          <div className="vf-toolbar vf-sub">
+          <div className="voucher-form-toolbar voucher-form-sub">
             <button disabled={dis} onClick={addRow}><Plus size={15} className="text-ok" /> Thêm chi tiết phiếu</button>
             <button disabled={dis || activeKey === null} onClick={() => removeRow(activeKey)}><X size={15} className="text-bad" /> Xóa chi tiết phiếu</button>
           </div>

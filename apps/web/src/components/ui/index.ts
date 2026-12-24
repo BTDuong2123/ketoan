@@ -1,4 +1,4 @@
-/** Bộ component dùng chung cho mọi màn: import { Button, Card, Field, Modal } from '@/components/ui'. Quy ước: docs/phat-trien.md. */
+/** Bộ component dùng chung cho mọi màn: import { Button, Card, Field, Modal } from '@/components/ui'. Quy ước: docs/development.md. */
 export * from './Alert';
 export * from './Badge';
 export * from './Button';

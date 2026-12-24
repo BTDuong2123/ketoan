@@ -8,7 +8,7 @@ import { Drawer } from './ui';
 
 export function HelpDrawer({ guideKey, onClose }: { guideKey: string; onClose: () => void }) {
   const html = useMemo(() => {
-    const md = getGuide(guideKey) ?? `# Chưa có hướng dẫn\n\nTài liệu \`docs/huong-dan/${guideKey}.md\` chưa được viết.`;
+    const md = getGuide(guideKey) ?? `# Chưa có hướng dẫn\n\nTài liệu \`docs/guides/${guideKey}.md\` chưa được viết.`;
     return marked.parse(md, { async: false }) as string;
   }, [guideKey]);
   return (

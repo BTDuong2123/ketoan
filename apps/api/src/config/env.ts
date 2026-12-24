@@ -12,7 +12,7 @@ const envSchema = z.object({
    * API chỉ kiểm: còn migration chưa áp thì không khởi động.
    */
   AUTO_MIGRATE: z.enum(['0', '1']).default('1'),
-  /** Phân hệ chạy trong tiến trình này (src/phan-he.ts): '*' = tất cả; vd 'mua-hang,kho'. Lõi luôn bật. */
+  /** Phân hệ chạy trong tiến trình này (src/domains.ts): '*' = tất cả; vd 'purchasing,inventory'. Lõi luôn bật. */
   ENABLED_MODULES: z.string().default('*'),
   HOST: z.string().default('0.0.0.0'),
   /**

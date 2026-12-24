@@ -1,0 +1,5 @@
+{"_table":"contracts","_description":"Hợp đồng (thuê nhà, tín dụng, mua tài sản…): mã, tên, hợp đồng gốc, ghi chú; extra: loại, đối tượng, ngày ký, giá trị.","_columns":["code","name","parent_code","note","is_active","extra"]}
+{"code":"HD-MAU-01","name":"Hợp đồng thuê kho mẫu 1","parent_code":null,"note":"","is_active":true,"extra":{"type":"rent","signedDate":"2025-01-01","value":10000000}}
+{"code":"HD-MAU-02","name":"Hợp đồng thuê kho mẫu 2","parent_code":null,"note":"","is_active":true,"extra":{"type":"rent","signedDate":"2025-01-01","value":20000000}}
+{"code":"HD-MAU-03","name":"Hợp đồng thuê kho mẫu 3","parent_code":null,"note":"","is_active":true,"extra":{"type":"rent","signedDate":"2025-01-01","value":30000000}}
+{"code":"HD-MAU-04","name":"Hợp đồng thuê kho mẫu 4","parent_code":null,"note":"","is_active":true,"extra":{"type":"rent","signedDate":"2025-01-01","value":40000000}}

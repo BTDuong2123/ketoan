@@ -1,0 +1,92 @@
+/* Kiến trúc & Nghiệp vụ (TI10) */
+.arch .arch-lead { color: var(--ink-700); line-height: 1.6; margin: 0 0 12px; }
+.arch .arch-muted { color: var(--ink-500); font-size: 12.5px; }
+.arch .arch-h { font-size: 14px; margin: 18px 0 8px; color: var(--brand-700); }
+.arch .arch-table-link { border: 0; background: var(--brand-50); color: var(--brand-700); padding: 1px 6px; border-radius: 4px; cursor: pointer; }
+.arch .arch-table-link:hover { background: var(--brand-100); text-decoration: underline; }
+.arch .arch-flow { display: flex; flex-direction: column; align-items: stretch; max-width: 980px; }
+.arch .arch-step { border: 1px solid var(--line); border-left: 4px solid var(--ink-400); border-radius: 6px; background: #fff; }
+.arch .arch-step.arch-in { border-left-color: var(--brand-600); }
+.arch .arch-step.arch-rule { border-left-color: #b7791f; }
+.arch .arch-step.arch-ledger { border-left-color: #2f855a; background: #f6fbf8; }
+.arch .arch-step.arch-out { border-left-color: #6b46c1; }
+.arch .arch-step-head { font-weight: 600; padding: 8px 12px 0; display: flex; align-items: center; gap: 8px; }
+.arch .arch-step-body { padding: 4px 12px 10px; line-height: 1.7; color: var(--ink-700); }
+.arch .arch-num {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--line-soft);
+  font-size: 12px;
+}
+.arch .arch-note { margin-top: 4px; font-size: 12px; color: var(--ink-500); }
+.arch .arch-arrow { text-align: center; color: var(--ink-400); font-size: 18px; line-height: 26px; }
+.arch .arch-arrow span { font-size: 12px; margin-left: 8px; color: var(--ink-500); }
+.arch .arch-fan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.arch .arch-rules td { line-height: 1.6; }
+.arch .arch-schema { display: flex; align-items: flex-start; min-height: 480px; }
+.arch .arch-side {
+  width: 290px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line-soft);
+  padding: 12px;
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+}
+.arch .arch-side .input { width: 100%; margin-bottom: 8px; }
+.arch .arch-group { margin-bottom: 10px; }
+.arch .arch-group-title { font-size: 12px; font-weight: 700; color: var(--ink-500); text-transform: uppercase; padding: 6px 4px; }
+.arch .arch-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--ink-900);
+}
+.arch .arch-item small { display: block; color: var(--ink-500); font-size: 12px; }
+.arch .arch-item:hover { background: var(--line-soft); }
+.arch .arch-item.active { background: var(--brand-100); color: var(--brand-700); }
+.arch .arch-detail { flex: 1; min-width: 0; padding: 14px 18px; }
+.arch .arch-title h2 { font-size: 18px; margin-bottom: 6px; }
+.arch .arch-name { font-size: 14px; color: var(--ink-500); font-weight: 400; margin-left: 6px; }
+.arch .arch-comment { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--brand-500); background: var(--brand-50); color: var(--ink-700); }
+.arch .arch-cols td { font-size: 13px; }
+.arch .arch-def { word-break: break-word; max-width: 360px; }
+.arch .arch-pk {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  background: #fde68a;
+  color: #7c5a00;
+  padding: 0 4px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+.arch .arch-ref { margin-top: 3px; font-size: 12.5px; color: var(--ink-500); }
+.arch .arch-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.arch .arch-list { margin: 0; padding-left: 18px; line-height: 1.9; }
+.arch .arch-pre {
+  background: var(--brand-800);
+  color: var(--line-soft);
+  padding: 10px 12px;
+  border-radius: 6px;
+  overflow: auto;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  margin: 6px 0;
+}
+.arch .arch-ov-group table { margin-bottom: 6px; }
+@media (max-width: 900px) {
+  .arch .arch-fan, .arch .arch-two { grid-template-columns: 1fr; }
+  .arch .arch-schema { flex-direction: column; }
+  .arch .arch-side { width: 100%; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+}

@@ -1,0 +1,1 @@
+{"_table": "capital-sources", "_description": "Nguồn vốn: công ty chưa khai mã chuẩn nào. Quay về gốc xoá các mã tự thêm chưa dùng, khoá mã đã dùng.", "_columns": ["code", "name", "parent_code", "note", "is_active"]}

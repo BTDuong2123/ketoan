@@ -53,7 +53,7 @@ export const daysIn = (p: Period) => new Date(Date.UTC(p.year, p.month, 0)).getU
 export const periodOf = (date: string): Period => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) });
 export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 export const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-const toDong = (cents: number) => Math.round(cents / 100) * 100;
+const toVnd = (cents: number) => Math.round(cents / 100) * 100;
 
 /** Ngày cuối cùng của thời gian sử dụng: start_date cộng số tháng, lùi một ngày. */
 export function lastUsefulDay(a: Pick<DepreciableAsset, 'startDate' | 'usefulLifeMonths'>): string {
@@ -114,7 +114,7 @@ export function chargeFor(a: DepreciableAsset, p: Period, postedBefore: number, 
   if (days <= 0) return 0;
 
   const base = taxMonthly ?? e.monthly ?? Math.round(e.depreciable / a.usefulLifeMonths);
-  let amount = toDong(days >= daysIn(p) ? base : (base * days) / daysIn(p));
+  let amount = toVnd(days >= daysIn(p) ? base : (base * days) / daysIn(p));
   // Hết thời gian trích (và không ghi giảm giữa tháng): trích nốt phần còn lại.
   if (taxMonthly === null && !disposedInMonth && monthIndex(p) >= e.lastIdx) amount = remaining;
   return Math.min(amount, remaining);
@@ -152,7 +152,7 @@ export function splitByDays(total: number, p: Period, usedFrom: string, usedTo: 
   if (!parts.length || totalDays <= 0) return [[segments[segments.length - 1]!.branchId, total]];
   let left = total;
   return parts.map(([b, d], i) => {
-    const v = i === parts.length - 1 ? left : toDong((total * d) / totalDays);
+    const v = i === parts.length - 1 ? left : toVnd((total * d) / totalDays);
     left -= v;
     return [b, v] as [string, number];
   });
@@ -163,7 +163,7 @@ export function splitByPercent(total: number, percents: number[]): number[] {
   const sum = percents.reduce((s, x) => s + x, 0) || 1;
   let left = total;
   return percents.map((pc, i) => {
-    const v = i === percents.length - 1 ? left : toDong((total * pc) / sum);
+    const v = i === percents.length - 1 ? left : toVnd((total * pc) / sum);
     left -= v;
     return v;
   });

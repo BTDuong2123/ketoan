@@ -61,25 +61,25 @@ describe('Hợp đồng và lịch thanh toán', () => {
   });
 
   it('lập yêu cầu thanh toán từ kỳ: một kỳ một yêu cầu; kỳ đã trả không lập được; chi xong kỳ tự sang đã trả', async () => {
-    const kt = await userCtx('kt-hd@ketoan.local', 'accountant');
-    const ktt = await userCtx('ktt-hd@ketoan.local', 'chief_accountant');
+    const accountant = await userCtx('kt-hd@ketoan.local', 'accountant');
+    const chiefAccountant = await userCtx('ktt-hd@ketoan.local', 'chief_accountant');
     const due = (await call(ctx, 'GET', '/api/v1/contract-schedules?to=2026-10-31&status=all')).body.data;
     const k2 = due.find((s: { contractCode: string; seq: number }) => s.contractCode === 'HD-THUE-01' && s.seq === 2);
     const k1 = due.find((s: { contractCode: string; seq: number }) => s.contractCode === 'HD-THUE-01' && s.seq === 1);
     const body = (id: string) => ({ requestDate: '2026-10-05', branchCode: 'CN01', partnerCode: 'CN-NHA-01', method: 'cash', description: 'Thuê nhà kỳ 2', sourceRef: 'HD-THUE-01', amount: 22000000, debitAccount: '', contractScheduleId: id, submit: true });
     const acc = (await call(ctx, 'GET', '/api/v1/accounts')).body.data.find((a: { code: string; isPosting: boolean }) => a.isPosting && a.code.startsWith('6421'));
     const b2 = { ...body(k2.id), debitAccount: acc.code };
-    expect((await call(kt, 'POST', '/api/v1/payment-requests', { ...b2, contractScheduleId: k1.id })).status).toBe(409);
-    const c = await call(kt, 'POST', '/api/v1/payment-requests', b2);
+    expect((await call(accountant, 'POST', '/api/v1/payment-requests', { ...b2, contractScheduleId: k1.id })).status).toBe(409);
+    const c = await call(accountant, 'POST', '/api/v1/payment-requests', b2);
     expect(c.status, JSON.stringify(c.body)).toBe(201);
     const id = c.body.data.id;
-    expect((await call(kt, 'POST', '/api/v1/payment-requests', b2)).status).toBe(409);
+    expect((await call(accountant, 'POST', '/api/v1/payment-requests', b2)).status).toBe(409);
     const listed = (await call(ctx, 'GET', '/api/v1/contract-schedules?to=2026-10-31')).body.data.find((s: { id: string }) => s.id === k2.id);
     expect(listed).toMatchObject({ paymentRequestStatus: 'submitted' });
     expect(listed.paymentRequestNo).toMatch(/^YC/);
-    await call(ktt, 'POST', `/api/v1/payment-requests/${id}/approve`);
+    await call(chiefAccountant, 'POST', `/api/v1/payment-requests/${id}/approve`);
     if ((await call(ctx, 'GET', `/api/v1/payment-requests/${id}`)).body.data.status === 'approved1') await call(ctx, 'POST', `/api/v1/payment-requests/${id}/approve`);
-    const paid = await call(kt, 'POST', `/api/v1/payment-requests/${id}/pay`, { docDate: '2026-10-05', moneyAccount: '1111' });
+    const paid = await call(accountant, 'POST', `/api/v1/payment-requests/${id}/pay`, { docDate: '2026-10-05', moneyAccount: '1111' });
     expect(paid.status, JSON.stringify(paid.body)).toBe(200);
     const k2after = (await call(ctx, 'GET', '/api/v1/contract-schedules?to=2026-10-31&status=all')).body.data.find((s: { id: string }) => s.id === k2.id);
     expect(k2after).toMatchObject({ status: 'paid', paidDate: '2026-10-05' });

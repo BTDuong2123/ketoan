@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { call, saleDoc, setupTenant, type TestCtx } from './helpers.js';
 import { chargeFor, splitByDays, splitByPercent, type DepreciableAsset } from '../src/modules/assets/depreciation.js';
-import { computeForm } from '../src/phan-he/thue/statements/vat-return.service.js';
+import { computeForm } from '../src/domains/tax/statements/vat-return.service.js';
 
 const asset = (over: Partial<DepreciableAsset> = {}): DepreciableAsset => ({
   startDate: '2026-01-01', originalCost: 12_000_000_00, usefulLifeMonths: 12, monthlyAmount: null,
@@ -194,8 +194,8 @@ describe('Tờ khai thuế GTGT và thuyết minh', () => {
     expect(r.body.data.general.length).toBe(4);
     const tscd = r.body.data.tables.find((t: any) => t.key === 'tscd');
     expect(tscd.rows.at(-1).values).toMatchObject({ costInc: 36000000, costClose: 36000000, depCharge: 1000000, nbvClose: 35000000 });
-    const vay = r.body.data.tables.find((t: any) => t.key === 'vay');
-    expect(vay.rows.at(-1).values).toMatchObject({ increase: 500000000, closing: 500000000 });
+    const loans = r.body.data.tables.find((t: any) => t.key === 'loans');
+    expect(loans.rows.at(-1).values).toMatchObject({ increase: 500000000, closing: 500000000 });
   });
 });
 

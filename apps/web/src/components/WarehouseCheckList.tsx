@@ -31,22 +31,22 @@ export function WarehouseCheckList({ branches, value, onChange }: { branches: st
   const toggle = (code: string) => { const s = new Set(picked); if (s.has(code)) s.delete(code); else s.add(code); emit(s); };
   const allOn = ofBranches.length > 0 && picked.size === ofBranches.length;
   return (
-    <div className="rp-branches">
-      <div className="rp-branches-head">
+    <div className="report-branches">
+      <div className="report-branches-head">
         <input className="input" placeholder="Tìm mã, tên kho" value={text} onChange={(e) => setText(e.target.value)} />
         <label className="checkbox" title="Tích / bỏ tích tất cả kho đang hiện"><input type="checkbox" checked={allOn} onChange={() => emit(allOn ? new Set() : new Set(ofBranches.map((w) => w.code)))} /> Chọn</label>
       </div>
-      <div className="rp-branches-list">
+      <div className="report-branches-list">
         {shown.map((w) => (
-          <label key={w.code} className="rp-branch" title={`${w.code} — ${w.name} (chi nhánh ${w.branchCode})${w.isDefault ? ' · kho mặc định' : ''}`}>
-            <span className="mono rp-branch-code">{w.code}</span>
-            <span className="rp-branch-name">{w.name}{w.isDefault ? ' *' : ''}</span>
+          <label key={w.code} className="report-branch" title={`${w.code} — ${w.name} (chi nhánh ${w.branchCode})${w.isDefault ? ' · kho mặc định' : ''}`}>
+            <span className="mono report-branch-code">{w.code}</span>
+            <span className="report-branch-name">{w.name}{w.isDefault ? ' *' : ''}</span>
             <input type="checkbox" checked={picked.has(w.code)} onChange={() => toggle(w.code)} />
           </label>
         ))}
         {shown.length === 0 && <div className="muted" style={{ padding: 6 }}>{data.length ? 'Chi nhánh đang tích chưa có kho' : 'Chưa có danh mục kho (DM12)'}</div>}
       </div>
-      <div className="rp-branches-foot">
+      <div className="report-branches-foot">
         <span className="muted">{picked.size === 0 ? 'Mọi kho' : `Đang chọn ${picked.size} / ${ofBranches.length} kho`}</span>
         <label className="checkbox" style={{ fontSize: 11 }} title="Chỉ hiện kho đang theo dõi"><input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> Đang dùng</label>
       </div>

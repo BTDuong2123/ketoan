@@ -24,17 +24,17 @@ export function FindDocuments({ partnerCode, side, taken, onClose, onPick }: { p
         <div className="modal-body" style={{ display: 'block' }}>
           {q.isLoading ? <div className="muted">Đang tải…</div> : q.error ? <Alert tone="bad">{errorText(q.error)}</Alert> : !items.length ? <div className="muted">Không còn chứng từ nào chưa thanh toán.</div> : (
             <div style={{ maxHeight: '55vh', overflow: 'auto' }}>
-              <table className="vf-grid">
+              <table className="voucher-form-grid">
                 <thead>
                   <tr>
-                    <th className="vf-act"><input type="checkbox" checked={items.every((i) => picked.has(i.id))} onChange={(e) => setPicked(e.target.checked ? new Set(items.map((i) => i.id)) : new Set())} /></th>
+                    <th className="voucher-form-act"><input type="checkbox" checked={items.every((i) => picked.has(i.id))} onChange={(e) => setPicked(e.target.checked ? new Set(items.map((i) => i.id)) : new Set())} /></th>
                     <th>Số hóa đơn</th><th>Ngày hóa đơn</th><th>Hạn TT</th><th>Tài khoản</th><th>Diễn giải</th><th>Tổng tiền HĐ</th><th>Số còn nợ</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((i) => (
                     <tr key={i.id} onClick={() => setPicked((s) => { const n = new Set(s); if (n.has(i.id)) n.delete(i.id); else n.add(i.id); return n; })}>
-                      <td className="vf-act"><input type="checkbox" checked={picked.has(i.id)} readOnly /></td>
+                      <td className="voucher-form-act"><input type="checkbox" checked={picked.has(i.id)} readOnly /></td>
                       <td className="mono ro">{i.docNo}</td><td className="ro">{showDate(i.docDate)}</td><td className="ro">{showDate(i.dueDate)}</td><td className="mono ro">{i.accountCode}</td>
                       <td className="ro">{i.description}</td><td className="num ro">{money(i.amount)}</td><td className="num ro">{money(i.remaining)}</td>
                     </tr>
@@ -74,7 +74,7 @@ export function CashVoucherHeader({ h, dis, existing, set, moneySide, accountMap
   partnerName: string;
 }) {
   return (
-    <div className="vf-head-grid">
+    <div className="voucher-form-head-grid">
             <L c={1} r={1} req>Số chứng từ</L>
             <C c={1} r={1}><input className="input mono" value={h.docNo} disabled={dis || Boolean(existing)} placeholder="Tự cấp khi ghi" onChange={(e) => set({ docNo: e.target.value })} /></C>
             <L c={1} r={2} req>Ngày chứng từ</L>
@@ -156,11 +156,11 @@ export function CashVoucherLines({ rows, activeKey, setActiveKey, dis, addRow, r
   taxTotal: number;
 }) {
   return (
-    <div className="vf-grid-wrap">
-            <table className="vf-grid">
+    <div className="voucher-form-grid-wrap">
+            <table className="voucher-form-grid">
               <thead>
                 <tr>
-                  <th className="vf-act" /><th className="vf-act" />
+                  <th className="voucher-form-act" /><th className="voucher-form-act" />
                   <th style={{ minWidth: 90 }}>Tài khoản</th><th style={{ minWidth: 110 }}>Nợ</th><th style={{ minWidth: 110 }}>Có</th><th style={{ minWidth: 110 }}>Đối tượng</th>
                   <th style={{ minWidth: 120 }}>Mã lưu chuyển tiền tệ</th><th style={{ minWidth: 300 }}>Diễn giải</th><th style={{ minWidth: 90 }}>Thuế</th><th style={{ minWidth: 100 }}>Nhân viên</th>
                   <th style={{ minWidth: 100 }}>Tiền thuế</th><th style={{ minWidth: 120 }}>Ngày HĐ</th><th style={{ minWidth: 100 }}>Khoản mục</th><th style={{ minWidth: 100 }}>Số HĐ</th>
@@ -172,8 +172,8 @@ export function CashVoucherLines({ rows, activeKey, setActiveKey, dis, addRow, r
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.key} className={activeKey === r.key ? 'active' : undefined} onFocus={() => setActiveKey(r.key)} onClick={() => setActiveKey(r.key)}>
-                    <td className="vf-act"><button disabled={dis} title="Thêm" onClick={addRow}><Plus size={14} className="text-ok" /></button></td>
-                    <td className="vf-act"><button disabled={dis} title="Xóa" onClick={() => removeRow(r.key)}><Trash2 size={14} className="text-bad" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Thêm" onClick={addRow}><Plus size={14} className="text-ok" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Xóa" onClick={() => removeRow(r.key)}><Trash2 size={14} className="text-bad" /></button></td>
                     <td><AccountPicker postingOnly hideName className="input mono" value={r.account} disabled={dis} onChange={(v) => setRow(r.key, { account: v })} /></td>
                     <td>{amountCell(r, 'debit')}</td>
                     <td>{amountCell(r, 'credit')}</td>
@@ -211,7 +211,7 @@ export function CashVoucherLines({ rows, activeKey, setActiveKey, dis, addRow, r
               </tbody>
               <tfoot>
                 <tr>
-                  <td className="vf-act" /><td className="vf-act" />
+                  <td className="voucher-form-act" /><td className="voucher-form-act" />
                   <td className="num">{rows.length}</td>
                   <td className="num">{lineSide === 'debit' ? money(total, { blankZero: false }) : ''}</td>
                   <td className="num">{lineSide === 'credit' ? money(total, { blankZero: false }) : ''}</td>

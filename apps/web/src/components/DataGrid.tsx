@@ -39,11 +39,11 @@ export function DataGrid<T>(p: DataGridProps<T>) {
   } = useDataGrid(p);
 
   return (
-    <div className={`dgrid ${p.compact ? 'compact' : ''}`} ref={rootRef}>
+    <div className={`data-grid ${p.compact ? 'compact' : ''}`} ref={rootRef}>
       {!p.compact && <DataGridTools active={active} dataRows={dataRows} p={p} kindOf={kindOf} setFilters={setFilters} setSort={setSort} setPicks={setPicks} setGroups={setGroups} exportExcel={exportExcel} chooserRef={chooserRef} setChooser={setChooser} chooser={chooser} hiddenSet={hiddenSet} toggleCol={toggleCol} setSaved={setSaved} />}
       {p.groupable && (
         <div
-          className={`dgrid-groupby ${dropping ? 'over' : ''}`}
+          className={`data-grid-groupby ${dropping ? 'over' : ''}`}
           onDragOver={(e) => { if (e.dataTransfer.types.includes('text/dgrid-col')) { e.preventDefault(); setDropping(true); } }}
           onDragLeave={() => setDropping(false)}
           onDrop={(e) => { e.preventDefault(); setDropping(false); const k = e.dataTransfer.getData('text/dgrid-col'); if (k && !groups.includes(k)) setGroups((g) => [...g, k]); }}
@@ -51,7 +51,7 @@ export function DataGrid<T>(p: DataGridProps<T>) {
           {groups.length === 0 ? <span className="muted">Kéo một cột vào đây để nhóm theo cột đó</span> : groups.map((k, gi) => {
             const c = p.columns.find((x) => x.key === k);
             return (
-              <span key={k} className="dgrid-chip">
+              <span key={k} className="data-grid-chip">
                 {gi > 0 && <span className="muted">›</span>}{c ? headerTitle(c) : k}
                 <button title="Bỏ nhóm theo cột này" onClick={() => setGroups((g) => g.filter((x) => x !== k))}><X size={11} /></button>
               </span>
@@ -67,12 +67,12 @@ export function DataGrid<T>(p: DataGridProps<T>) {
         </div>
       )}
       <div
-        className="table-wrap dgrid-wrap"
+        className="table-wrap data-grid-wrap"
         ref={wrapRef}
         onScroll={virtual ? (e) => { const t = e.currentTarget; setScroll({ top: t.scrollTop, height: t.clientHeight }); } : undefined}
         style={p.maxHeight ? { maxHeight: p.maxHeight } : fitHeight ? { maxHeight: fitHeight } : undefined}>
         {/* Đã kéo giãn cột: bố cục cố định theo độ rộng từng cột → thu hẹp được tới ~1 cm (chữ dài tự "…"), như Excel. */}
-        <table className="grid dgrid-table" style={tableStyle}>
+        <table className="grid data-grid-table" style={tableStyle}>
           <colgroup>{cols.map((c) => <col key={c.key} style={{ width: colWidth(c) }} />)}</colgroup>
           <DataGridHead bands={bands} bandCells={bandCells} cols={cols} sort={sort} p={p} setSort={setSort} picks={picks} setPicker={setPicker} picker={picker} startResize={startResize} filters={filters} setFilters={setFilters} />
           <tbody>
@@ -82,11 +82,11 @@ export function DataGrid<T>(p: DataGridProps<T>) {
               </tr>
             ))}
             {display.length === 0 && <tr><td colSpan={cols.length} className="muted" style={{ textAlign: 'center', padding: 20 }}>{p.emptyText ?? 'Không tìm thấy bản ghi nào thỏa mãn điều kiện'}</td></tr>}
-            {virtual && winStart > 0 && <tr className="dgrid-spacer" style={{ height: winStart * rowH }}><td colSpan={cols.length} /></tr>}
+            {virtual && winStart > 0 && <tr className="data-grid-spacer" style={{ height: winStart * rowH }}><td colSpan={cols.length} /></tr>}
             {shownRows.map((d) => {
               if (d.kind === 'g') {
                 return (
-                  <tr key={`g${d.key}`} className="dgrid-grouprow" onClick={() => setClosed((s) => { const n = new Set(s); if (n.has(d.key)) n.delete(d.key); else n.add(d.key); return n; })}>
+                  <tr key={`g${d.key}`} className="data-grid-grouprow" onClick={() => setClosed((s) => { const n = new Set(s); if (n.has(d.key)) n.delete(d.key); else n.add(d.key); return n; })}>
                     <td colSpan={cols.length} style={{ paddingLeft: 8 + d.level * 18 }}>
                       {d.open ? <ChevronDown size={13} /> : <ChevronRight size={13} />} {d.label} <span className="muted">({d.count.toLocaleString('vi-VN')})</span>
                     </td>
@@ -105,7 +105,7 @@ export function DataGrid<T>(p: DataGridProps<T>) {
               return (
                 <tr
                   key={k}
-                  className={`dgrid-row ${cls}`}
+                  className={`data-grid-row ${cls}`}
                   onClick={() => { setSelected(k); p.onSelect?.(kind === 'data' ? r : null); if (kind === 'data') p.onRowClick?.(r); }}
                   onDoubleClick={() => { if (kind === 'data') p.onRowDoubleClick?.(r); }}
                 >
@@ -113,7 +113,7 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                 </tr>
               );
             })}
-            {virtual && winEnd < display.length && <tr className="dgrid-spacer" style={{ height: (display.length - winEnd) * rowH }}><td colSpan={cols.length} /></tr>}
+            {virtual && winEnd < display.length && <tr className="data-grid-spacer" style={{ height: (display.length - winEnd) * rowH }}><td colSpan={cols.length} /></tr>}
           </tbody>
           {(showFooter || (p.bottomRows?.length && !active)) && (
             <tfoot>

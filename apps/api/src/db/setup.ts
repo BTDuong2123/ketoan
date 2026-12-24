@@ -7,7 +7,7 @@ import { pool } from './client.js';
 import { runMigrations } from './migrate.js';
 import { seed } from './seed.js';
 import { db } from './client.js';
-import { freezeApproved } from '../phan-he/mua-hang/analysis.js';
+import { freezeApproved } from '../domains/purchasing/analysis.js';
 
 async function main(): Promise<void> {
   const applied = await runMigrations((m) => console.log(m));

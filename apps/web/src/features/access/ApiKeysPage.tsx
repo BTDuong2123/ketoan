@@ -21,7 +21,7 @@ export function ApiKeysPage() {
 
   return (
     <>
-      <PageHeader title="Khoá API" code="HT02" subtitle="Cho hệ thống bán hàng và ứng dụng khác kết nối" helpKey="khoa-api"
+      <PageHeader title="Khoá API" code="HT02" subtitle="Cho hệ thống bán hàng và ứng dụng khác kết nối" helpKey="api-keys"
         actions={<><a className="btn" href="/api/docs" target="_blank" rel="noreferrer">Tài liệu API</a><Button variant="primary" onClick={() => setCreating(true)}><Plus size={16} /> Tạo khoá</Button></>} />
       {fresh && (
         <Alert tone="ok" style={{ marginBottom: 14 }}>

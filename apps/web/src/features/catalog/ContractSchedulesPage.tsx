@@ -43,7 +43,7 @@ export function ContractSchedulesPage() {
   };
   return (
     <>
-      <PageHeader title="Lịch thanh toán hợp đồng" code="HD01" subtitle="Các kỳ thanh toán sắp đến hạn và quá hạn của hợp đồng thuê nhà, tín dụng, mua tài sản, nhà cung cấp" helpKey="hop-dong" />
+      <PageHeader title="Lịch thanh toán hợp đồng" code="HD01" subtitle="Các kỳ thanh toán sắp đến hạn và quá hạn của hợp đồng thuê nhà, tín dụng, mua tài sản, nhà cung cấp" helpKey="contracts" />
       <Kpis>
                   <Kpi label="Số kỳ trong danh sách" value={rows.length.toLocaleString('vi-VN')} />
                   <Kpi label="Tổng phải trả (gồm thuế nộp thay)" value={<Money value={rows.filter((r) => r.status === 'pending').reduce((t, r) => t + r.amount + r.taxAmount, 0)} blankZero={false} />} />

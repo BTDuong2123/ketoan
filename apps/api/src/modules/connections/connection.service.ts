@@ -278,7 +278,7 @@ async function fetchPage(c: Connection, from: string, to: string, cursor: string
   if (!res.ok) throw new Error(`hệ thống nguồn trả lỗi ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const body = (await res.json()) as { documents?: unknown; cancelled?: unknown; nextCursor?: unknown; data?: { documents?: unknown; cancelled?: unknown; nextCursor?: unknown } };
   const b = body.data && typeof body.data === 'object' && 'documents' in body.data ? body.data : body;
-  if (!Array.isArray(b.documents)) throw new Error('phản hồi không có mảng "documents" (xem docs/cong-ket-noi.md)');
+  if (!Array.isArray(b.documents)) throw new Error('phản hồi không có mảng "documents" (xem docs/connections.md)');
   const cancelled = (Array.isArray(b.cancelled) ? b.cancelled : [])
     .map((x) => ({ docKey: String((x as { docKey?: unknown })?.docKey ?? ''), reason: String((x as { reason?: unknown })?.reason ?? '') }))
     .filter((x) => x.docKey);

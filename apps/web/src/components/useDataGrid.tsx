@@ -151,7 +151,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
     if (!virtual) return;
     // Chiều cao dòng = TRUNG BÌNH các dòng đang vẽ (dòng tiêu đề nhóm, dòng có ô nhập cao thấp khác nhau). Không nhận lại giá trị
     // vừa bỏ (đo A → B → A…): tránh vẽ lại không dừng làm trắng trang khi lăn bảng dài có dòng cao thấp khác nhau.
-    const trs = [...(wrapRef.current?.querySelectorAll<HTMLElement>('tbody tr.dgrid-row') ?? [])];
+    const trs = [...(wrapRef.current?.querySelectorAll<HTMLElement>('tbody tr.data-grid-row') ?? [])];
     const h = trs.length ? Math.round((trs.reduce((t, tr) => t + tr.getBoundingClientRect().height, 0) / trs.length) * 2) / 2 : 0;
     if (h && Math.abs(h - rowH) > 1 && Math.abs(h - prevRowH.current) > 1) { prevRowH.current = rowH; setRowH(h); }
     const w = wrapRef.current;
@@ -176,7 +176,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
       case 'number': return v === null || v === undefined || (v === 0 && !c.showZero) ? '' : Number(v).toLocaleString('vi-VN');
       case 'qty': return v || (v === 0 && c.showZero) ? qtyFmt.format(Number(v)) : '';
       case 'date': return fmtDate(v === null || v === undefined ? '' : String(v));
-      case 'check': return <input type="checkbox" className="dgrid-check" checked={Boolean(v)} readOnly tabIndex={-1} />;
+      case 'check': return <input type="checkbox" className="data-grid-check" checked={Boolean(v)} readOnly tabIndex={-1} />;
       default: return v === null || v === undefined ? '' : String(v);
     }
   };
@@ -258,7 +258,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Bang');
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `${p.exportName ?? p.storageKey ?? 'bang'}-${stamp}.xlsx`);
+    XLSX.writeFile(wb, `${p.exportName ?? p.storageKey ?? 'table'}-${stamp}.xlsx`);
   };
 
   if (p.exportRef) p.exportRef.current = () => void exportExcel();

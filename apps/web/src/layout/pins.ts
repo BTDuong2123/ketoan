@@ -4,12 +4,13 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
+import { fromLegacyMenuKey } from '@/lib/legacyPaths';
 
 const EVENT = 'ketoan-pins';
 const keyOf = (userId: string | undefined) => `ketoan.pins.${userId ?? 'guest'}`;
 
 const read = (key: string): string[] => {
-  try { const v = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; }
+  try { const v = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string').map(fromLegacyMenuKey))] : []; } catch { return []; }
 };
 
 export function usePins() {

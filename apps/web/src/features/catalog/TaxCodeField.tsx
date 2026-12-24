@@ -21,11 +21,11 @@ export function TaxCodeField({ value, onChange, onFill, autoWhenEmpty, onBlurChe
   const [err, setErr] = useState('');
   const last = useRef('');
   const run = async (overwrite: boolean) => {
-    const mst = value.trim();
-    if (!mst) { setErr('Nhập mã số thuế trước'); return; }
-    setBusy(true); setErr(''); last.current = mst;
+    const taxNo = value.trim();
+    if (!taxNo) { setErr('Nhập mã số thuế trước'); return; }
+    setBusy(true); setErr(''); last.current = taxNo;
     try {
-      const r = await api.get<TaxLookup>(`/api/v1/partners/tax-lookup/${encodeURIComponent(mst)}`);
+      const r = await api.get<TaxLookup>(`/api/v1/partners/tax-lookup/${encodeURIComponent(taxNo)}`);
       setRes(r);
       if (r.company) onFill({ taxCode: r.company.taxCode, name: r.company.name, shortName: r.company.shortName, address: r.company.address, representative: r.company.representative }, overwrite);
     } catch (e) { setRes(null); setErr(errorText(e)); } finally { setBusy(false); }

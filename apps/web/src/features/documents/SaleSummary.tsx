@@ -61,7 +61,7 @@ export function SaleSummary({ isStock, docType, headTab, setHeadTab, head, taxHe
               </select>
             </>
           )}
-          {!isStock && <><span>Đã thanh toán:</span>&nbsp;<span className="fb-value" style={{ display: 'inline-flex', justifyContent: 'flex-end', minWidth: 104 }}>{money(paid)}</span></>}
+          {!isStock && <><span>Đã thanh toán:</span>&nbsp;<span className="form-block-value" style={{ display: 'inline-flex', justifyContent: 'flex-end', minWidth: 104 }}>{money(paid)}</span></>}
         </div>
         {!isSale ? lineGrid : midTab === 'history' ? historyPanel : midTab === 'offset' && offsetRows.length ? (
           // Phiếu bán: tiền của phiếu hoàn (đổi trả tại quầy) đối trừ vào phiếu này khi thanh toán.
@@ -113,7 +113,7 @@ export function SaleSummary({ isStock, docType, headTab, setHeadTab, head, taxHe
           </FormGrid>
         </GroupBox>
         <GroupBox title="Ghi chú">
-          <div className="fb-value" style={{ height: 'auto', minHeight: 70, alignItems: 'flex-start', whiteSpace: 'pre-wrap', padding: '3px 6px', fontSize: 12 }}>{p.description}</div>
+          <div className="form-block-value" style={{ height: 'auto', minHeight: 70, alignItems: 'flex-start', whiteSpace: 'pre-wrap', padding: '3px 6px', fontSize: 12 }}>{p.description}</div>
         </GroupBox>
         <GroupBox title="Tổng cộng">
           <div style={{ display: 'grid', gridTemplateColumns: '70px 1fr', gap: '2px 6px', fontSize: 12 }}>

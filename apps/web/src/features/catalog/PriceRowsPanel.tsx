@@ -125,7 +125,7 @@ export function PriceRowsPanel({ code, name, canWrite }: { code: string; name: s
             <ErrorBox error={q.error ? errorText(q.error) : save.error ? errorText(save.error) : null} />
             {save.isSuccess && !dirty.size && <Alert style={{ marginBottom: 6 }}>Đã ghi {save.data.saved} ô{save.data.removed ? `, bỏ giá ${save.data.removed} ô` : ''}. Cửa hàng nhận giá mới sau vài phút.</Alert>}
             {q.isLoading ? <Loading /> : (
-              <DataGrid storageKey="dm14-gia-v1" exportName={`gia-${code}`} exportRef={exportRef} rows={rows} rowKey={keyOf} maxHeight="55vh"
+              <DataGrid storageKey="dm14-prices-v1" exportName={`gia-${code}`} exportRef={exportRef} rows={rows} rowKey={keyOf} maxHeight="55vh"
                 onRowDoubleClick={(r) => setOpen(r.sku)} rowClassName={(r) => (r.isActive ? '' : 'muted')} footerLabel={false}
                 note="sửa ô giá rồi bấm Ghi giá; bấm đúp dòng để mở mặt hàng"
                 emptyText={show === 'all' ? 'Chưa có mặt hàng nào khai đơn vị tính.' : 'Không có dòng nào.'} columns={columns} />
@@ -134,7 +134,7 @@ export function PriceRowsPanel({ code, name, canWrite }: { code: string; name: s
               <ProductFullForm sku={open} classes={{ brand: classes.brand.data ?? [], industry: classes.industry.data ?? [], group: classes.group.data ?? [], type: classes.type.data ?? [] }}
                 groupPath={groupPath} onClose={() => { setOpen(null); void qc.invalidateQueries({ queryKey: ['price-rows', code] }); }} />
             )}
-            {help && <HelpDrawer guideKey="bang-gia" onClose={() => setHelp(false)} />}
+            {help && <HelpDrawer guideKey="price-lists" onClose={() => setHelp(false)} />}
           </Card>
   );
 }

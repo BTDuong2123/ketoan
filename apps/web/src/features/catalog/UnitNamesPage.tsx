@@ -36,7 +36,7 @@ export function UnitNamesPage() {
 
   return (
     <>
-      <PageHeader title="Danh mục đơn vị tính" code="DM15" helpKey="danh-muc-dvt"
+      <PageHeader title="Danh mục đơn vị tính" code="DM15" helpKey="unit-names"
         subtitle="Tên ĐVT dùng chung (Hộp, Lốc, Lốc_4, Thùng…) — chỉ là tên, tỉ lệ quy đổi khai ở từng mặt hàng; khai ĐVT mới ở mặt hàng thì tự thêm vào đây" />
       <Card>
                   <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>

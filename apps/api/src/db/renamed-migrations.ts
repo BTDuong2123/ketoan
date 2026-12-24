@@ -1,0 +1,37 @@
+/**
+ * Tên cũ → tên mới của các file migration (24/12/2026 đổi tên file sang tiếng Anh, nội dung giữ nguyên). Cơ sở dữ liệu
+ * đang chạy đã ghi tên cũ trong schema_migrations: migrate.ts đổi tên các dòng đó trước khi so, nên không chạy lại file nào.
+ */
+export const RENAMED_MIGRATIONS: Record<string, string> = {
+  '0001_goc_nen_tang.sql': '0001_base_platform.sql',
+  '0002_goc_danh_muc.sql': '0002_base_catalogs.sql',
+  '0003_goc_cau_hinh_dinh_khoan.sql': '0003_base_posting_config.sql',
+  '0004_goc_ky_ke_toan.sql': '0004_base_accounting_periods.sql',
+  '0005_goc_chung_tu.sql': '0005_base_documents.sql',
+  '0006_goc_so_cai.sql': '0006_base_ledger.sql',
+  '0007_goc_kho_ban_hang.sql': '0007_base_inventory_sales.sql',
+  '0008_goc_thue.sql': '0008_base_tax.sql',
+  '0009_goc_tai_san.sql': '0009_base_assets.sql',
+  '0010_mua_hang.sql': '0010_purchasing.sql',
+  '0011_mua_hang_ncc.sql': '0011_purchasing_suppliers.sql',
+  '0012_mua_hang_chi_muc.sql': '0012_purchasing_indexes.sql',
+  '0013_mat_hang_ncc_gia_mua.sql': '0013_supplier_products_prices.sql',
+  '0014_danh_muc_dvt.sql': '0014_unit_names.sql',
+  '0016_chu_thich_chinh_sach.sql': '0016_policy_comments.sql',
+  '0017_bo_nhan_hang_ncc.sql': '0017_drop_supplier_brands.sql',
+  '0018_chu_thich_tep_dinh_kem.sql': '0018_attachment_comments.sql',
+  '0019_doi_tuong_nhieu_vai_tro.sql': '0019_partner_multiple_roles.sql',
+  '0020_ton_max_dat_hang.sql': '0020_max_stock_ordering.sql',
+  '0021_tat_chinh_sach_min_max_cu.sql': '0021_disable_old_min_max_policies.sql',
+  '0022_ly_do_giam_gia_hang_mua.sql': '0022_purchase_discount_reasons.sql',
+  '0023_qua_ntd_khong_tinh_gia_von.sql': '0023_consumer_gifts_no_cost.sql',
+  '0024_ton_qua_ntd_gia_0.sql': '0024_consumer_gift_stock_zero_cost.sql',
+  '0025_bo_chinh_sach_min_max.sql': '0025_drop_min_max_policies.sql',
+  '0026_ma_hang_cha.sql': '0026_parent_sku.sql',
+  '0027_thue_kct_mua_vao.sql': '0027_exempt_input_tax.sql',
+  '0028_cau_hinh_mau_in.sql': '0028_print_template_settings.sql',
+  '0028_thue_kkkn.sql': '0028_undeclared_tax_code.sql',
+  '0029_ma_cha_chinh_tay.sql': '0029_manual_parent_sku.sql',
+  '0030_hoa_don_ncc.sql': '0030_supplier_invoices.sql',
+  '0031_phien_dang_nhap.sql': '0031_login_sessions.sql',
+};

@@ -104,7 +104,7 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
   const allChecked = rows.length > 0 && viewRef.current.length > 0 && viewRef.current.every((r) => checked.has(r.key));
   const columns: Column<Row>[] = [
     {
-      key: 'chon', header: <input type="checkbox" title="Chọn tất cả đang hiện" checked={allChecked} onChange={(e) => toggleAll(e.target.checked)} />, width: 44, noFilter: true, noSort: true,
+      key: 'select', header: <input type="checkbox" title="Chọn tất cả đang hiện" checked={allChecked} onChange={(e) => toggleAll(e.target.checked)} />, width: 44, noFilter: true, noSort: true,
       render: (r) => <input type="checkbox" checked={checked.has(r.key)} onClick={(e) => e.stopPropagation()} onChange={(e) => setChecked((s) => { const n = new Set(s); if (e.target.checked) n.add(r.key); else n.delete(r.key); return n; })} />,
     },
     { key: 'year', header: 'Năm', type: 'number', width: 60, hidden: true },
@@ -157,9 +157,9 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
       </SideField>
       <span className="muted" style={{ fontSize: 12, marginTop: 2 }}>Chi nhánh</span>
       <BranchCheckList value={df.branchCodes} onChange={(branchCodes) => setD({ branchCodes })} onRestore={(branchCodes) => setD({ branchCodes })} />
-      <div className="rp-actions">
+      <div className="report-actions">
         <Button type="button" variant="primary" onClick={search} disabled={q.isFetching}><Search size={14} /> Tìm</Button>
-        <div className="rp-actions-row">
+        <div className="report-actions-row">
           {can('documents:write') && (
             <Button type="button" variant="danger" onClick={doDelete} disabled={!checked.size || unpost.isPending} title="Bỏ định khoản các chứng từ đã tích: đảo bút toán, chứng từ về Chờ định khoản (ACC14)">
                                     <Trash2 size={14} /> Xoá{checked.size ? ` (${checked.size})` : ''}
@@ -173,7 +173,7 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
 
   return (
     <>
-      <PageHeader title={screen.title} code={screen.code} subtitle={screen.subtitle} helpKey="chung-tu-ke-toan" />
+      <PageHeader title={screen.title} code={screen.code} subtitle={screen.subtitle} helpKey="accounting-vouchers" />
       <ReportSideLayout panel={panel}>
         <ErrorBox error={q.error ? errorText(q.error) : unpost.error ? errorText(unpost.error) : null} />
         {notice && (
@@ -209,7 +209,7 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
                                 Chi tiết hạch toán — <b>{sel.docNo}</b> ({sel.docTypeLabel}, {date(sel.docDate)}{sel.sourceStatus ? `, phiếu gốc: ${STATUS_TEXT[sel.sourceStatus] ?? sel.sourceStatus}${sel.sourceVersion ? `, phiên bản ${sel.sourceVersion}` : ''}` : ''})
                               </div>
                               {details.some((d) => d.isLoading) ? <Loading /> : (
-                                <DataGrid storageKey="ctkt-chi-tiet" rows={lines} rowKey={(l) => `${l.entryId}-${l.lineNo}`} onRowDoubleClick={(l) => setOpenEntry(l.entryId)} footerLabel="Cộng" maxHeight="32vh" columns={lineCols} />
+                                <DataGrid storageKey="accounting-voucher-detail" rows={lines} rowKey={(l) => `${l.entryId}-${l.lineNo}`} onRowDoubleClick={(l) => setOpenEntry(l.entryId)} footerLabel="Cộng" maxHeight="32vh" columns={lineCols} />
                               )}
                             </Card>
         )}

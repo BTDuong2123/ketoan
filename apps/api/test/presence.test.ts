@@ -35,10 +35,10 @@ describe('Người dùng đang online — đếm theo thiết bị', () => {
   });
 
   it('tài khoản dùng chung trên 3 máy (1 máy mở 2 tab) + quản trị 1 máy = 4 online, 2 tài khoản, 5 tab', async () => {
-    await ping(viewer, { deviceId: 'may-1', tabId: 'm1a', path: '/mua-hang/tong-hop', screen: 'Tổng hợp mua hàng · MH11' });
-    await ping(viewer, { deviceId: 'may-1', tabId: 'm1b', path: '/mua-hang/bao-cao', screen: 'Báo cáo mua hàng · MH23' });
+    await ping(viewer, { deviceId: 'may-1', tabId: 'm1a', path: '/purchasing/summary', screen: 'Tổng hợp mua hàng · MH11' });
+    await ping(viewer, { deviceId: 'may-1', tabId: 'm1b', path: '/purchasing/reports', screen: 'Báo cáo mua hàng · MH23' });
     await ping(viewer, { deviceId: 'may-2', tabId: 'm2a', path: '/', screen: 'Tổng quan' }, UA.iphone);
-    await ping(viewer, { deviceId: 'may-3', tabId: 'm3a', path: '/mua-hang/ton-max', screen: 'Tồn max · MH16' }, UA.edge);
+    await ping(viewer, { deviceId: 'may-3', tabId: 'm3a', path: '/purchasing/max-stock', screen: 'Tồn max · MH16' }, UA.edge);
     const v = await ping(t.token, { deviceId: 'may-qt', tabId: 'q1', path: '/', screen: 'Tổng quan' });
     expect(v).toMatchObject({ online: 4, devices: 4, accounts: 2, tabs: 5, today: 4, todayAccounts: 2 });
     expect(v.users).toBeUndefined();

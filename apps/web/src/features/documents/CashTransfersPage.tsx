@@ -113,7 +113,7 @@ export function CashTransfersPage() {
   return (
     <>
       <PageHeader
-        title="Phiếu chuyển tiền" code="Q2" helpKey="phieu-chuyen-tien"
+        title="Phiếu chuyển tiền" code="Q2" helpKey="cash-transfers"
         subtitle="Chuyển tiền giữa chi nhánh lập ở hệ thống bán hàng; kế toán đối chiếu quỹ / sao kê rồi xác nhận nơi nhận đã nhận tiền"
       />
       <FilterLayout
@@ -130,7 +130,7 @@ export function CashTransfersPage() {
                           tabs={[['waiting', 'Chờ xác nhận'], ['confirmed', 'Đã xác nhận'], ['all', 'Tất cả']]}
                           value={tab} onChange={(t) => { setTab(t); setSelected(new Set()); setNotice(null); }}
                         />
-                        <div className="vf-toolbar" style={{ marginTop: 6 }}>
+                        <div className="voucher-form-toolbar" style={{ marginTop: 6 }}>
                           {tab !== 'confirmed' && (
                             <button disabled={!canWrite || confirm.isPending || !picked.length} onClick={doConfirm} title="Ghi bút toán nơi nhận (Nợ tiền / Có 11319) cho các phiếu đã tích (chờ xác nhận)">
                               <CheckCheck size={15} className="text-ok" /> Xác nhận đã nhận tiền {picked.length ? `${picked.length} phiếu (${picked.reduce((s, r) => s + r.total, 0).toLocaleString('vi-VN')} đ)` : 'các phiếu đã chọn'}

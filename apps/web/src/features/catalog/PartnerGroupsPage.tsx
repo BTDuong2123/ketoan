@@ -28,7 +28,7 @@ export function PartnerGroupsPage() {
   const e = editing;
   return (
     <>
-      <PageHeader title="Nhóm đối tượng" code="DM08" subtitle="Nhóm khách hàng, nhà cung cấp dùng để lọc và gom báo cáo theo nhóm" helpKey="doi-tuong" />
+      <PageHeader title="Nhóm đối tượng" code="DM08" subtitle="Nhóm khách hàng, nhà cung cấp dùng để lọc và gom báo cáo theo nhóm" helpKey="partners" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

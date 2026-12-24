@@ -1,0 +1,186 @@
+/* Add-in Trợ lý */
+.assistant-faq-q {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--brand-800);
+  cursor: pointer;
+}
+.assistant-faq-q:hover { background: var(--brand-50); }
+@media (max-width: 900px) {
+  .assistant-flow { grid-template-columns: 1fr !important; }
+}
+.assistant-fab:hover { transform: scale(1.06); animation-play-state: paused; }
+/* Robot trợ lý nổi góc phải dưới + khung trò chuyện. */
+.assistant-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 130;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--brand-700);
+  box-shadow: 0 6px 18px rgba(16, 32, 36, 0.35);
+  animation: assistant-bob 3.2s ease-in-out infinite;
+  touch-action: none;
+  user-select: none;
+}
+.assistant-fab.dragging { animation: none; cursor: grabbing; transform: scale(1.08); box-shadow: 0 10px 26px rgba(16, 32, 36, 0.45); }
+/* Robot thu gọn lên thanh trên cùng. */
+.assistant-dock { position: relative; color: var(--topbar-ink); }
+.assistant-dock .assistant-fab-dot { top: 2px; right: 2px; width: 8px; height: 8px; border-width: 1.5px; }
+/* Thẻ Luồng bút toán: ô chọn có lựa chọn dài không được tràn khỏi khung trái. */
+.assistant-flow > .card { min-width: 0; }
+.assistant-flow .field { min-width: 0; }
+.assistant-flow .input, .assistant-flow .select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .assistant-flow { grid-template-columns: minmax(0, 1fr) !important; }
+}
+.assistant-fab-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2ecc71;
+  border: 2px solid #fff;
+}
+@keyframes assistant-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.assistant-chat {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 130;
+  width: min(400px, calc(100vw - 24px));
+  height: min(600px, calc(100vh - 90px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(16, 32, 36, 0.28);
+  overflow: hidden;
+}
+.assistant-chat-head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; color: #fff; background: var(--brand-700); }
+.assistant-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.2); }
+.assistant-sub { font-size: 11px; opacity: 0.85; }
+.assistant-icon {
+  border: 0;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.assistant-icon:hover { background: rgba(255, 255, 255, 0.3); }
+.assistant-chat-body { flex: 1; overflow-y: auto; padding: 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.assistant-msg { display: flex; flex-direction: column; gap: 4px; max-width: 92%; }
+.assistant-msg.user { align-self: flex-end; align-items: flex-end; }
+.assistant-msg.bot { align-self: flex-start; }
+.assistant-bubble { padding: 7px 10px; border-radius: 10px; font-size: 13px; line-height: 1.45; background: #fff; border: 1px solid var(--line-soft); }
+.assistant-msg.user .assistant-bubble { background: var(--brand-600); color: #fff; border-color: var(--brand-600); border-bottom-right-radius: 3px; }
+.assistant-msg.bot .assistant-bubble { border-bottom-left-radius: 3px; }
+.assistant-answer .doc { font-size: 12.5px; margin-top: 4px; }
+.assistant-answer .doc p { margin: 4px 0; }
+.assistant-reply { display: flex; flex-direction: column; gap: 6px; }
+.assistant-links { display: flex; flex-wrap: wrap; gap: 5px; }
+.assistant-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--brand-800);
+  font-size: 12px;
+  cursor: pointer;
+}
+.assistant-links button:hover { background: var(--brand-50); border-color: var(--brand-500); }
+.assistant-links button small { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: var(--brand-600); font-weight: 600; }
+.assistant-suggest { display: flex; gap: 5px; overflow-x: auto; padding: 6px 8px; border-top: 1px solid var(--line-soft); scrollbar-width: thin; }
+.assistant-suggest button {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-700);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.assistant-suggest button:hover { background: var(--brand-50); color: var(--brand-800); }
+.assistant-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+.assistant-input input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  font: inherit;
+  font-size: 13px;
+}
+.assistant-input input:focus { outline: 0; border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-100); }
+.assistant-input button {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand-600);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.assistant-input button:disabled { opacity: 0.45; cursor: default; }
+.assistant-input button.clear { background: none; color: var(--ink-500); font-size: 12px; }
+@media (max-width: 760px) {
+  .assistant-chat { right: 0 !important; bottom: 0 !important; width: 100vw; height: 100vh; border-radius: 0; }
+  .assistant-fab { right: 14px; bottom: 14px; width: 50px; height: 50px; }
+}
+@media print {
+  .assistant-fab, .assistant-chat { display: none !important; }
+}
+.assistant-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.assistant-edit textarea { min-height: 280px; resize: vertical; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; line-height: 1.5; }
+.assistant-preview {
+  min-height: 280px;
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.assistant-preview img, .assistant-answer .doc img, .assistant-faq-a img, .card-body.doc img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin: 4px 0;
+}
+.assistant-answer .doc img { cursor: zoom-in; }
+@media (max-width: 760px) {
+  .assistant-edit { grid-template-columns: 1fr; }
+  .assistant-edit textarea, .assistant-preview { min-height: 180px; }
+}

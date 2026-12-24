@@ -193,7 +193,7 @@ export function EntriesPage() {
 
   return (
     <>
-      <PageHeader title="Chứng từ kế toán" code="ACC3" subtitle="Mọi bút toán đã ghi; sổ cái chỉ thêm, sửa bằng ghi số âm" helpKey="but-toan" />
+      <PageHeader title="Chứng từ kế toán" code="ACC3" subtitle="Mọi bút toán đã ghi; sổ cái chỉ thêm, sửa bằng ghi số âm" helpKey="journal-entries" />
       <FilterLayout
         filters={
           <>

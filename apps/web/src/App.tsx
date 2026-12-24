@@ -16,7 +16,7 @@ const queryClient = new QueryClient({
 function Protected() {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  if (!user) return <Navigate to="/dang-nhap" replace />;
+  if (!user) return <Navigate to="/login" replace />;
   return <AppLayout />;
 }
 
@@ -26,7 +26,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/dang-nhap" element={<LoginPage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/*" element={<Protected />} />
           </Routes>
         </BrowserRouter>

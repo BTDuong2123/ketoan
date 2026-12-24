@@ -46,7 +46,7 @@ describe('Cấu hình mẫu in', () => {
     expect((await call(ctx, 'PUT', '/api/v1/print-templates/settings', { templateCode: 'BH10:a5', scope: 'branch' })).status).toBe(400);
     expect((await call(ctx, 'PUT', '/api/v1/print-templates/settings', { templateCode: 'BH10:a5', scope: 'branch', scopeRef: 'KHONGCO' })).status).toBe(400);
     expect((await call(ctx, 'PUT', '/api/v1/print-templates/settings', { templateCode: 'BH10:bill', scope: 'tenant', isEnabled: false, isDefault: true })).status).toBe(400);
-    expect((await call(ctx, 'PUT', '/api/v1/print-templates/settings', { templateCode: 'BH10:a5', scope: 'tenant', overrides: { mauLa: 1 } })).status).toBe(400);
+    expect((await call(ctx, 'PUT', '/api/v1/print-templates/settings', { templateCode: 'BH10:a5', scope: 'tenant', overrides: { unknownField: 1 } })).status).toBe(400);
   });
 
   it('shop nhận cấu hình của chính shop, của chi nhánh cha và của cả đơn vị; người dùng nhận thêm cấu hình riêng', async () => {

@@ -72,7 +72,7 @@ function MinutesSheet({ s, ctx }: { s: OffsetSheet; ctx: PrintCtx }) {
   const org = { name: ctx.org.name, address: ctx.org.address, taxCode: ctx.org.taxCode, phone: ctx.org.phone };
   return (
     <>
-      <div className="pd-center"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><b>Độc lập – Tự do – Hạnh phúc</b></div><div>———————</div></div>
+      <div className="sheet-center"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><b>Độc lập – Tự do – Hạnh phúc</b></div><div>———————</div></div>
       <Title title={two ? 'BIÊN BẢN BÙ TRỪ CÔNG NỢ' : 'BIÊN BẢN CẤN TRỪ CÔNG NỢ'} sub={two ? 'Giữa ba bên' : undefined} no={s.docNo} />
       <div>Hôm nay, {dayText(v.docDate).toLowerCase()}, tại {ctx.branchName(v.branchCode) || ctx.org.name}, chúng tôi gồm:</div>
       <PartyBlock label="BÊN A" p={org} />
@@ -81,10 +81,10 @@ function MinutesSheet({ s, ctx }: { s: OffsetSheet; ctx: PrintCtx }) {
       <div style={{ marginTop: 6 }}>Các bên cùng đối chiếu và thống nhất cấn trừ công nợ như sau:</div>
       <ItemsTable title={`1. Khoản ${kindOf(s.creditAccount)} của ${s.credit.name} (TK ${s.creditAccount}) được cấn trừ`} items={s.creditItems} account={s.creditAccount} amount={s.amount} />
       <ItemsTable title={`2. Khoản ${kindOf(s.debitAccount)} của ${s.debit.name} (TK ${s.debitAccount}) được cấn trừ`} items={s.debitItems} account={s.debitAccount} amount={s.amount} />
-      <div className="pd-words" style={{ marginTop: 6 }}>3. Số tiền cấn trừ: <b>{m(s.amount)}</b> đồng</div>
-      <div className="pd-words">Viết bằng chữ: <i>{words(s.amount)}</i></div>
-      {v.description && <div className="pd-words">Nội dung: {v.description}</div>}
-      <div className="pd-words">
+      <div className="sheet-words" style={{ marginTop: 6 }}>3. Số tiền cấn trừ: <b>{m(s.amount)}</b> đồng</div>
+      <div className="sheet-words">Viết bằng chữ: <i>{words(s.amount)}</i></div>
+      {v.description && <div className="sheet-words">Nội dung: {v.description}</div>}
+      <div className="sheet-words">
         {two
           ? `Sau khi bù trừ, ${s.credit.name} và ${s.debit.name} cùng giảm công nợ với ${ctx.org.name} số tiền trên; phần còn lại (nếu có) các bên tiếp tục thanh toán theo hợp đồng.`
           : `Sau khi cấn trừ, công nợ giữa ${ctx.org.name} và ${s.credit.name} cùng giảm số tiền trên; phần chênh lệch còn lại (nếu có) các bên tiếp tục thanh toán theo hợp đồng.`}

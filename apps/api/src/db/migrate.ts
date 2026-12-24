@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './client.js';
 import { MIGRATIONS_DIR } from './paths.js';
+import { RENAMED_MIGRATIONS } from './renamed-migrations.js';
 
 /**
  * Các file GỐC: cấu trúc nền (23/10/2026) gộp từ 67 migration lịch sử, chia theo mảng (nền tảng, danh mục, cấu hình định
@@ -20,8 +21,8 @@ import { MIGRATIONS_DIR } from './paths.js';
  * tới LAST_OLD) thì dừng: phải cập nhật bằng bản phần mềm trước rồi mới lên bản này.
  */
 const BASELINE = [
-  '0001_goc_nen_tang.sql', '0002_goc_danh_muc.sql', '0003_goc_cau_hinh_dinh_khoan.sql', '0004_goc_ky_ke_toan.sql', '0005_goc_chung_tu.sql',
-  '0006_goc_so_cai.sql', '0007_goc_kho_ban_hang.sql', '0008_goc_thue.sql', '0009_goc_tai_san.sql',
+  '0001_base_platform.sql', '0002_base_catalogs.sql', '0003_base_posting_config.sql', '0004_base_accounting_periods.sql', '0005_base_documents.sql',
+  '0006_base_ledger.sql', '0007_base_inventory_sales.sql', '0008_base_tax.sql', '0009_base_assets.sql',
 ];
 const LAST_OLD = '0067_danh_muc_hang_chuan.sql';
 
@@ -50,6 +51,10 @@ export async function runMigrations(log: (msg: string) => void = console.log): P
     // Khoá để hai tiến trình khởi động cùng lúc không chạy migration hai lần.
     await client.query('SELECT pg_advisory_lock(727001)');
 
+    await client.query(
+      'UPDATE schema_migrations s SET name = r.new_name FROM unnest($1::text[], $2::text[]) AS r(old_name, new_name) WHERE s.name = r.old_name',
+      [Object.keys(RENAMED_MIGRATIONS), Object.values(RENAMED_MIGRATIONS)],
+    );
     const done = new Set((await client.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
     if (await adoptBaseline(client as unknown as { query: typeof pool.query }, done)) log(`→ Cơ sở dữ liệu đã đủ cấu trúc (tới ${LAST_OLD}): ghi nhận ${BASELINE.length} file gốc, không chạy lại`);
     const files = (await readdir(MIGRATIONS_DIR)).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();

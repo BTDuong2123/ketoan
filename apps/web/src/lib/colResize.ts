@@ -53,7 +53,7 @@ function targetTable(el: EventTarget | null): Target | null {
   const th = (el as HTMLElement | null)?.closest?.('th') as HTMLTableCellElement | null;
   if (!th || th.colSpan > 1) return null;
   const table = th.closest('table') as HTMLTableElement | null;
-  if (!table || table.classList.contains('dgrid-table') || table.hasAttribute('data-no-resize')) return null;
+  if (!table || table.classList.contains('data-grid-table') || table.hasAttribute('data-no-resize')) return null;
   const cells = headerCells(table);
   return { th, table, cells: cells && cells.includes(th) ? cells : null };
 }
@@ -77,7 +77,7 @@ function save(cells: HTMLTableCellElement[]) {
   try { localStorage.setItem(keyOf(cells), JSON.stringify(cells.map((c) => Math.round(c.getBoundingClientRect().width)))); } catch { /* trình duyệt chặn lưu: bỏ qua */ }
 }
 function restore(table: HTMLTableElement) {
-  if (table.classList.contains('dgrid-table') || table.hasAttribute('data-no-resize')) return;
+  if (table.classList.contains('data-grid-table') || table.hasAttribute('data-no-resize')) return;
   const cells = headerCells(table);
   if (!cells) return;
   let ws: number[] | null = null;

@@ -22,6 +22,6 @@ export function useEnabledModules(): Set<string> | null {
   if (!q.data) return null;
   // Phân hệ chỉ có ở giao diện (không có phần máy chủ riêng) đi theo phân hệ máy chủ nó dựa vào: Danh mục ← Kế toán.
   const on = new Set(q.data);
-  if (on.has('ke-toan')) on.add('danh-muc');
+  if (on.has('accounting')) on.add('catalogs');
   return on;
 }
