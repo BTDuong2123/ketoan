@@ -10,7 +10,7 @@ import { api, errorText } from '@/lib/api';
 import { date, money, today } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { Empty, ErrorBox, Field, Loading, Modal, Money } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, Money, Button, Card, Kpi, Kpis } from '@/components/ui';
 import { useBranches, BranchPicker } from '@/components/filters';
 import { AccountPicker } from '@/components/pickers';
 import { DataGrid, type Column } from '@/components/DataGrid';
@@ -44,63 +44,61 @@ export function ContractSchedulesPage() {
   return (
     <>
       <PageHeader title="Lịch thanh toán hợp đồng" code="HD01" subtitle="Các kỳ thanh toán sắp đến hạn và quá hạn của hợp đồng thuê nhà, tín dụng, mua tài sản, nhà cung cấp" helpKey="hop-dong" />
-      <div className="kpis">
-        <div className="card kpi"><div className="label">Số kỳ trong danh sách</div><div className="value">{rows.length.toLocaleString('vi-VN')}</div></div>
-        <div className="card kpi"><div className="label">Tổng phải trả (gồm thuế nộp thay)</div><div className="value"><Money value={rows.filter((r) => r.status === 'pending').reduce((t, r) => t + r.amount + r.taxAmount, 0)} blankZero={false} /></div></div>
-        <div className="card kpi"><div className="label">Quá hạn chưa trả</div><div className={`value ${overdue.length ? 'text-bad' : ''}`}>{overdue.length.toLocaleString('vi-VN')}</div></div>
-      </div>
-      <div className="card">
-        <div className="filters">
-          <div className="field"><label>Đến hạn tới ngày</label><input type="date" className="input" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value || plusDays(60) })} /></div>
-          <div className="field">
-            <label>Trạng thái</label>
-            <select className="select input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-              <option value="pending">Chưa trả</option><option value="paid">Đã trả</option><option value="cancelled">Huỷ</option><option value="all">Tất cả</option>
-            </select>
-          </div>
-          <div className="field">
-            <label>Loại hợp đồng</label>
-            <select className="select input" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
-              <option value="">Tất cả</option>{CONTRACT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </div>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : mark.error ? errorText(mark.error) : null} />
-        {q.isLoading ? <Loading /> : !rows.length ? <Empty text="Không có kỳ thanh toán nào trong khoảng này. Lịch khai ở Danh mục hợp đồng (ACC25)." /> : (
-          <DataGrid
-            storageKey="hd01"
-            rows={rows}
-            rowKey={(r) => r.id}
-            onRowClick={(r) => can('catalog:write') && r.status === 'pending' && pay(r)}
-            columns={[
-              { key: 'dueDate', header: 'Đến hạn', type: 'date', render: (r) => <span className={r.overdue ? 'text-bad' : ''}>{date(r.dueDate)}{r.overdue ? ' — quá hạn' : ''}</span> },
-              { key: 'contractCode', header: 'Hợp đồng', type: 'code' },
-              { key: 'contractName', header: 'Tên hợp đồng' },
-              { key: 'contractType', header: 'Loại', value: (r) => TYPE_NAME[r.contractType] ?? '' },
-              { key: 'partnerName', header: 'Đối tượng', value: (r) => (r.partnerCode ? `${r.partnerCode} — ${r.partnerName}` : '') },
-              { key: 'seq', header: 'Kỳ', type: 'number' },
-              { key: 'description', header: 'Diễn giải' },
-              { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
-              { key: 'taxAmount', header: 'Thuế nộp thay', type: 'money', sum: true },
-              { key: 'total', header: 'Tổng', type: 'money', sum: true, bold: true, value: (r) => r.amount + r.taxAmount },
-              { key: 'status', header: 'Trạng thái', value: (r) => STATUS[r.status] ?? r.status },
-              { key: 'paidRef', header: 'Số phiếu đã trả', type: 'code', hidden: f.status === 'pending' },
-              {
-                key: 'paymentRequestNo', header: 'Yêu cầu thanh toán', type: 'code',
-                render: (r) => r.paymentRequestNo
-                  ? <span className="mono">{r.paymentRequestNo}</span>
-                  : r.status === 'pending' && r.partnerCode && can('documents:write')
-                    ? <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setReqFor(r); }}>Lập yêu cầu TT</button>
-                    : null,
-              },
-            ] satisfies Column<Row>[]}
-          />
-        )}
-        <p className="muted" style={{ margin: 12 }}>
-          Bấm một kỳ chưa trả để đánh dấu đã trả (ghi số phiếu chi). Nút <b>Lập yêu cầu TT</b> tạo yêu cầu thanh toán (CN05) cho kỳ đó;
-          khi yêu cầu được duyệt và lập phiếu chi, kỳ tự chuyển sang đã trả.
-        </p>
-      </div>
+      <Kpis>
+                  <Kpi label="Số kỳ trong danh sách" value={rows.length.toLocaleString('vi-VN')} />
+                  <Kpi label="Tổng phải trả (gồm thuế nộp thay)" value={<Money value={rows.filter((r) => r.status === 'pending').reduce((t, r) => t + r.amount + r.taxAmount, 0)} blankZero={false} />} />
+                  <div className="card kpi"><div className="label">Quá hạn chưa trả</div><div className={`value ${overdue.length ? 'text-bad' : ''}`}>{overdue.length.toLocaleString('vi-VN')}</div></div>
+                </Kpis>
+      <Card>
+                  <div className="filters">
+                    <Field label="Đến hạn tới ngày"><input type="date" className="input" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value || plusDays(60) })} /></Field>
+                    <Field label="Trạng thái">
+                                        <select className="select input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
+                                          <option value="pending">Chưa trả</option><option value="paid">Đã trả</option><option value="cancelled">Huỷ</option><option value="all">Tất cả</option>
+                                        </select>
+                                      </Field>
+                    <Field label="Loại hợp đồng">
+                                        <select className="select input" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
+                                          <option value="">Tất cả</option>{CONTRACT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                                        </select>
+                                      </Field>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : mark.error ? errorText(mark.error) : null} />
+                  {q.isLoading ? <Loading /> : !rows.length ? <Empty text="Không có kỳ thanh toán nào trong khoảng này. Lịch khai ở Danh mục hợp đồng (ACC25)." /> : (
+                    <DataGrid
+                      storageKey="hd01"
+                      rows={rows}
+                      rowKey={(r) => r.id}
+                      onRowClick={(r) => can('catalog:write') && r.status === 'pending' && pay(r)}
+                      columns={[
+                        { key: 'dueDate', header: 'Đến hạn', type: 'date', render: (r) => <span className={r.overdue ? 'text-bad' : ''}>{date(r.dueDate)}{r.overdue ? ' — quá hạn' : ''}</span> },
+                        { key: 'contractCode', header: 'Hợp đồng', type: 'code' },
+                        { key: 'contractName', header: 'Tên hợp đồng' },
+                        { key: 'contractType', header: 'Loại', value: (r) => TYPE_NAME[r.contractType] ?? '' },
+                        { key: 'partnerName', header: 'Đối tượng', value: (r) => (r.partnerCode ? `${r.partnerCode} — ${r.partnerName}` : '') },
+                        { key: 'seq', header: 'Kỳ', type: 'number' },
+                        { key: 'description', header: 'Diễn giải' },
+                        { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
+                        { key: 'taxAmount', header: 'Thuế nộp thay', type: 'money', sum: true },
+                        { key: 'total', header: 'Tổng', type: 'money', sum: true, bold: true, value: (r) => r.amount + r.taxAmount },
+                        { key: 'status', header: 'Trạng thái', value: (r) => STATUS[r.status] ?? r.status },
+                        { key: 'paidRef', header: 'Số phiếu đã trả', type: 'code', hidden: f.status === 'pending' },
+                        {
+                          key: 'paymentRequestNo', header: 'Yêu cầu thanh toán', type: 'code',
+                          render: (r) => r.paymentRequestNo
+                            ? <span className="mono">{r.paymentRequestNo}</span>
+                            : r.status === 'pending' && r.partnerCode && can('documents:write')
+                              ? <Button size="sm" onClick={(e) => { e.stopPropagation(); setReqFor(r); }}>Lập yêu cầu TT</Button>
+                              : null,
+                        },
+                      ] satisfies Column<Row>[]}
+                    />
+                  )}
+                  <p className="muted" style={{ margin: 12 }}>
+                    Bấm một kỳ chưa trả để đánh dấu đã trả (ghi số phiếu chi). Nút <b>Lập yêu cầu TT</b> tạo yêu cầu thanh toán (CN05) cho kỳ đó;
+                    khi yêu cầu được duyệt và lập phiếu chi, kỳ tự chuyển sang đã trả.
+                  </p>
+                </Card>
       {reqFor && <RequestDialog row={reqFor} onClose={() => setReqFor(null)} />}
     </>
   );
@@ -127,9 +125,9 @@ function RequestDialog({ row, onClose }: { row: Row; onClose: () => void }) {
   return (
     <Modal title={`Lập yêu cầu thanh toán — ${row.contractCode} kỳ ${row.seq}`} onClose={onClose}
       footer={<>
-        <button className="btn" onClick={onClose}>Đóng</button>
-        <button className="btn" disabled={!ready} onClick={() => save.mutate(false)}>Lưu nháp</button>
-        <button className="btn btn-primary" disabled={!ready} onClick={() => save.mutate(true)}>Gửi duyệt</button>
+        <Button onClick={onClose}>Đóng</Button>
+        <Button disabled={!ready} onClick={() => save.mutate(false)}>Lưu nháp</Button>
+        <Button variant="primary" disabled={!ready} onClick={() => save.mutate(true)}>Gửi duyệt</Button>
       </>}>
       <Field label="Đối tượng nhận tiền"><input className="input" disabled value={`${row.partnerCode} — ${row.partnerName}`} /></Field>
       <Field label="Số tiền" hint={row.taxAmount ? `Gồm thuế nộp thay ${money(row.taxAmount)}` : undefined}><input className="input num" disabled value={money(amount)} /></Field>

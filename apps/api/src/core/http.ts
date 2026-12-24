@@ -76,6 +76,10 @@ export function registerErrorHandler(app: FastifyInstance): void {
     if (pgCode === '23503') {
       return reply.status(422).send({ ok: false, error: { code: ERROR_CODES.VALIDATION, message: 'Tham chiếu tới mã chưa khai báo trong danh mục' } });
     }
+    // Ký tự / giá trị database không nhận (ký tự NUL, số quá lớn, ngày sai…): lỗi của dữ liệu gửi lên, không phải của hệ thống.
+    if (pgCode && ['22021', '22P05', '22P02', '22003', '22007', '22008'].includes(pgCode)) {
+      return reply.status(400).send({ ok: false, error: { code: ERROR_CODES.VALIDATION, message: 'Dữ liệu gửi lên không hợp lệ' } });
+    }
     const status = anyErr.statusCode && anyErr.statusCode < 500 ? anyErr.statusCode : 500;
     if (status >= 500) req.log.error(err);
     return reply.status(status).send({

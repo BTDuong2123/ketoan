@@ -11,7 +11,7 @@ import { date, defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { ErrorBox, Loading, Money } from '@/components/ui';
+import { ErrorBox, Loading, Money, Card, Button } from '@/components/ui';
 import { PrintButton } from '@/components/print';
 import { INCOME_STATEMENT_TEMPLATES } from './mauIn/baoCaoTaiChinh';
 
@@ -37,7 +37,7 @@ export function IncomeStatementPage() {
         code="ACC9"
         subtitle="Mẫu B02-DN — doanh thu, chi phí, lợi nhuận trong kỳ"
         helpKey="ket-qua-kinh-doanh"
-        actions={<button className="btn" disabled={!d} onClick={() => api.download('/api/v1/addins/excel-export/income-statement.csv', f, `ket-qua-kinh-doanh-${f.from}-${f.to}.csv`)}><Download size={16} /> Xuất Excel</button>}
+        actions={<Button disabled={!d} onClick={() => api.download('/api/v1/addins/excel-export/income-statement.csv', f, `ket-qua-kinh-doanh-${f.from}-${f.to}.csv`)}><Download size={16} /> Xuất Excel</Button>}
       />
       <FilterLayout
         print={<PrintButton screen="ACC9" templates={INCOME_STATEMENT_TEMPLATES} disabled={!d} getDocs={() => (d ? [{ branchCodes: f.branchCodes, period: d.period, previous: d.previous, rows: d.rows }] : [])} />}
@@ -48,33 +48,33 @@ export function IncomeStatementPage() {
           </>
         }
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading || !d ? <Loading /> : (
-            <div className="table-wrap">
-              <table className="grid">
-                <thead>
-                  <tr>
-                    <th>Chỉ tiêu</th><th style={{ width: 70 }}>Mã số</th><th style={{ width: 100 }}>Thuyết minh</th>
-                    <th className="num" style={{ width: 190 }}>Kỳ này<div className="muted" style={{ fontWeight: 400, fontSize: 11 }}>{date(d.period.from)} – {date(d.period.to)}</div></th>
-                    <th className="num" style={{ width: 190 }}>Cùng kỳ năm trước<div className="muted" style={{ fontWeight: 400, fontSize: 11 }}>{date(d.previous.from)} – {date(d.previous.to)}</div></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.rows.map((r) => (
-                    <tr key={r.code} className={`${r.bold ? 'bold' : ''} ${r.accounts ? 'clickable' : ''}`} onClick={() => drill(r)} title={r.accounts ? `Lấy từ tài khoản ${r.accounts}. Bấm để xem sổ chi tiết.` : ''}>
-                      <td style={{ whiteSpace: 'pre' }}>{r.name}</td>
-                      <td className="mono">{r.code}</td>
-                      <td className="muted">{r.note}</td>
-                      <td className="num"><Money value={r.current} bold={r.bold} /></td>
-                      <td className="num"><Money value={r.previous} bold={r.bold} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading || !d ? <Loading /> : (
+                          <div className="table-wrap">
+                            <table className="grid">
+                              <thead>
+                                <tr>
+                                  <th>Chỉ tiêu</th><th style={{ width: 70 }}>Mã số</th><th style={{ width: 100 }}>Thuyết minh</th>
+                                  <th className="num" style={{ width: 190 }}>Kỳ này<div className="muted" style={{ fontWeight: 400, fontSize: 11 }}>{date(d.period.from)} – {date(d.period.to)}</div></th>
+                                  <th className="num" style={{ width: 190 }}>Cùng kỳ năm trước<div className="muted" style={{ fontWeight: 400, fontSize: 11 }}>{date(d.previous.from)} – {date(d.previous.to)}</div></th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {d.rows.map((r) => (
+                                  <tr key={r.code} className={`${r.bold ? 'bold' : ''} ${r.accounts ? 'clickable' : ''}`} onClick={() => drill(r)} title={r.accounts ? `Lấy từ tài khoản ${r.accounts}. Bấm để xem sổ chi tiết.` : ''}>
+                                    <td style={{ whiteSpace: 'pre' }}>{r.name}</td>
+                                    <td className="mono">{r.code}</td>
+                                    <td className="muted">{r.note}</td>
+                                    <td className="num"><Money value={r.current} bold={r.bold} /></td>
+                                    <td className="num"><Money value={r.previous} bold={r.bold} /></td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </Card>
       </FilterLayout>
     </>
   );

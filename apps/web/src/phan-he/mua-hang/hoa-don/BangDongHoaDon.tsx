@@ -10,6 +10,7 @@ import { api } from '@/lib/api';
 import { ItemPicker } from '@/components/pickers';
 import { P, vnd } from '../du-lieu';
 import { MATCH_LABEL, invoiceApi } from './api';
+import { Badge, Button } from '@/components/ui';
 
 const q = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
 
@@ -94,7 +95,7 @@ export function BangDongHoaDon({ lines, onChange, readOnly, editNcc, partnerCode
                     {['0', '5', '8', '10'].map((r) => <option key={r} value={r}>{r}%</option>)}<option value="kct">KCT</option></select></td>
                 </> : <>
                   <td className="mono">{l.nccSku}</td>
-                  <td title={l.nccName} style={{ maxWidth: 300 }}>{l.nccName}{l.isGift && <span className="badge badge-info" style={{ marginLeft: 4 }}>Tặng</span>}</td>
+                  <td title={l.nccName} style={{ maxWidth: 300 }}>{l.nccName}{l.isGift && <Badge tone="info" style={{ marginLeft: 4 }}>Tặng</Badge>}</td>
                   <td>{l.nccUnit}</td>
                   <td className="num">{q(l.qty)}</td>
                   <td className="num">{l.isGift ? '0' : q(l.price)}</td>
@@ -109,9 +110,9 @@ export function BangDongHoaDon({ lines, onChange, readOnly, editNcc, partnerCode
                       {!l.sku && !!l.candidates?.length && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                           {l.candidates.map((c) => (
-                            <button key={c.sku} type="button" className="btn btn-xs" title={`${c.why} — bấm để chọn`} onClick={() => choose(i, c.sku, c.unit)}>
-                              {c.sku} · {c.name} <span className={c.score >= 0.75 ? 'mh-ok' : 'muted'}>{Math.round(c.score * 100)}%</span>
-                            </button>
+                            <Button key={c.sku} type="button" size="xs" title={`${c.why} — bấm để chọn`} onClick={() => choose(i, c.sku, c.unit)}>
+                                                            {c.sku} · {c.name} <span className={c.score >= 0.75 ? 'mh-ok' : 'muted'}>{Math.round(c.score * 100)}%</span>
+                                                          </Button>
                           ))}
                         </div>
                       )}
@@ -129,13 +130,13 @@ export function BangDongHoaDon({ lines, onChange, readOnly, editNcc, partnerCode
                   )}
                 </td>
                 <td><span className={`badge ${l.sku ? (l.matchSource === 'manual' ? 'badge-info' : 'badge-ok') : 'badge-bad'}`}>{MATCH_LABEL[l.sku ? l.matchSource : 'none']}</span>
-                  {ed && <button type="button" className="btn btn-xs" style={{ marginLeft: 4 }} title="Bỏ dòng" onClick={() => onChange?.(lines.filter((_, k) => k !== i).map((x, k) => ({ ...x, lineNo: k + 1 })))}>✕</button>}</td>
+                  {ed && <Button type="button" size="xs" style={{ marginLeft: 4 }} title="Bỏ dòng" onClick={() => onChange?.(lines.filter((_, k) => k !== i).map((x, k) => ({ ...x, lineNo: k + 1 })))}>✕</Button>}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      {ed && <button type="button" className="btn btn-sm" style={{ marginTop: 6 }} onClick={() => onChange?.([...lines, blankLine(lines.length + 1)])}>+ Thêm dòng</button>}
+      {ed && <Button type="button" size="sm" style={{ marginTop: 6 }} onClick={() => onChange?.([...lines, blankLine(lines.length + 1)])}>+ Thêm dòng</Button>}
     </div>
   );
 }

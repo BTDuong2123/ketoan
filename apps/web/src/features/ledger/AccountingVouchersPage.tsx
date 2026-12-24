@@ -20,7 +20,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { BranchCheckList, ReportSideLayout, SideField, branchesPicked } from '@/components/ReportPanel';
 import { AccountPicker } from '@/components/pickers';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { Empty, ErrorBox, Loading } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Card, Button } from '@/components/ui';
 import { DocumentDetail } from '../documents/DocumentDetail';
 import { EntryOpen } from './EntriesPage';
 
@@ -158,14 +158,14 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
       <span className="muted" style={{ fontSize: 12, marginTop: 2 }}>Chi nhánh</span>
       <BranchCheckList value={df.branchCodes} onChange={(branchCodes) => setD({ branchCodes })} onRestore={(branchCodes) => setD({ branchCodes })} />
       <div className="rp-actions">
-        <button type="button" className="btn btn-primary" onClick={search} disabled={q.isFetching}><Search size={14} /> Tìm</button>
+        <Button type="button" variant="primary" onClick={search} disabled={q.isFetching}><Search size={14} /> Tìm</Button>
         <div className="rp-actions-row">
           {can('documents:write') && (
-            <button type="button" className="btn btn-danger" onClick={doDelete} disabled={!checked.size || unpost.isPending} title="Bỏ định khoản các chứng từ đã tích: đảo bút toán, chứng từ về Chờ định khoản (ACC14)">
-              <Trash2 size={14} /> Xoá{checked.size ? ` (${checked.size})` : ''}
-            </button>
+            <Button type="button" variant="danger" onClick={doDelete} disabled={!checked.size || unpost.isPending} title="Bỏ định khoản các chứng từ đã tích: đảo bút toán, chứng từ về Chờ định khoản (ACC14)">
+                                    <Trash2 size={14} /> Xoá{checked.size ? ` (${checked.size})` : ''}
+                                  </Button>
           )}
-          <button type="button" className="btn" onClick={() => exportRef.current?.()} disabled={!rows.length}><FileSpreadsheet size={14} /> Xuất</button>
+          <Button type="button" onClick={() => exportRef.current?.()} disabled={!rows.length}><FileSpreadsheet size={14} /> Xuất</Button>
         </div>
       </div>
     </>
@@ -182,36 +182,36 @@ export function AccountingVouchersPage({ mode = 'all' }: { mode?: VoucherMode })
             {notice.failed > 0 && <> Không làm được {notice.failed}: {notice.results.filter((x) => !x.ok).map((x) => `${x.docNo} (${x.message})`).join('; ')}</>}
           </div>
         )}
-        <div className="card">
-          {!searched ? <Empty text="Chọn điều kiện ở bảng bên trái rồi bấm Tìm." /> : q.isLoading ? <Loading /> : (
-            <DataGrid
-              storageKey={`${screen.code.toLowerCase()}-ctkt`}
-              exportName={screen.title}
-              exportRef={exportRef}
-              viewRef={viewRef}
-              rows={rows}
-              rowKey={(r) => r.key}
-              onSelect={setSel}
-              onRowDoubleClick={(r) => (r.sourceDocumentId ? setOpenDoc(r.sourceDocumentId) : setOpenEntry(r.entryIds[0]!))}
-              rowClassName={(r) => (checked.has(r.key) ? 'selected' : '')}
-              groupable
-              footerLabel="Tổng cộng"
-              maxHeight="48vh"
-              emptyText={mode === 'all' ? 'Không có chứng từ kế toán nào thoả điều kiện' : 'Không có chứng từ nào lệch — sổ khớp với điều kiện đã chọn'}
-              note={q.data?.truncated ? 'chỉ hiện 20.000 chứng từ đầu, hãy thu hẹp khoảng ngày' : `${rows.length} chứng từ · bấm một dòng xem chi tiết hạch toán · bấm đúp mở phiếu gốc`}
-              columns={columns}
-            />
-          )}
-        </div>
+        <Card>
+                        {!searched ? <Empty text="Chọn điều kiện ở bảng bên trái rồi bấm Tìm." /> : q.isLoading ? <Loading /> : (
+                          <DataGrid
+                            storageKey={`${screen.code.toLowerCase()}-ctkt`}
+                            exportName={screen.title}
+                            exportRef={exportRef}
+                            viewRef={viewRef}
+                            rows={rows}
+                            rowKey={(r) => r.key}
+                            onSelect={setSel}
+                            onRowDoubleClick={(r) => (r.sourceDocumentId ? setOpenDoc(r.sourceDocumentId) : setOpenEntry(r.entryIds[0]!))}
+                            rowClassName={(r) => (checked.has(r.key) ? 'selected' : '')}
+                            groupable
+                            footerLabel="Tổng cộng"
+                            maxHeight="48vh"
+                            emptyText={mode === 'all' ? 'Không có chứng từ kế toán nào thoả điều kiện' : 'Không có chứng từ nào lệch — sổ khớp với điều kiện đã chọn'}
+                            note={q.data?.truncated ? 'chỉ hiện 20.000 chứng từ đầu, hãy thu hẹp khoảng ngày' : `${rows.length} chứng từ · bấm một dòng xem chi tiết hạch toán · bấm đúp mở phiếu gốc`}
+                            columns={columns}
+                          />
+                        )}
+                      </Card>
         {sel && (
-          <div className="card" style={{ marginTop: 8 }}>
-            <div className="muted" style={{ padding: '6px 10px', fontSize: 13 }}>
-              Chi tiết hạch toán — <b>{sel.docNo}</b> ({sel.docTypeLabel}, {date(sel.docDate)}{sel.sourceStatus ? `, phiếu gốc: ${STATUS_TEXT[sel.sourceStatus] ?? sel.sourceStatus}${sel.sourceVersion ? `, phiên bản ${sel.sourceVersion}` : ''}` : ''})
-            </div>
-            {details.some((d) => d.isLoading) ? <Loading /> : (
-              <DataGrid storageKey="ctkt-chi-tiet" rows={lines} rowKey={(l) => `${l.entryId}-${l.lineNo}`} onRowDoubleClick={(l) => setOpenEntry(l.entryId)} footerLabel="Cộng" maxHeight="32vh" columns={lineCols} />
-            )}
-          </div>
+          <Card style={{ marginTop: 8 }}>
+                              <div className="muted" style={{ padding: '6px 10px', fontSize: 13 }}>
+                                Chi tiết hạch toán — <b>{sel.docNo}</b> ({sel.docTypeLabel}, {date(sel.docDate)}{sel.sourceStatus ? `, phiếu gốc: ${STATUS_TEXT[sel.sourceStatus] ?? sel.sourceStatus}${sel.sourceVersion ? `, phiên bản ${sel.sourceVersion}` : ''}` : ''})
+                              </div>
+                              {details.some((d) => d.isLoading) ? <Loading /> : (
+                                <DataGrid storageKey="ctkt-chi-tiet" rows={lines} rowKey={(l) => `${l.entryId}-${l.lineNo}`} onRowDoubleClick={(l) => setOpenEntry(l.entryId)} footerLabel="Cộng" maxHeight="32vh" columns={lineCols} />
+                              )}
+                            </Card>
         )}
       </ReportSideLayout>
       {openDoc && <DocumentDetail id={openDoc} onClose={() => setOpenDoc(null)} />}

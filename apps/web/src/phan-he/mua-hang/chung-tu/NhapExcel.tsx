@@ -10,7 +10,7 @@
 import { useRef, useState } from 'react';
 import { FileUp } from 'lucide-react';
 import { docsFromImport, importRows, type ImportResult, type PDoc } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Badge, Alert, Button, Field } from '@/components/ui';
 import { BranchPicker } from '@/components/filters';
 import { PartnerPicker } from '@/components/pickers';
 import { errorText } from '@/lib/api';
@@ -96,30 +96,30 @@ export function NhapExcel({ data, partnerCode = '', onClose, onDone }: { data: M
 
   return (
     <Modal wide title="Nhập đơn đặt / phiếu nhập từ Excel" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={busy || !docs.length || noPartner || noBranch} onClick={() => void create()}>Tạo {docs.length || ''} {kind === 'order' ? 'đơn đặt' : 'phiếu nhập'} nháp</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={busy || !docs.length || noPartner || noBranch} onClick={() => void create()}>Tạo {docs.length || ''} {kind === 'order' ? 'đơn đặt' : 'phiếu nhập'} nháp</Button><Button onClick={onClose}>Thoát</Button></>}>
       <div className="full mh-head" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-        <div className="field"><label>Tạo thành</label><select className="select input" value={kind} onChange={(e) => setKind(e.target.value as 'order')}><option value="order">Đơn đặt hàng</option><option value="receipt">Phiếu nhập kho (gom theo số HĐ)</option></select></div>
-        <div className="field"><label>Đơn giá trong tệp là</label><select className="select input" value={incVat ? '1' : '0'} onChange={(e) => setIncVat(e.target.value === '1')}><option value="0">Giá chưa thuế</option><option value="1">Giá đã gồm thuế</option></select></div>
-        <div className="field"><label>NCC (khi tệp không có cột Mã NCC)</label><PartnerPicker value={partner} onChange={setPartner} activeOnly /></div>
-        <div className="field"><label>Chi nhánh (khi tệp không có cột Chi nhánh)</label><BranchPicker value={branch} onChange={setBranch} activeOnly /></div>
+        <Field label="Tạo thành"><select className="select input" value={kind} onChange={(e) => setKind(e.target.value as 'order')}><option value="order">Đơn đặt hàng</option><option value="receipt">Phiếu nhập kho (gom theo số HĐ)</option></select></Field>
+        <Field label="Đơn giá trong tệp là"><select className="select input" value={incVat ? '1' : '0'} onChange={(e) => setIncVat(e.target.value === '1')}><option value="0">Giá chưa thuế</option><option value="1">Giá đã gồm thuế</option></select></Field>
+        <Field label="NCC (khi tệp không có cột Mã NCC)"><PartnerPicker value={partner} onChange={setPartner} activeOnly /></Field>
+        <Field label="Chi nhánh (khi tệp không có cột Chi nhánh)"><BranchPicker value={branch} onChange={setBranch} activeOnly /></Field>
       </div>
       <div className="full" style={{ marginTop: 8 }}><ExcelGuide columns={COLS} file="mau-nhap-don-dat-phieu-nhap.xlsx" defaultOpen={!res} /></div>
       <div className="full mh-drop" style={{ marginTop: 8 }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
         <FileUp size={18} /> <span>{busy ? 'Đang đọc…' : file ? `Tệp: ${file}` : 'Kéo thả tệp Excel vào đây hoặc'}</span>
-        <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>Chọn tệp…</button>
+        <Button type="button" size="sm" onClick={() => input.current?.click()}>Chọn tệp…</Button>
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
         <span className="muted" style={{ fontSize: 12 }}>Cột nhận được: Mã NCC, Mã hàng, ĐVT, Số lượng, Đơn giá, CK(%), Số HĐ, LOTNO, EXPDATE, Chi nhánh, Mã kho (không bắt buộc), Ngày, Ghi chú (đúng dạng file xuất phiếu nhập)</span>
       </div>
-      {err && <div className="alert alert-bad full" style={{ marginTop: 6 }}>{err}</div>}
+      {err && <Alert tone="bad" className="full" style={{ marginTop: 6 }}>{err}</Alert>}
       {res && <>
         <div className="full row" style={{ gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 13 }}>
-          <span className="badge badge-info">{rows.length} dòng</span>
-          {gifts > 0 && <span className="badge badge-ok">{gifts} dòng giá 0 = hàng tặng (tự chia giá theo chính sách)</span>}
-          {rows.some((r) => r.error) && <span className="badge badge-bad">{rows.filter((r) => r.error).length} dòng lỗi (bỏ qua)</span>}
-          {missingSku.length > 0 && <span className="badge badge-warn">{new Set(missingSku.map((r) => r.sku)).size} mã chưa có trong danh mục</span>}
-          {res.missing.length > 0 && <span className="badge badge-bad">Thiếu cột: {res.missing.join(', ')}</span>}
-          {noPartner && <span className="badge badge-bad">Chọn NCC mặc định</span>}
-          {noBranch && <span className="badge badge-bad">Chọn chi nhánh mặc định</span>}
+          <Badge tone="info">{rows.length} dòng</Badge>
+          {gifts > 0 && <Badge tone="ok">{gifts} dòng giá 0 = hàng tặng (tự chia giá theo chính sách)</Badge>}
+          {rows.some((r) => r.error) && <Badge tone="bad">{rows.filter((r) => r.error).length} dòng lỗi (bỏ qua)</Badge>}
+          {missingSku.length > 0 && <Badge tone="warn">{new Set(missingSku.map((r) => r.sku)).size} mã chưa có trong danh mục</Badge>}
+          {res.missing.length > 0 && <Badge tone="bad">Thiếu cột: {res.missing.join(', ')}</Badge>}
+          {noPartner && <Badge tone="bad">Chọn NCC mặc định</Badge>}
+          {noBranch && <Badge tone="bad">Chọn chi nhánh mặc định</Badge>}
           <span className="muted">→ sẽ tạo <b>{docs.length}</b> {kind === 'order' ? 'đơn đặt' : 'phiếu nhập'}: {docs.map((d) => `${d.partnerCode} · ${d.branchCode} · kho ${d.warehouseCode || d.deliveryWarehouse || defKho(d.branchCode) || 'mặc định'}${d.invoice ? ` HĐ ${d.invoice.no}` : ''} (${d.lines.length} dòng)`).join(' · ')}</span>
         </div>
         <div className="full" style={{ maxHeight: 360, overflow: 'auto' }}>
@@ -131,7 +131,7 @@ export function NhapExcel({ data, partnerCode = '', onClose, onDone }: { data: M
                 return (
                   <tr key={r.row} className={r.error ? 'mh-row-bad' : !c ? 'mh-row-warn' : ''}>
                     <td>{r.row}</td><td className="mono">{r.partnerCode || partner}{(r.partnerCode || partner) ? <> <NccInfo code={r.partnerCode || partner} showName={false} /></> : null}</td><td className="mono">{r.sku}</td><td>{c?.name ?? r.name ?? ''}</td><td>{c?.unit ?? r.unit}</td>
-                    <td className="num">{r.qty.toLocaleString('vi-VN')}</td><td className="num">{r.price ? vnd(r.price) : <span className="badge badge-ok">tặng</span>}</td><td className="num">{r.discountPct ?? ''}</td>
+                    <td className="num">{r.qty.toLocaleString('vi-VN')}</td><td className="num">{r.price ? vnd(r.price) : <Badge tone="ok">tặng</Badge>}</td><td className="num">{r.discountPct ?? ''}</td>
                     <td className="mono">{r.invoiceNo}</td><td className="mono">{r.lotNo}</td><td>{r.expDate?.split('-').reverse().join('/')}</td><td>{r.branchCode || branch}</td><td className="mono">{r.warehouseCode || <span className="muted">{defKho(r.branchCode || branch) || 'mặc định'}</span>}</td>
                     <td>{r.error ? <span className="mh-bad">{r.error}</span> : !c ? <span className="mh-warn">mã chưa có trong danh mục</span> : '✓'}</td>
                   </tr>

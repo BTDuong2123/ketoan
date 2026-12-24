@@ -85,10 +85,12 @@ async function resolveAuth(req: FastifyRequest): Promise<AuthContext | null> {
   const apiKey = req.headers['x-api-key'];
   if (typeof apiKey === 'string' && apiKey.length > 10) {
     const row = await db
-      .selectFrom('api_keys')
-      .select(['id', 'tenant_id', 'name', 'scopes'])
-      .where('key_hash', '=', hashApiKey(apiKey))
-      .where('revoked_at', 'is', null)
+      .selectFrom('api_keys as k')
+      .innerJoin('tenants as t', 't.id', 'k.tenant_id')
+      .select(['k.id', 'k.tenant_id', 'k.name', 'k.scopes'])
+      .where('k.key_hash', '=', hashApiKey(apiKey))
+      .where('k.revoked_at', 'is', null)
+      .where('t.is_active', '=', true)
       .executeTakeFirst();
     if (!row) return null;
     // Ghi lần dùng cuối, không chặn request.
@@ -102,7 +104,7 @@ async function resolveAuth(req: FastifyRequest): Promise<AuthContext | null> {
     const claims = await verifySession(header.slice(7));
     if (!claims) return null;
     // Vé đã bị thu hồi: đổi / đặt lại mật khẩu, đổi vai trò, khoá tài khoản, đăng xuất các thiết bị khác (core/security/session-state.ts).
-    if (!(await sessionStillValid(claims.sub, claims.sv ?? 1))) return null;
+    if (!(await sessionStillValid(claims.sub, claims.tid, claims.sv ?? 1))) return null;
     const role = claims.role as Role;
     return {
       tenantId: claims.tid,
@@ -124,7 +126,8 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
   app.decorateRequest('auth', undefined);
   app.addHook('onRequest', async (req) => {
     if (req.routeOptions.config?.public) return;
-    if (!req.url.startsWith('/api/v1/')) return; // trang tài liệu API (/api/docs) và trang tĩnh: công khai
+    // Xét theo đường dẫn ĐÃ KHAI của route, không theo chuỗi người gọi gửi: /%61pi/v1/… vẫn khớp route nhưng không bắt đầu bằng /api/v1/.
+    if (!(req.routeOptions.url ?? req.url).startsWith('/api/v1/')) return; // trang tài liệu API (/api/docs) và trang tĩnh: công khai
     const auth = await resolveAuth(req);
     if (!auth) throw Errors.unauthorized();
     req.auth = auth;

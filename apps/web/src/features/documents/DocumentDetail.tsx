@@ -15,7 +15,7 @@ import { PostingPreview } from './PostingPreview';
 import { DOC_TYPE_LABELS, type DocType } from '@ketoan/contracts';
 import { api, errorText } from '@/lib/api';
 import { date, dateTime, money } from '@/lib/format';
-import { Drawer, ErrorBox, Loading, Money, StatusBadge } from '@/components/ui';
+import { Drawer, ErrorBox, Loading, Money, StatusBadge, Badge, Card, Button, Alert } from '@/components/ui';
 import { type EntryLine } from '../ledger/EntryLinesTable';
 import { EntryLinesById } from '../ledger/EntryDetailGrid';
 import { canOpenSource, openSource } from '@/lib/sourceDoc';
@@ -101,17 +101,17 @@ export function DocumentDetail({ id, onClose }: { id: string; onClose: () => voi
             <b>{statusText(d)}</b>
             <span className="muted">phiên bản {d.version}{d.postedVersion ? ` · sổ theo phiên bản ${d.postedVersion}` : ''}</span>
             <span className="spacer" />
-            {d.status !== 'cancelled' && d.status !== 'posted' && <button className="btn btn-sm btn-primary" disabled={!canPost || post.isPending} onClick={() => window.confirm(d.cancelRequestedAt ? 'Phiếu đã xoá ở hệ thống nguồn. Huỷ chứng từ này (ghi số âm các bút toán đang có)?' : 'Định khoản chứng từ này vào sổ nhật ký chung?') && post.mutate(false)}><CheckCheck size={14} /> {d.cancelRequestedAt ? 'Định khoản huỷ' : 'Định khoản'}</button>}
-            {d.status === 'posted' && <button className="btn btn-sm" disabled={!canPost || post.isPending} onClick={() => window.confirm('Định khoản lại chứng từ này theo cấu hình hiện tại?\nBút toán nào thay đổi thì ghi số âm để đảo rồi ghi bút toán mới; bút toán không đổi giữ nguyên.') && post.mutate(true)}><RefreshCcw size={14} /> Định khoản lại</button>}
+            {d.status !== 'cancelled' && d.status !== 'posted' && <Button variant="primary" size="sm" disabled={!canPost || post.isPending} onClick={() => window.confirm(d.cancelRequestedAt ? 'Phiếu đã xoá ở hệ thống nguồn. Huỷ chứng từ này (ghi số âm các bút toán đang có)?' : 'Định khoản chứng từ này vào sổ nhật ký chung?') && post.mutate(false)}><CheckCheck size={14} /> {d.cancelRequestedAt ? 'Định khoản huỷ' : 'Định khoản'}</Button>}
+            {d.status === 'posted' && <Button size="sm" disabled={!canPost || post.isPending} onClick={() => window.confirm('Định khoản lại chứng từ này theo cấu hình hiện tại?\nBút toán nào thay đổi thì ghi số âm để đảo rồi ghi bút toán mới; bút toán không đổi giữ nguyên.') && post.mutate(true)}><RefreshCcw size={14} /> Định khoản lại</Button>}
           </div>
           {postResult && <div className={post.data?.posted ? 'alert alert-ok' : 'alert alert-warn'} style={{ marginBottom: 8 }}>{postResult}</div>}
-          {post.error && <div className="alert alert-bad" style={{ marginBottom: 8 }}>{errorText(post.error)}</div>}
-          {d.status === 'error' && <div className="alert alert-bad" style={{ marginBottom: 12 }}>{d.errorMessage} — sửa cấu hình rồi bấm Định khoản.</div>}
+          {post.error && <Alert tone="bad" style={{ marginBottom: 8 }}>{errorText(post.error)}</Alert>}
+          {d.status === 'error' && <Alert tone="bad" style={{ marginBottom: 12 }}>{d.errorMessage} — sửa cấu hình rồi bấm Định khoản.</Alert>}
           {d.status !== 'cancelled' && d.sourceSystem !== 'manual' && <PostingPreview key={`${d.status}-${d.version}`} id={id} version={d.version} auto={d.status !== 'posted'} docLabel={p.extra?.exportAdjust ? (p.sourceRef?.label ?? 'Phiếu xuất điều chỉnh') : undefined} />}
           <FormTabs tabs={[['doc', 'Chứng từ'], ['entries', `Bút toán (${d.entries.length})`], ['log', 'Nhật ký định khoản']]} value={tab} onChange={setTab} />
           <div style={{ marginTop: 6 }}>
           {tab === 'doc' && <>
-          {d.status === 'cancelled' && <div className="alert alert-warn" style={{ marginBottom: 12 }}>Chứng từ đã huỷ.</div>}
+          {d.status === 'cancelled' && <Alert tone="warn" style={{ marginBottom: 12 }}>Chứng từ đã huỷ.</Alert>}
           {!isVoucher && <SaleDocumentForm docType={d.docType as FormDocType} docNo={d.docNo} docDate={d.docDate} branch={d.branch} p={p} linkedPayments={d.linkedPayments} offsets={d.offsets} offsetBy={d.offsetBy} onOpenDoc={setSubId} valueBySku={valueBySku} />}
           {isVoucher && <dl className="kv">
             <dt>Trạng thái</dt><dd><StatusBadge status={d.status} /></dd>
@@ -131,11 +131,11 @@ export function DocumentDetail({ id, onClose }: { id: string; onClose: () => voi
                   {p.status === 'sent' && p.toBranchCode !== p.branchCode && d.status !== 'cancelled' && !d.cancelRequestedAt && (
                     <span style={{ marginLeft: 8 }}>
                       {!d.receiptConfirmation?.valid
-                        ? <button className="btn btn-sm btn-primary" disabled={!canPost || receipt.isPending} onClick={() => window.confirm(`Xác nhận chi nhánh ${p.toBranchCode} ĐÃ NHẬN ${money(d.total)}?\nĐã đối chiếu quỹ / sao kê ngân hàng nơi nhận. Phần mềm sẽ ghi bút toán nơi nhận.`) && receipt.mutate(true)}><CheckCheck size={14} /> Xác nhận đã nhận tiền</button>
-                        : <button className="btn btn-sm" disabled={!canPost || receipt.isPending} onClick={() => window.confirm('Bỏ xác nhận đã nhận tiền? Bút toán nơi nhận sẽ bị ghi số âm.') && receipt.mutate(false)}>Bỏ xác nhận</button>}
+                        ? <Button variant="primary" size="sm" disabled={!canPost || receipt.isPending} onClick={() => window.confirm(`Xác nhận chi nhánh ${p.toBranchCode} ĐÃ NHẬN ${money(d.total)}?\nĐã đối chiếu quỹ / sao kê ngân hàng nơi nhận. Phần mềm sẽ ghi bút toán nơi nhận.`) && receipt.mutate(true)}><CheckCheck size={14} /> Xác nhận đã nhận tiền</Button>
+                        : <Button size="sm" disabled={!canPost || receipt.isPending} onClick={() => window.confirm('Bỏ xác nhận đã nhận tiền? Bút toán nơi nhận sẽ bị ghi số âm.') && receipt.mutate(false)}>Bỏ xác nhận</Button>}
                     </span>
                   )}
-                  {receipt.error && <div className="alert alert-bad" style={{ marginTop: 6 }}>{errorText(receipt.error)}</div>}
+                  {receipt.error && <Alert tone="bad" style={{ marginTop: 6 }}>{errorText(receipt.error)}</Alert>}
                 </dd>
                 <dt>Diễn giải</dt><dd>{p.description}</dd>
               </>
@@ -154,43 +154,43 @@ export function DocumentDetail({ id, onClose }: { id: string; onClose: () => voi
               </>
             )}
             <dt>Mã chứng từ nguồn</dt><dd className="mono">{d.docKey} · phiên bản {d.version}
-              {canOpenSource(d.docKey) && <button type="button" className="btn btn-sm" style={{ marginLeft: 8 }} onClick={() => openSource(d.docKey)}>Mở phiếu nhập kho (xem, sửa)</button>}</dd>
+              {canOpenSource(d.docKey) && <Button type="button" size="sm" style={{ marginLeft: 8 }} onClick={() => openSource(d.docKey)}>Mở phiếu nhập kho (xem, sửa)</Button>}</dd>
             <dt>Nhận lúc</dt><dd>{dateTime(d.receivedAt)}{d.postedAt ? ` · ghi sổ ${dateTime(d.postedAt)}` : ''}</dd>
           </dl>}
 
           {(d.linkedInvoices ?? []).length > 0 && (
             <>
               <h3 style={{ fontSize: 14, margin: '6px 0 8px' }}>Thanh toán cho {d.docType === 'supplier_payment' ? 'chứng từ' : 'hoá đơn'}</h3>
-              <div className="card" style={{ marginBottom: 14 }}>
-                <table className="grid">
-                  <thead><tr><th>Loại</th><th>Số phiếu</th><th>Ngày</th><th>Số hoá đơn</th><th className="num">Tổng phiếu</th><th className="num">Phiếu này thanh toán</th><th>Trạng thái phiếu</th></tr></thead>
-                  <tbody>
-                    {d.linkedInvoices!.map((x, i) => (
-                      <tr key={i} className={x.id ? 'clickable' : ''} onClick={() => x.id && setSubId(x.id)} title={x.id ? 'Bấm để mở phiếu' : 'Phiếu chưa có trong phần mềm kế toán'}>
-                        <td>{x.docType === 'sale' ? 'Hoá đơn bán hàng' : x.docType === 'sale_return' ? 'Hàng bán trả lại' : x.docType ? DOC_TYPE_LABELS[x.docType as DocType] ?? x.docType : '—'}</td>
-                        <td className="mono">{x.id ? <u>{x.docNo}</u> : <span className="muted">{x.docKey}</span>}</td>
-                        <td>{x.docDate ? date(x.docDate) : ''}</td>
-                        <td className="mono">{x.invoiceNo ?? ''}</td>
-                        <td className="num">{x.total !== null ? <Money value={x.total} /> : ''}</td>
-                        <td className="num"><Money value={x.amount} /></td>
-                        <td>{x.status ? <StatusBadge status={x.status} /> : <span className="text-warn">Chưa nhận</span>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Card style={{ marginBottom: 14 }}>
+                                                  <table className="grid">
+                                                    <thead><tr><th>Loại</th><th>Số phiếu</th><th>Ngày</th><th>Số hoá đơn</th><th className="num">Tổng phiếu</th><th className="num">Phiếu này thanh toán</th><th>Trạng thái phiếu</th></tr></thead>
+                                                    <tbody>
+                                                      {d.linkedInvoices!.map((x, i) => (
+                                                        <tr key={i} className={x.id ? 'clickable' : ''} onClick={() => x.id && setSubId(x.id)} title={x.id ? 'Bấm để mở phiếu' : 'Phiếu chưa có trong phần mềm kế toán'}>
+                                                          <td>{x.docType === 'sale' ? 'Hoá đơn bán hàng' : x.docType === 'sale_return' ? 'Hàng bán trả lại' : x.docType ? DOC_TYPE_LABELS[x.docType as DocType] ?? x.docType : '—'}</td>
+                                                          <td className="mono">{x.id ? <u>{x.docNo}</u> : <span className="muted">{x.docKey}</span>}</td>
+                                                          <td>{x.docDate ? date(x.docDate) : ''}</td>
+                                                          <td className="mono">{x.invoiceNo ?? ''}</td>
+                                                          <td className="num">{x.total !== null ? <Money value={x.total} /> : ''}</td>
+                                                          <td className="num"><Money value={x.amount} /></td>
+                                                          <td>{x.status ? <StatusBadge status={x.status} /> : <span className="text-warn">Chưa nhận</span>}</td>
+                                                        </tr>
+                                                      ))}
+                                                    </tbody>
+                                                  </table>
+                                                </Card>
             </>
           )}
 
           {isVoucher && (p.payments ?? []).length > 0 && (
             <>
               <h3 style={{ fontSize: 14, margin: '6px 0 8px' }}>Thanh toán</h3>
-              <div className="card" style={{ marginBottom: 14 }}>
-                <table className="grid">
-                  <thead><tr><th>Hình thức</th><th>Tham chiếu</th><th className="num">Số tiền</th></tr></thead>
-                  <tbody>{p.payments.map((x: any, i: number) => <tr key={i}><td>{x.methodCode}</td><td>{x.reference}</td><td className="num"><Money value={x.amount} /></td></tr>)}</tbody>
-                </table>
-              </div>
+              <Card style={{ marginBottom: 14 }}>
+                                                  <table className="grid">
+                                                    <thead><tr><th>Hình thức</th><th>Tham chiếu</th><th className="num">Số tiền</th></tr></thead>
+                                                    <tbody>{p.payments.map((x: any, i: number) => <tr key={i}><td>{x.methodCode}</td><td>{x.reference}</td><td className="num"><Money value={x.amount} /></td></tr>)}</tbody>
+                                                  </table>
+                                                </Card>
             </>
           )}
 
@@ -208,17 +208,17 @@ export function DocumentDetail({ id, onClose }: { id: string; onClose: () => voi
             </div>
           )}
           {d.entries.map((e) => (
-            <div key={e.id} className="card" style={{ marginBottom: 12 }}>
-              <div className="card-body row" style={{ paddingBottom: 8 }}>
-                <span className="mono">{e.entryNo}</span>
-                {e.isReversal ? <span className="badge badge-warn">Ghi số âm</span> : <StatusBadge status={e.status} />}
-                <span className="muted">phiên bản {e.sourceVersion}</span>
-                <span className="spacer" />
-                <span className="muted">{date(e.postingDate)}</span>
-              </div>
-              {/* Đủ cột như "Thông tin hạch toán chi tiết" / sổ nhật ký chung: bộ phận, mã hàng, tên hàng, nhân viên, KH/NCC… */}
-              <EntryLinesById id={e.id} />
-            </div>
+            <Card key={e.id} style={{ marginBottom: 12 }}>
+                            <div className="card-body row" style={{ paddingBottom: 8 }}>
+                              <span className="mono">{e.entryNo}</span>
+                              {e.isReversal ? <Badge tone="warn">Ghi số âm</Badge> : <StatusBadge status={e.status} />}
+                              <span className="muted">phiên bản {e.sourceVersion}</span>
+                              <span className="spacer" />
+                              <span className="muted">{date(e.postingDate)}</span>
+                            </div>
+                            {/* Đủ cột như "Thông tin hạch toán chi tiết" / sổ nhật ký chung: bộ phận, mã hàng, tên hàng, nhân viên, KH/NCC… */}
+                            <EntryLinesById id={e.id} />
+                          </Card>
           ))}
 
           </>}

@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { dateTime } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { BranchPicker } from '@/components/filters';
-import { ErrorBox, Field, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, Alert, Button, Card } from '@/components/ui';
 import { PAPER_LABEL, getPrintCatalog, templateCode, type CatalogScreen, type CatalogTemplate, type Paper } from '@/components/print';
 
 type View = 'tenant' | 'branch' | 'user' | 'me';
@@ -75,74 +75,74 @@ export function PrintTemplatesPage() {
   return (
     <>
       <PageHeader title="Mẫu in" code="HT05" subtitle="Bật / tắt mẫu, đặt mẫu mặc định, chỉnh tiêu đề, số liên, chữ ký… theo đơn vị, chi nhánh hoặc người dùng — không phải sửa code" />
-      <div className="card" style={{ padding: 10, marginBottom: 8 }}>
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <b>Áp cho:</b>
-          {admin && <label className="checkbox"><input type="radio" checked={view === 'tenant'} onChange={() => setView('tenant')} /> Cả đơn vị</label>}
-          {admin && <label className="checkbox"><input type="radio" checked={view === 'branch'} onChange={() => setView('branch')} /> Chi nhánh / shop</label>}
-          {admin && view === 'branch' && <div style={{ width: 280 }}><BranchPicker value={branch} onChange={setBranch} placeholder="Chọn chi nhánh (chi nhánh cha áp cho shop con)" /></div>}
-          {admin && users.data && <label className="checkbox"><input type="radio" checked={view === 'user'} onChange={() => setView('user')} /> Người dùng</label>}
-          {admin && view === 'user' && (
-            <select className="select input" style={{ height: 30, width: 260 }} value={userId} onChange={(e) => setUserId(e.target.value)}>
-              <option value="">Chọn người dùng…</option>
-              {(users.data ?? []).filter((u) => u.isActive).map((u) => <option key={u.id} value={u.id}>{u.fullName} ({u.email})</option>)}
-            </select>
-          )}
-          <label className="checkbox"><input type="radio" checked={view === 'me'} onChange={() => setView('me')} /> Của tôi</label>
-          <input className="input" style={{ width: 260, height: 30, marginLeft: 'auto' }} placeholder="Tìm màn, mẫu (mã hoặc tên)" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-          Khi in, cấu hình áp theo thứ tự <b>của người dùng → chi nhánh / shop → chi nhánh cha → cả đơn vị → mẫu gốc</b>. Phần chỉnh nội dung gộp từ chung tới riêng
-          (đơn vị đặt chữ ký, shop chỉ đổi số liên thì vẫn giữ chữ ký của đơn vị). Hàng chữ ký riêng thay cho mọi hàng ký của mẫu (trừ ô ngân hàng trên uỷ nhiệm chi).
-        </div>
-      </div>
+      <Card style={{ padding: 10, marginBottom: 8 }}>
+                  <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <b>Áp cho:</b>
+                    {admin && <label className="checkbox"><input type="radio" checked={view === 'tenant'} onChange={() => setView('tenant')} /> Cả đơn vị</label>}
+                    {admin && <label className="checkbox"><input type="radio" checked={view === 'branch'} onChange={() => setView('branch')} /> Chi nhánh / shop</label>}
+                    {admin && view === 'branch' && <div style={{ width: 280 }}><BranchPicker value={branch} onChange={setBranch} placeholder="Chọn chi nhánh (chi nhánh cha áp cho shop con)" /></div>}
+                    {admin && users.data && <label className="checkbox"><input type="radio" checked={view === 'user'} onChange={() => setView('user')} /> Người dùng</label>}
+                    {admin && view === 'user' && (
+                      <select className="select input" style={{ height: 30, width: 260 }} value={userId} onChange={(e) => setUserId(e.target.value)}>
+                        <option value="">Chọn người dùng…</option>
+                        {(users.data ?? []).filter((u) => u.isActive).map((u) => <option key={u.id} value={u.id}>{u.fullName} ({u.email})</option>)}
+                      </select>
+                    )}
+                    <label className="checkbox"><input type="radio" checked={view === 'me'} onChange={() => setView('me')} /> Của tôi</label>
+                    <input className="input" style={{ width: 260, height: 30, marginLeft: 'auto' }} placeholder="Tìm màn, mẫu (mã hoặc tên)" value={search} onChange={(e) => setSearch(e.target.value)} />
+                  </div>
+                  <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+                    Khi in, cấu hình áp theo thứ tự <b>của người dùng → chi nhánh / shop → chi nhánh cha → cả đơn vị → mẫu gốc</b>. Phần chỉnh nội dung gộp từ chung tới riêng
+                    (đơn vị đặt chữ ký, shop chỉ đổi số liên thì vẫn giữ chữ ký của đơn vị). Hàng chữ ký riêng thay cho mọi hàng ký của mẫu (trừ ô ngân hàng trên uỷ nhiệm chi).
+                  </div>
+                </Card>
       <ErrorBox error={save.error ? errorText(save.error) : reset.error ? errorText(reset.error) : rowsQ.error ? errorText(rowsQ.error) : null} />
-      {!ready ? <div className="card muted" style={{ padding: 16 }}>{view === 'branch' ? 'Chọn chi nhánh để xem / đặt cấu hình riêng của chi nhánh.' : 'Chọn người dùng.'}</div>
+      {!ready ? <Card className="muted" style={{ padding: 16 }}>{view === 'branch' ? 'Chọn chi nhánh để xem / đặt cấu hình riêng của chi nhánh.' : 'Chọn người dùng.'}</Card>
         : rowsQ.isLoading ? <Loading /> : (
           <div className="pt-list">
             {screens.map((s) => {
               const def = s.templates.find((x) => rows.get(templateCode(s.code, x.id))?.isDefault);
               const inhDef = scope !== 'tenant' ? s.templates.find((x) => inherited.get(templateCode(s.code, x.id))?.isDefault) : undefined;
               return (
-                <div key={s.code} className="card pt-screen">
-                  <div className="pt-head">
-                    <span className="code">{s.code}</span> <b>{s.title}</b>
-                    <span className="muted"> · {s.templates.length} mẫu{def ? ` · mặc định: ${def.name}` : inhDef ? ` · mặc định theo đơn vị: ${inhDef.name}` : ''}</span>
-                    {def && <button className="btn btn-xs" style={{ marginLeft: 8 }} disabled={save.isPending} onClick={() => put(templateCode(s.code, def.id), { isDefault: false })} title="Bỏ mẫu mặc định ở phạm vi này (theo phạm vi chung hơn / lựa chọn trên máy)">Bỏ mặc định</button>}
-                  </div>
-                  <table className="grid-table pt-table">
-                    <thead><tr><th style={{ width: '38%' }}>Mẫu</th><th style={{ width: 64 }}>Dùng</th><th style={{ width: 76 }}>Mặc định</th><th>Chỉnh nội dung</th><th style={{ width: 230 }} /></tr></thead>
-                    <tbody>
-                      {s.templates.map((x) => {
-                        const code = templateCode(s.code, x.id);
-                        const r = rows.get(code);
-                        const inh = inherited.get(code);
-                        const enabled = r ? r.isEnabled : inh ? inh.isEnabled : true;
-                        return (
-                          <tr key={x.id} className={enabled ? undefined : 'muted'}>
-                            <td>
-                              <b>{x.name}</b>
-                              <div className="muted" style={{ fontSize: 11.5 }}>{code} · {PAPER_LABEL[x.paper]}{x.copies && x.copies > 1 ? ` · ${x.copies} liên` : ''}</div>
-                            </td>
-                            <td className="c"><input type="checkbox" checked={enabled} disabled={save.isPending} title={!r && inh ? 'Đang theo cấu hình cả đơn vị' : undefined} onChange={(e) => put(code, { isEnabled: e.target.checked, ...(e.target.checked ? {} : { isDefault: false }) })} /></td>
-                            <td className="c"><input type="radio" name={`def-${s.code}`} checked={Boolean(r?.isDefault)} disabled={save.isPending || !enabled || x.screen} onChange={() => put(code, { isDefault: true, isEnabled: true })} /></td>
-                            <td style={{ fontSize: 12.5 }}>
-                              {r && summary(r.overrides) ? summary(r.overrides) : <span className="muted">{inh && summary(inh.overrides) ? `theo đơn vị: ${summary(inh.overrides)}` : '—'}</span>}
-                              {r && <div className="muted" style={{ fontSize: 11 }}>Sửa {dateTime(r.updatedAt)} · {r.updatedBy}</div>}
-                            </td>
-                            <td className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>
-                              {!x.screen && <button className="btn btn-xs" onClick={() => setEditing({ screen: s, tpl: x })}>Chỉnh nội dung…</button>}
-                              {r && <button className="btn btn-xs" disabled={reset.isPending} title="Xoá cấu hình ở phạm vi này, về như phạm vi chung / mẫu gốc" onClick={() => { if (window.confirm(`Bỏ cấu hình mẫu "${x.name}" ở phạm vi này?`)) reset.mutate(code); }}>Bỏ cấu hình</button>}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <Card key={s.code} className="pt-screen">
+                                    <div className="pt-head">
+                                      <span className="code">{s.code}</span> <b>{s.title}</b>
+                                      <span className="muted"> · {s.templates.length} mẫu{def ? ` · mặc định: ${def.name}` : inhDef ? ` · mặc định theo đơn vị: ${inhDef.name}` : ''}</span>
+                                      {def && <Button size="xs" style={{ marginLeft: 8 }} disabled={save.isPending} onClick={() => put(templateCode(s.code, def.id), { isDefault: false })} title="Bỏ mẫu mặc định ở phạm vi này (theo phạm vi chung hơn / lựa chọn trên máy)">Bỏ mặc định</Button>}
+                                    </div>
+                                    <table className="grid-table pt-table">
+                                      <thead><tr><th style={{ width: '38%' }}>Mẫu</th><th style={{ width: 64 }}>Dùng</th><th style={{ width: 76 }}>Mặc định</th><th>Chỉnh nội dung</th><th style={{ width: 230 }} /></tr></thead>
+                                      <tbody>
+                                        {s.templates.map((x) => {
+                                          const code = templateCode(s.code, x.id);
+                                          const r = rows.get(code);
+                                          const inh = inherited.get(code);
+                                          const enabled = r ? r.isEnabled : inh ? inh.isEnabled : true;
+                                          return (
+                                            <tr key={x.id} className={enabled ? undefined : 'muted'}>
+                                              <td>
+                                                <b>{x.name}</b>
+                                                <div className="muted" style={{ fontSize: 11.5 }}>{code} · {PAPER_LABEL[x.paper]}{x.copies && x.copies > 1 ? ` · ${x.copies} liên` : ''}</div>
+                                              </td>
+                                              <td className="c"><input type="checkbox" checked={enabled} disabled={save.isPending} title={!r && inh ? 'Đang theo cấu hình cả đơn vị' : undefined} onChange={(e) => put(code, { isEnabled: e.target.checked, ...(e.target.checked ? {} : { isDefault: false }) })} /></td>
+                                              <td className="c"><input type="radio" name={`def-${s.code}`} checked={Boolean(r?.isDefault)} disabled={save.isPending || !enabled || x.screen} onChange={() => put(code, { isDefault: true, isEnabled: true })} /></td>
+                                              <td style={{ fontSize: 12.5 }}>
+                                                {r && summary(r.overrides) ? summary(r.overrides) : <span className="muted">{inh && summary(inh.overrides) ? `theo đơn vị: ${summary(inh.overrides)}` : '—'}</span>}
+                                                {r && <div className="muted" style={{ fontSize: 11 }}>Sửa {dateTime(r.updatedAt)} · {r.updatedBy}</div>}
+                                              </td>
+                                              <td className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>
+                                                {!x.screen && <Button size="xs" onClick={() => setEditing({ screen: s, tpl: x })}>Chỉnh nội dung…</Button>}
+                                                {r && <Button size="xs" disabled={reset.isPending} title="Xoá cấu hình ở phạm vi này, về như phạm vi chung / mẫu gốc" onClick={() => { if (window.confirm(`Bỏ cấu hình mẫu "${x.name}" ở phạm vi này?`)) reset.mutate(code); }}>Bỏ cấu hình</Button>}
+                                              </td>
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
+                                  </Card>
               );
             })}
-            {!screens.length && <div className="card muted" style={{ padding: 16 }}>Không có màn / mẫu nào khớp "{search}".</div>}
+            {!screens.length && <Card className="muted" style={{ padding: 16 }}>Không có màn / mẫu nào khớp "{search}".</Card>}
           </div>
         )}
       {editing && (
@@ -165,9 +165,9 @@ function OverridesForm({ screen, tpl, value, saving, error, onClose, onSave }: {
   return (
     <Modal wide title={`Chỉnh nội dung — ${screen.code} · ${tpl.name}`} onClose={onClose}
       footer={<>
-        <button className="btn btn-primary" disabled={saving || signs.some((s) => !s.title.trim())} onClick={() => onSave(clean({ ...v, signs: signs.length ? signs : undefined }))}>Ghi</button>
-        <button className="btn" onClick={() => setV({})} title="Xoá mọi phần chỉnh (về như mẫu gốc)">Về mẫu gốc</button>
-        <button className="btn" onClick={onClose}>Thoát</button>
+        <Button variant="primary" disabled={saving || signs.some((s) => !s.title.trim())} onClick={() => onSave(clean({ ...v, signs: signs.length ? signs : undefined }))}>Ghi</Button>
+        <Button onClick={() => setV({})} title="Xoá mọi phần chỉnh (về như mẫu gốc)">Về mẫu gốc</Button>
+        <Button onClick={onClose}>Thoát</Button>
       </>}>
       <div className="full muted" style={{ fontSize: 12.5 }}>Ô để trống = giữ như mẫu gốc (hoặc như phạm vi chung hơn). Bố cục, cột số liệu của mẫu không đổi ở đây.</div>
       <Field label="Tiêu đề tờ in" hint="Vd PHIẾU XUẤT KHO KIÊM BẢO HÀNH"><input className="input" value={v.title ?? ''} onChange={(e) => set({ title: e.target.value || undefined })} /></Field>
@@ -195,12 +195,12 @@ function OverridesForm({ screen, tpl, value, saving, error, onClose, onSave }: {
             <input className="input" style={{ width: 200 }} placeholder="Chức danh (vd Kế toán trưởng)" value={s.title} onChange={(e) => setSign(i, { title: e.target.value })} />
             <input className="input" style={{ width: 200 }} placeholder="Ghi chú (vd (Ký, họ tên))" value={s.note ?? ''} onChange={(e) => setSign(i, { note: e.target.value || undefined })} />
             <input className="input" style={{ flex: 1 }} placeholder="Tên in sẵn (nếu có)" value={s.name ?? ''} onChange={(e) => setSign(i, { name: e.target.value || undefined })} />
-            <button className="btn btn-xs" onClick={() => set({ signs: signs.filter((_, j) => j !== i) })}>×</button>
+            <Button size="xs" onClick={() => set({ signs: signs.filter((_, j) => j !== i) })}>×</Button>
           </div>
         ))}
-        {signs.length < 8 && <button className="btn btn-sm" style={{ marginTop: 6 }} onClick={() => set({ signs: [...signs, { title: '' }] })}>+ Thêm ô ký</button>}
+        {signs.length < 8 && <Button size="sm" style={{ marginTop: 6 }} onClick={() => set({ signs: [...signs, { title: '' }] })}>+ Thêm ô ký</Button>}
       </div>
-      {Boolean(error) && <div className="alert alert-bad full">{errorText(error)}</div>}
+      {Boolean(error) && <Alert tone="bad" className="full">{errorText(error)}</Alert>}
     </Modal>
   );
 }

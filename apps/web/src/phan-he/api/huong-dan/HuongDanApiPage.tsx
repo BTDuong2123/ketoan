@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 import { marked } from 'marked';
 import { PageHeader } from '@/components/PageHeader';
+import { Card } from '@/components/ui';
 
 const files = import.meta.glob('../../../../../../docs/api/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const DOCS = Object.entries(files)
@@ -20,23 +21,20 @@ export function HuongDanApiPage() {
     <>
       <PageHeader title="Hướng dẫn API" code="API02" helpKey="thu-api" subtitle="Quy ước chung, khuôn JSON từng loại chứng từ, hợp đồng API cho màn nhập phiếu — nguồn: docs/api" />
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 300px) minmax(0, 1fr)', gap: 12, alignItems: 'start' }}>
-        <div className="card" style={{ padding: 6 }}>
-          {DOCS.map((d) => (
-            <button key={d.key} type="button" onClick={() => setKey(d.key)}
-              style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 13, background: d.key === doc?.key ? 'var(--brand-100)' : 'transparent' }}>
-              {d.title}
-            </button>
-          ))}
-        </div>
-        <div className="card card-body doc" style={{ maxHeight: '80vh', overflow: 'auto' }}
-          onClick={(e) => {
-            const a = (e.target as HTMLElement).closest('a');
-            const href = a?.getAttribute('href') ?? '';
-            const target = href.split('#')[0]?.split('/').pop() ?? '';
-            if (target.endsWith('.md') && DOCS.some((d) => d.key === target)) { e.preventDefault(); setKey(target); }
-          }}
-          // Nội dung là tài liệu trong mã nguồn (không phải dữ liệu người dùng nhập).
-          dangerouslySetInnerHTML={{ __html: html }} />
+        <Card style={{ padding: 6 }}>
+                        {DOCS.map((d) => (
+                          <button key={d.key} type="button" onClick={() => setKey(d.key)}
+                            style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 13, background: d.key === doc?.key ? 'var(--brand-100)' : 'transparent' }}>
+                            {d.title}
+                          </button>
+                        ))}
+                      </Card>
+        <Card pad className="doc" style={{ maxHeight: '80vh', overflow: 'auto' }} onClick={(e) => {
+                          const a = (e.target as HTMLElement).closest('a');
+                          const href = a?.getAttribute('href') ?? '';
+                          const target = href.split('#')[0]?.split('/').pop() ?? '';
+                          if (target.endsWith('.md') && DOCS.some((d) => d.key === target)) { e.preventDefault(); setKey(target); }
+                        }} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </>
   );

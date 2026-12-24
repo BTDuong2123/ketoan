@@ -28,10 +28,11 @@ import type { PartnerInput } from '@ketoan/contracts';
 import { partnerRepository, toPartnerDto, type PartnerAccountingInfo } from './partner.repository.js';
 import { suggestPartnerCode } from './partner-code.js';
 import { lookupTaxCode } from './tra-mst.js';
+import { KINDS, tags, assertGroups } from './partner-common.js';
+import { partnerGroupRoutes } from './partner-group.routes.js';
 
-const tags = ['Danh mục: Đối tượng'];
-const KINDS = ['customer', 'supplier', 'employee', 'internal', 'other'] as const;
 const KIND_TEXT: Record<string, string> = { customer: 'khách hàng', supplier: 'nhà cung cấp', employee: 'nhân viên', internal: 'nội bộ', other: 'khác' };
+
 const accountingInfo = {
   groupCode: z.string().trim().max(64).nullish().describe('Mã nhóm đối tượng; chuỗi rỗng / null = bỏ nhóm'),
   isActive: z.boolean().optional().describe('false = khoá đối tượng'),
@@ -59,9 +60,11 @@ const accountingInfo = {
   customerType: z.enum(['', 'personal', 'business']).optional().describe('Loại khách hàng: cá nhân / doanh nghiệp'),
   alsoKinds: z.array(z.enum(['customer', 'supplier'])).max(2).optional().describe('Vai trò thêm ngoài Thuộc kiểu (vd NCC vừa là khách hàng)'),
 };
+
 const INFO_KEYS = ['kind', 'groupCode', 'isActive', 'paymentTermDays', 'creditLimit', 'note', 'contactName', 'bankAccountNo', 'bankAccountHolder', 'bankName', 'maxOpenDocs',
   'mobile', 'fax', 'website', 'position', 'companyName', 'companyAddress', 'shortName', 'managerCode', 'branchCode',
   'birthDate', 'gender', 'alias', 'isProspect', 'customerType', 'alsoKinds'] as const;
+
 /** Tách phần thông tin kế toán bổ sung khỏi phần thông tin đối tượng gửi từ hệ thống nguồn. */
 function split<T extends Record<string, unknown>>(b: T) {
   const info: Record<string, unknown> = {};
@@ -69,16 +72,8 @@ function split<T extends Record<string, unknown>>(b: T) {
   for (const [k, v] of Object.entries(b)) ((INFO_KEYS as readonly string[]).includes(k) ? info : rest)[k] = v;
   return { info: info as PartnerAccountingInfo, rest: rest as Omit<PartnerInput, 'code'> & { code?: string } };
 }
-const partnerBody = partnerInputSchema.omit({ code: true }).extend({ kind: z.enum(KINDS).default('customer'), ...accountingInfo });
 
-/** Kiểm nhóm có trong danh mục. */
-async function assertGroups(trx: Db, tenantId: string, codes: (string | null | undefined)[]) {
-  const unique = [...new Set(codes.filter((c): c is string => Boolean(c)))];
-  if (!unique.length) return;
-  const rows = await trx.selectFrom('partner_groups').select('code').where('tenant_id', '=', tenantId).where('code', 'in', unique).execute();
-  const missing = unique.filter((c) => !rows.some((r) => r.code === c));
-  if (missing.length) throw Errors.validation(`Nhóm đối tượng chưa có trong danh mục: ${missing.join(', ')}`);
-}
+const partnerBody = partnerInputSchema.omit({ code: true }).extend({ kind: z.enum(KINDS).default('customer'), ...accountingInfo });
 
 /**
  * Mã số thuế là duy nhất: không cho hai đối tượng dùng cùng một MST (người dùng tạo / sửa trên màn hình).
@@ -94,7 +89,7 @@ async function assertTaxCodeFree(trx: Db, tenantId: string, code: string, taxCod
   if (dup) throw Errors.conflict(`Mã số thuế ${t} đã có ở ${KIND_TEXT[dup.kind] ?? dup.kind} ${dup.code} - ${dup.name || '(chưa có tên)'}. Mỗi mã số thuế chỉ dùng cho một đối tượng.`);
 }
 
-export async function partnerRoutes(app: FastifyInstance): Promise<void> {
+export async function partnerRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
 
   r.get('/api/v1/partners', {
@@ -263,70 +258,5 @@ export async function partnerRoutes(app: FastifyInstance): Promise<void> {
     },
   });
 
-  r.delete('/api/v1/partner-groups/:code', {
-    preHandler: requirePermission('catalog:write'),
-    schema: { tags, summary: 'Xoá nhóm đối tượng chưa dùng', params: z.object({ code: z.string() }) },
-    handler: async (req) => {
-      const auth = authOf(req);
-      const code = req.params.code;
-      await db.transaction().execute(async (trx) => {
-        const before = await trx.selectFrom('partner_groups').selectAll().where('tenant_id', '=', auth.tenantId).where('code', '=', code).executeTakeFirst();
-        if (!before) throw Errors.notFound(`nhóm ${code}`);
-        const used = await trx.selectFrom('partners').select('code').where('tenant_id', '=', auth.tenantId).where('group_code', '=', code).limit(1).executeTakeFirst()
-          ?? await trx.selectFrom('partner_groups').select('code').where('tenant_id', '=', auth.tenantId).where('parent_code', '=', code).limit(1).executeTakeFirst();
-        if (used) throw Errors.conflict(`Nhóm ${code} đang dùng (${used.code}): bỏ tích "Đang dùng" để ngừng`);
-        await trx.deleteFrom('partner_groups').where('id', '=', before.id).execute();
-        await writeAudit(trx, { tenantId: auth.tenantId, actor: auth.actor, action: 'partner_group.delete', objectType: 'partner_group', objectId: code, before });
-      });
-      return ok({ code });
-    },
-  });
-
-  r.get('/api/v1/partner-groups', {
-    preHandler: requirePermission('catalog:read'),
-    schema: { tags, summary: 'Nhóm đối tượng' },
-    handler: async (req) => {
-      const auth = authOf(req);
-      const rows = await db
-        .selectFrom('partner_groups as g')
-        .leftJoin(
-          (eb) => eb.selectFrom('partners').select(['group_code', (x) => x.fn.countAll<string>().as('n')]).where('tenant_id', '=', auth.tenantId).groupBy('group_code').as('c'),
-          (j) => j.onRef('c.group_code', '=', 'g.code'),
-        )
-        .select(['g.code', 'g.name', 'g.parent_code', 'g.kind', 'g.note', 'g.is_active', 'c.n'])
-        .where('g.tenant_id', '=', auth.tenantId)
-        .orderBy('g.code')
-        .execute();
-      return ok(rows.map((g) => ({ code: g.code, name: g.name, parentCode: g.parent_code, kind: g.kind, note: g.note, isActive: g.is_active, partners: Number(g.n ?? 0) })));
-    },
-  });
-
-  r.put('/api/v1/partner-groups/:code', {
-    preHandler: requirePermission('catalog:write'),
-    schema: {
-      tags,
-      summary: 'Thêm hoặc sửa nhóm đối tượng',
-      params: z.object({ code: z.string().trim().min(1).max(64) }),
-      body: z.object({
-        name: z.string().trim().min(1).max(255),
-        parentCode: z.string().trim().max(64).optional(),
-        kind: z.enum([...KINDS, 'any']).default('any'),
-        note: z.string().trim().max(500).default(''),
-        isActive: z.boolean().default(true),
-      }),
-    },
-    handler: async (req) => {
-      const auth = authOf(req);
-      const { code } = req.params;
-      const b = req.body;
-      if (b.parentCode === code) throw Errors.validation('Nhóm cha không được là chính nó');
-      if (b.parentCode) await assertGroups(db, auth.tenantId, [b.parentCode]);
-      const values = { name: b.name, parent_code: b.parentCode || null, kind: b.kind, note: b.note, is_active: b.isActive };
-      await db.transaction().execute(async (trx) => {
-        await trx.insertInto('partner_groups').values({ tenant_id: auth.tenantId, code, ...values }).onConflict((oc) => oc.columns(['tenant_id', 'code']).doUpdateSet(values)).execute();
-        await writeAudit(trx, { tenantId: auth.tenantId, actor: auth.actor, action: 'partner_group.save', objectType: 'partner_group', objectId: code, after: b });
-      });
-      return ok({ code });
-    },
-  });
+  await partnerGroupRoutes(app);
 }

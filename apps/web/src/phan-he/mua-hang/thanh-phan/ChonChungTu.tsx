@@ -6,7 +6,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Search, X } from 'lucide-react';
-import { Modal } from '@/components/ui';
+import { Modal, Button } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
@@ -52,9 +52,9 @@ export function ChonChungTu<T>({ title, rows, columns, rowKey, dateOf, searchOf,
   return (
     <Modal wide title={title} onClose={onClose}
       footer={<>
-        {noneLabel && onNone && <button className="btn" onClick={() => { onNone(); onClose(); }}>{noneLabel}</button>}
-        <button className="btn btn-primary" disabled={!sel} onClick={() => { if (sel) { onPick(sel); onClose(); } }}>Chọn</button>
-        <button className="btn" onClick={onClose}>Đóng</button>
+        {noneLabel && onNone && <Button onClick={() => { onNone(); onClose(); }}>{noneLabel}</Button>}
+        <Button variant="primary" disabled={!sel} onClick={() => { if (sel) { onPick(sel); onClose(); } }}>Chọn</Button>
+        <Button onClick={onClose}>Đóng</Button>
       </>}>
       <div className="full">
         <div className="filters" style={{ padding: '0 0 6px' }}>
@@ -81,8 +81,8 @@ export function OChonChungTu({ text, placeholder, onOpen, onClear, disabled, cou
         title={text || placeholder}>
         {text ? <span>{text}</span> : <span className="muted">{placeholder}</span>}
       </button>
-      {!disabled && <button type="button" className="btn btn-sm" onClick={onOpen}>Chọn…{count !== undefined ? ` (${count})` : ''}</button>}
-      {!disabled && text && onClear && <button type="button" className="btn btn-sm" title="Bỏ chọn" onClick={onClear}><X size={12} /></button>}
+      {!disabled && <Button type="button" size="sm" onClick={onOpen}>Chọn…{count !== undefined ? ` (${count})` : ''}</Button>}
+      {!disabled && text && onClear && <Button type="button" size="sm" title="Bỏ chọn" onClick={onClear}><X size={12} /></Button>}
     </div>
   );
 }

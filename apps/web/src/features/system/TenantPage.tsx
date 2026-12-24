@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading } from '@/components/ui';
+import { ErrorBox, Field, Loading, Button, Card } from '@/components/ui';
 
 interface Tenant { code: string; name: string; taxCode: string; address: string; phone: string; logo: string | null }
 
@@ -50,42 +50,42 @@ export function TenantPage() {
   return (
     <>
       <PageHeader title="Thông tin đơn vị" code="HT03" subtitle="Tên công ty, mã số thuế, địa chỉ: hiện ở đầu trang, trên phiếu in và báo cáo" />
-      <div className="card" style={{ padding: 16 }}>
-        <ErrorBox error={q.error ? errorText(q.error) : save.error ? errorText(save.error) : null} />
-        {!v ? <Loading /> : (
-          <div className="form-grid">
-            <Field label="Mã đơn vị" hint="Dùng khi đăng nhập; không đổi được"><input className="input mono" value={v.code} disabled /></Field>
-            <Field label="Tên đơn vị" full><input className="input" value={v.name} disabled={!editable} onChange={(e) => set({ name: e.target.value })} /></Field>
-            <Field label="Mã số thuế"><input className="input mono" value={v.taxCode} disabled={!editable} onChange={(e) => set({ taxCode: e.target.value.trim() })} /></Field>
-            <Field label="Điện thoại"><input className="input" value={v.phone} disabled={!editable} onChange={(e) => set({ phone: e.target.value })} /></Field>
-            <Field label="Địa chỉ" full><input className="input" value={v.address} disabled={!editable} onChange={(e) => set({ address: e.target.value })} /></Field>
-            <Field label="Logo" full hint="Ảnh PNG, JPEG hoặc WebP; nên dùng ảnh nền trong suốt. Hiện ở đầu trang và trên phiếu in">
-              <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-                <div style={{ width: 160, height: 64, border: '1px dashed var(--line)', borderRadius: 6, display: 'grid', placeItems: 'center', background: '#fff' }}>
-                  {v.logo ? <img src={v.logo} alt="Logo" style={{ maxWidth: 150, maxHeight: 56 }} /> : <span className="muted">Chưa có logo</span>}
-                </div>
-                {editable && (
-                  <>
-                    <label className="btn">
-                      Chọn ảnh…
-                      <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }}
-                        onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setLogoError(null); try { set({ logo: await shrinkImage(f) }); } catch (err) { setLogoError((err as Error).message); } }} />
-                    </label>
-                    {v.logo && <button className="btn" onClick={() => set({ logo: null })}>Bỏ logo</button>}
-                  </>
-                )}
-              </div>
-              {logoError && <span className="text-bad">{logoError}</span>}
-            </Field>
-            {editable && (
-              <div className="full row" style={{ gap: 10 }}>
-                <button className="btn btn-primary" disabled={save.isPending || !v.name.trim()} onClick={() => save.mutate()}>Ghi</button>
-                {saved && <span className="muted">Đã ghi.</span>}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <Card style={{ padding: 16 }}>
+                  <ErrorBox error={q.error ? errorText(q.error) : save.error ? errorText(save.error) : null} />
+                  {!v ? <Loading /> : (
+                    <div className="form-grid">
+                      <Field label="Mã đơn vị" hint="Dùng khi đăng nhập; không đổi được"><input className="input mono" value={v.code} disabled /></Field>
+                      <Field label="Tên đơn vị" full><input className="input" value={v.name} disabled={!editable} onChange={(e) => set({ name: e.target.value })} /></Field>
+                      <Field label="Mã số thuế"><input className="input mono" value={v.taxCode} disabled={!editable} onChange={(e) => set({ taxCode: e.target.value.trim() })} /></Field>
+                      <Field label="Điện thoại"><input className="input" value={v.phone} disabled={!editable} onChange={(e) => set({ phone: e.target.value })} /></Field>
+                      <Field label="Địa chỉ" full><input className="input" value={v.address} disabled={!editable} onChange={(e) => set({ address: e.target.value })} /></Field>
+                      <Field label="Logo" full hint="Ảnh PNG, JPEG hoặc WebP; nên dùng ảnh nền trong suốt. Hiện ở đầu trang và trên phiếu in">
+                        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+                          <div style={{ width: 160, height: 64, border: '1px dashed var(--line)', borderRadius: 6, display: 'grid', placeItems: 'center', background: '#fff' }}>
+                            {v.logo ? <img src={v.logo} alt="Logo" style={{ maxWidth: 150, maxHeight: 56 }} /> : <span className="muted">Chưa có logo</span>}
+                          </div>
+                          {editable && (
+                            <>
+                              <label className="btn">
+                                Chọn ảnh…
+                                <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }}
+                                  onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setLogoError(null); try { set({ logo: await shrinkImage(f) }); } catch (err) { setLogoError((err as Error).message); } }} />
+                              </label>
+                              {v.logo && <Button onClick={() => set({ logo: null })}>Bỏ logo</Button>}
+                            </>
+                          )}
+                        </div>
+                        {logoError && <span className="text-bad">{logoError}</span>}
+                      </Field>
+                      {editable && (
+                        <div className="full row" style={{ gap: 10 }}>
+                          <Button variant="primary" disabled={save.isPending || !v.name.trim()} onClick={() => save.mutate()}>Ghi</Button>
+                          {saved && <span className="muted">Đã ghi.</span>}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Card>
     </>
   );
 }

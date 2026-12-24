@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Field, Tab, Tabs, Card } from '@/components/ui';
 import { P, STATUS_LABEL, useMuaHang, useNames, vnd, type MhData, type StoredDoc } from '../du-lieu';
 import { dmy } from '../chung';
 import { ChonChungTu, OChonChungTu } from '../thanh-phan/ChonChungTu';
@@ -27,12 +27,12 @@ export function PhanBoPage() {
   return (
     <>
       <PageHeader title="Phân bổ & giá vốn thực tế" code="MH07" helpKey="mua-hang-phan-bo" subtitle="Phân bổ chi phí mua hàng (tăng giá vốn), thưởng (giảm giá vốn) theo mã; giá thực tế từng mã sau CK, quà, chi phí" />
-      <div className="card">
-        <div className="tabs">
-          {[['chi-phi', 'Chi phí mua hàng'], ['thuong', 'Thưởng giảm giá vốn'], ['gia-von', 'Giá vốn thực tế theo phiếu']].map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setParams(k === 'chi-phi' ? {} : { tab: k! })}>{l}</button>)}
-        </div>
-        <div className="card-body">{isLoading || !data ? <Loading /> : tab === 'thuong' ? <Rebates data={data} /> : tab === 'gia-von' ? <RealCost data={data} /> : <Costs data={data} />}</div>
-      </div>
+      <Card>
+                  <Tabs>
+                                  {[['chi-phi', 'Chi phí mua hàng'], ['thuong', 'Thưởng giảm giá vốn'], ['gia-von', 'Giá vốn thực tế theo phiếu']].map(([k, l]) => <Tab key={k} active={tab === k} onClick={() => setParams(k === 'chi-phi' ? {} : { tab: k! })}>{l}</Tab>)}
+                                </Tabs>
+                  <div className="card-body">{isLoading || !data ? <Loading /> : tab === 'thuong' ? <Rebates data={data} /> : tab === 'gia-von' ? <RealCost data={data} /> : <Costs data={data} />}</div>
+                </Card>
     </>
   );
 }
@@ -50,9 +50,9 @@ function Costs({ data }: { data: MhData }) {
   return (
     <>
       <div className="row" style={{ gap: 8, alignItems: 'flex-end', marginBottom: 8, flexWrap: 'wrap' }}>
-        <div className="field" style={{ width: 460 }}><label>Phiếu chi phí</label>
-          <OChonChungTu count={costs.length} onOpen={() => setPick(true)} placeholder="Chọn phiếu chi phí…"
-            text={(() => { const d = costs.find((x) => x.id === cur); return d ? `${d.docNo} · ${dmy(d.docDate)} · ${names.partnerName(d.partnerCode)} · ${vnd(d.amount)} · ${STATUS_LABEL[d.status]}` : undefined; })()} /></div>
+        <Field label="Phiếu chi phí" style={{ width: 460 }}>
+                        <OChonChungTu count={costs.length} onOpen={() => setPick(true)} placeholder="Chọn phiếu chi phí…"
+                          text={(() => { const d = costs.find((x) => x.id === cur); return d ? `${d.docNo} · ${dmy(d.docDate)} · ${names.partnerName(d.partnerCode)} · ${vnd(d.amount)} · ${STATUS_LABEL[d.status]}` : undefined; })()} /></Field>
         {pick && <ChonChungTu<StoredDoc> title="Chọn phiếu chi phí mua hàng" storageKey="mh-chon-chi-phi" rows={costs} rowKey={(d) => d.id} dateOf={(d) => d.docDate}
           searchOf={(d) => [d.docNo, d.note, d.partnerCode, names.partnerName(d.partnerCode)].join(' ')} onPick={(d) => setId(d.id)} onClose={() => setPick(false)}
           columns={[
@@ -63,7 +63,7 @@ function Costs({ data }: { data: MhData }) {
             { key: 'status', header: 'Trạng thái', width: 110, value: (d) => STATUS_LABEL[d.status] },
             { key: 'note', header: 'Ghi chú', width: 220, value: (d) => d.note ?? '' },
           ]} />}
-        <div className="field"><label>Tiêu thức</label><select className="select input" value={basis || r?.basis || 'value'} onChange={(e) => setBasis(e.target.value as 'value')}><option value="value">Theo giá trị hàng</option><option value="qty">Theo số lượng</option></select></div>
+        <Field label="Tiêu thức"><select className="select input" value={basis || r?.basis || 'value'} onChange={(e) => setBasis(e.target.value as 'value')}><option value="value">Theo giá trị hàng</option><option value="qty">Theo số lượng</option></select></Field>
         {r?.receipts.length ? <span className="muted" style={{ fontSize: 12 }}>→ phiếu nhập {r.receipts.map((x) => <b key={x.docNo}>{x.docNo} </b>)}({r.receipts.map((x) => names.partnerName(x.partnerCode)).filter((v, i, a) => a.indexOf(v) === i).join(', ')})</span> : null}
       </div>
       {q.error && <ErrorBox error={errorText(q.error)} />}
@@ -102,9 +102,9 @@ function RealCost({ data }: { data: MhData }) {
   const rows = q.data?.rows ?? [];
   return (
     <>
-      <div className="field" style={{ marginBottom: 8, width: 520 }}><label>Phiếu nhập</label>
-        <OChonChungTu count={receipts.length} onOpen={() => setPick(true)} placeholder="Chọn phiếu nhập…"
-          text={(() => { const d = receipts.find((x) => x.id === cur); return d ? `${d.docNo} · ${dmy(d.docDate)} · ${names.partnerName(d.partnerCode)} · ${vnd(d.totals.total)}` : undefined; })()} /></div>
+      <Field label="Phiếu nhập" style={{ marginBottom: 8, width: 520 }}>
+                  <OChonChungTu count={receipts.length} onOpen={() => setPick(true)} placeholder="Chọn phiếu nhập…"
+                    text={(() => { const d = receipts.find((x) => x.id === cur); return d ? `${d.docNo} · ${dmy(d.docDate)} · ${names.partnerName(d.partnerCode)} · ${vnd(d.totals.total)}` : undefined; })()} /></Field>
       {pick && <ChonChungTu<StoredDoc> title="Chọn phiếu nhập đã duyệt" storageKey="mh-chon-phieu-nhap-gv" rows={receipts} rowKey={(d) => d.id} dateOf={(d) => d.docDate}
         searchOf={(d) => [d.docNo, d.note, d.invoice?.no, d.partnerCode, names.partnerName(d.partnerCode), d.branchCode, ...d.lines.flatMap((l) => [l.sku, l.name])].join(' ')}
         onPick={(d) => setId(d.id)} onClose={() => setPick(false)}

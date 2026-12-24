@@ -14,6 +14,7 @@ import { P, purchaseApi } from '../du-lieu';
 import { ChonMatHang } from '../thanh-phan/ChonMatHang';
 import { NhapExcelChung, xuatExcel, type ExcelImportSpec } from '../thanh-phan/NhapExcelChung';
 import type { GuideColumn } from '../thanh-phan/ExcelGuide';
+import { Button } from '@/components/ui';
 
 const vn = (n: number) => n.toLocaleString('vi-VN');
 const lc = (u?: string) => (u ?? '').trim().toLowerCase();
@@ -77,12 +78,12 @@ export function BangQuaTang({ items, onChange }: { items: GiftItem[]; onChange: 
   return (
     <div className="full ckma">
       <div className="ckma-bar">
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => onChange([...items, blank()])}><Plus size={13} /> Thêm dòng</button>
-        <button type="button" className="btn btn-sm" onClick={() => setPick(true)}>Thêm nhiều mã từ danh mục…</button>
+        <Button type="button" variant="primary" size="sm" onClick={() => onChange([...items, blank()])}><Plus size={13} /> Thêm dòng</Button>
+        <Button type="button" size="sm" onClick={() => setPick(true)}>Thêm nhiều mã từ danh mục…</Button>
         <input className="input" style={{ width: 200 }} placeholder="Lọc dòng: mã / tên / ghi chú" value={find} onChange={(e) => { setFind(e.target.value); setLimit(PAGE); }} />
         <span className="ckma-count"><b>{vn(items.length)}</b> dòng{find ? ` · đang lọc ${vn(rows.length)}` : ''}</span>
-        <button type="button" className="btn btn-sm" onClick={() => setExcel(true)}><FileUp size={13} /> Nhập Excel…</button>
-        <button type="button" className="btn btn-sm" disabled={!items.length} onClick={() => void exportXlsx()}><Download size={13} /> Xuất Excel</button>
+        <Button type="button" size="sm" onClick={() => setExcel(true)}><FileUp size={13} /> Nhập Excel…</Button>
+        <Button type="button" size="sm" disabled={!items.length} onClick={() => void exportXlsx()}><Download size={13} /> Xuất Excel</Button>
       </div>
       <div className="ckma-scroll">
         <table className="mh-mini ckma-table">
@@ -109,14 +110,14 @@ export function BangQuaTang({ items, onChange }: { items: GiftItem[]; onChange: 
                   <td style={{ textAlign: 'center' }}><input type="checkbox" checked={it.apply === 'exclusive'} onChange={(e) => set(idx, { apply: e.target.checked ? 'exclusive' : undefined })} /></td>
                   <td style={{ fontSize: 12 }}>{bad ? <span className="mh-bad">{bad}</span> : <>{giftSentence(it, U)}{nameOf(it.sku) ? <div className="muted">{nameOf(it.sku)}{it.giftSku && it.giftSku !== it.sku && nameOf(it.giftSku) ? ` → ${nameOf(it.giftSku)}` : ''}</div> : null}</>}</td>
                   <td><input className="input" value={it.note ?? ''} onChange={(e) => set(idx, { note: e.target.value || undefined })} /></td>
-                  <td><button type="button" className="btn btn-xs" title="Bỏ dòng" onClick={() => onChange(items.filter((_, j) => j !== idx))}>×</button></td>
+                  <td><Button type="button" size="xs" title="Bỏ dòng" onClick={() => onChange(items.filter((_, j) => j !== idx))}>×</Button></td>
                 </tr>
               );
             })}
             {!rows.length && <tr><td colSpan={12} className="muted">{find ? `Không có dòng khớp "${find}".` : 'Chưa có dòng nào — bấm "Thêm dòng", "Thêm nhiều mã từ danh mục…" hoặc "Nhập Excel…".'}</td></tr>}
           </tbody>
         </table>
-        {rows.length > limit && <button type="button" className="btn btn-sm ckma-more" onClick={() => setLimit((x) => x + PAGE)}>Hiện thêm {Math.min(PAGE, rows.length - limit)} dòng</button>}
+        {rows.length > limit && <Button type="button" size="sm" className="ckma-more" onClick={() => setLimit((x) => x + PAGE)}>Hiện thêm {Math.min(PAGE, rows.length - limit)} dòng</Button>}
       </div>
       <div className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
         Mỗi dòng: mua đủ <b>SL mua</b> theo <b>ĐVT mua</b> thì được tặng <b>SL tặng</b> theo <b>ĐVT tặng</b>. Phiếu ghi ĐVT khác vẫn tính đúng (quy về ĐVT nhỏ nhất: mua 1 Thùng = 24 Lon thì phiếu 6 Lốc × 4 Lon cũng đủ).

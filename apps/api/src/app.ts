@@ -26,11 +26,19 @@ export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL },
     bodyLimit: 20 * 1024 * 1024,
+    // hop 0 = máy nối trực tiếp tới API; chỉ tin đúng số lớp proxy đã khai, không thì ai cũng giả được X-Forwarded-For.
+    trustProxy: (_addr, hop) => hop < env.TRUST_PROXY,
   });
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandler(app);
+
+  // Đầu mục bảo mật cho mọi phản hồi; dữ liệu sổ sách không lưu đệm (route tự đặt cache-control thì giữ nguyên).
+  app.addHook('onSend', async (req, reply) => {
+    reply.header('x-content-type-options', 'nosniff').header('x-frame-options', 'SAMEORIGIN').header('referrer-policy', 'same-origin');
+    if (!reply.hasHeader('cache-control') && req.routeOptions.url?.startsWith('/api/v1/')) reply.header('cache-control', 'no-store');
+  });
 
   await app.register(cors, {
     origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()),

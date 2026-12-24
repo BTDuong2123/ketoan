@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { ExcelImport, type ImportResult } from '@/components/ExcelImport';
@@ -168,46 +168,46 @@ export function ReasonsPage() {
   return (
     <>
       <PageHeader title="Lý do – tài khoản" code="ACC18" subtitle="Ưu tiên cao nhất khi chọn tài khoản cho bút toán" helpKey="ly-do" />
-      <div className="card">
-        <datalist id="acc18-accounts">{accounts.filter((a) => a.isPosting && a.isActive !== false).map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
-        <div className="catalog-toolbar">
-          <button className="btn btn-sm" disabled={!canWrite || !dirty || saveGrid.isPending} onClick={() => saveGrid.mutate()} title="Lưu các ô đã sửa trên lưới"><Save size={14} /> Ghi{dirty ? ` (${dirty})` : ''}</button>
-          <button className="btn btn-sm" disabled={!dirty} onClick={() => { if (window.confirm('Bỏ mọi ô đã sửa chưa ghi?')) setChanges({}); }}><Undo2 size={14} /> Huỷ thay đổi</button>
-        </div>
-        {saved && (
-          <div className={`alert ${saved.errors.length ? 'alert-bad' : 'alert-ok'}`} style={{ margin: 8 }}>
-            Đã ghi {saved.updated} lý do.{saved.errors.map((e, i) => <div key={i}>{e}</div>)}
-            <button className="btn btn-sm btn-ghost" style={{ marginLeft: 8 }} onClick={() => setSaved(null)}>Ẩn</button>
-          </div>
-        )}
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, kind: sel?.kind ?? 'out', flags: { postToLedger: true }, isActive: true })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá lý do ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-          extra={<ExcelImport columns={IMPORT_COLS} keyColumn="code" disabled={!canWrite} onImport={importRows} onTemplate={() => exportRef.current?.()} />}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : saveGrid.error ? errorText(saveGrid.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="acc18-v2"
-            exportName="ly-do-tai-khoan"
-            groupable
-            exportRef={exportRef}
-            rows={q.data ?? []}
-            rowKey={(r) => r.code}
-            onSelect={setSel}
-            onRowDoubleClick={(r) => canWrite && !changes[r.code] && setEditing(r)}
-            rowClassName={(r) => [changes[r.code] ? 'row-changed' : '', r.isActive ? '' : 'muted'].join(' ')}
-            footerLabel={false}
-            columns={columns}
-          />
-        )}
-      </div>
+      <Card>
+                  <datalist id="acc18-accounts">{accounts.filter((a) => a.isPosting && a.isActive !== false).map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
+                  <div className="catalog-toolbar">
+                    <Button size="sm" disabled={!canWrite || !dirty || saveGrid.isPending} onClick={() => saveGrid.mutate()} title="Lưu các ô đã sửa trên lưới"><Save size={14} /> Ghi{dirty ? ` (${dirty})` : ''}</Button>
+                    <Button size="sm" disabled={!dirty} onClick={() => { if (window.confirm('Bỏ mọi ô đã sửa chưa ghi?')) setChanges({}); }}><Undo2 size={14} /> Huỷ thay đổi</Button>
+                  </div>
+                  {saved && (
+                    <div className={`alert ${saved.errors.length ? 'alert-bad' : 'alert-ok'}`} style={{ margin: 8 }}>
+                      Đã ghi {saved.updated} lý do.{saved.errors.map((e, i) => <div key={i}>{e}</div>)}
+                      <Button variant="ghost" size="sm" style={{ marginLeft: 8 }} onClick={() => setSaved(null)}>Ẩn</Button>
+                    </div>
+                  )}
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, kind: sel?.kind ?? 'out', flags: { postToLedger: true }, isActive: true })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá lý do ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                    extra={<ExcelImport columns={IMPORT_COLS} keyColumn="code" disabled={!canWrite} onImport={importRows} onTemplate={() => exportRef.current?.()} />}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : saveGrid.error ? errorText(saveGrid.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="acc18-v2"
+                      exportName="ly-do-tai-khoan"
+                      groupable
+                      exportRef={exportRef}
+                      rows={q.data ?? []}
+                      rowKey={(r) => r.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(r) => canWrite && !changes[r.code] && setEditing(r)}
+                      rowClassName={(r) => [changes[r.code] ? 'row-changed' : '', r.isActive ? '' : 'muted'].join(' ')}
+                      footerLabel={false}
+                      columns={columns}
+                    />
+                  )}
+                </Card>
       {editing && <ReasonForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -232,7 +232,7 @@ function ReasonForm({ value, onClose }: { value: Partial<Reason> & { isNew?: boo
   const taxItems = (dir: string) => taxes.filter((t) => t.direction === dir).map((t) => ({ code: t.code, name: t.name }));
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} wide title="Lý do – tài khoản" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Đóng</Button></>}>
       <Field label="Mã lý do (*)"><input className="input mono" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} /></Field>
       <Field label="Lý do (*)"><input className="input" value={v.name ?? ''} onChange={(e) => set({ name: e.target.value })} /></Field>
       <Field label="Thuộc module"><select className="select input" value={v.kind} onChange={(e) => set({ kind: e.target.value })}>{Object.entries(MODULE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
@@ -265,7 +265,7 @@ function ReasonForm({ value, onClose }: { value: Partial<Reason> & { isNew?: boo
           <label className="checkbox"><input type="checkbox" checked={Boolean(flags.excludeFromCost)} onChange={(e) => set({ flags: { ...flags, excludeFromCost: e.target.checked } })} /> Nhập điều chỉnh không tính vào đơn giá bình quân</label>
         </div>
       </Field>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

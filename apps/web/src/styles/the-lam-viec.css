@@ -1,0 +1,45 @@
+/* Vùng làm việc nhiều thẻ (layout/TabWorkspace.tsx). */
+.ws-tabs { display: flex; align-items: center; gap: 4px; flex: none; margin: -4px 0 12px; padding: 0 0 4px; overflow-x: auto; scrollbar-width: none; scroll-padding-right: 120px; }
+.ws-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 260px;
+  height: 30px;
+  padding: 0 5px 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-500);
+  font-size: 13px;
+  user-select: none;
+  cursor: pointer;
+}
+.ws-tab:hover { background: var(--line-soft); color: var(--ink-900); }
+.ws-tab.active { border-color: var(--line); background: var(--surface); color: var(--ink-900); font-weight: 600; box-shadow: var(--shadow); }
+.ws-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-tab-code { color: var(--ink-400); font-family: var(--mono); font-size: 11px; font-weight: 400; }
+.ws-tab-close { display: inline-flex; padding: 3px; border: 0; border-radius: 5px; background: none; color: var(--ink-400); cursor: pointer; }
+.ws-tab-close:hover { background: var(--bad-bg); color: var(--bad); }
+/* Kéo thả sắp xếp: thẻ đang kéo mờ đi, vạch màu báo chỗ thả. */
+.ws-tab[draggable="true"]:active { cursor: grabbing; }
+.ws-tab.dragging { opacity: .45; }
+.ws-tab.drop-before::before, .ws-tab.drop-after::after { content: ''; position: absolute; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--brand-600); }
+.ws-tab.drop-before::before { left: -4px; }
+.ws-tab.drop-after::after { right: -4px; }
+/* "Đóng thẻ khác": dính mép phải khi dải thẻ dài phải cuộn. */
+.ws-close-others { position: sticky; right: 0; display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; height: 28px; margin-left: auto; padding: 0 9px; border: 0; border-radius: var(--radius-sm); background: var(--bg); color: var(--ink-500); font-size: 12px; white-space: nowrap; cursor: pointer; }
+.ws-close-others:hover { background: var(--bad-bg); color: var(--bad); }
+.ws-menu { position: fixed; z-index: 120; min-width: 190px; padding: 5px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-pop); }
+.ws-menu button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-900); font-size: 13px; text-align: left; cursor: pointer; }
+.ws-menu button:hover { background: var(--line-soft); }
+.ws-panel[hidden] { display: none !important; }
+.shell.embed .ws-tabs { display: none; }
+@media screen and (min-width: 901px) {
+  .workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ws-panel { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }
+}
+@media print {
+  .ws-tabs, .ws-menu { display: none !important; }
+}

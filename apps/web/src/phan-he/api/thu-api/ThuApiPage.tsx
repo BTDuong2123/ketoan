@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { tokenStore } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Alert, Card } from '@/components/ui';
 
 type Json = Record<string, unknown>;
 interface Op { id: string; method: string; path: string; tag: string; summary: string; params: { name: string; in: string; required?: boolean; description?: string }[]; body?: Json; isPublic: boolean }
@@ -120,82 +120,82 @@ export function ThuApiPage() {
       <ErrorBox error={spec.error ? 'Không đọc được tài liệu API (/api/docs/json)' : null} />
       {spec.isLoading ? <Loading /> : (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 340px) minmax(0, 1fr)', gap: 12, alignItems: 'start' }}>
-          <div className="card" style={{ maxHeight: '78vh', overflow: 'auto' }}>
-            <div style={{ padding: 8, position: 'sticky', top: 0, background: 'var(--surface)' }}>
-              <input className="input" style={{ width: '100%' }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm: đường dẫn, mô tả, chủ đề" />
-            </div>
-            {Object.entries(groups).map(([tag, list]) => (
-              <div key={tag}>
-                <div className="module-home-section" style={{ padding: '8px 10px 2px' }}>{tag}</div>
-                {list.map((o) => (
-                  <button key={o.id} type="button" onClick={() => choose(o)} title={o.summary}
-                    style={{ display: 'flex', gap: 6, width: '100%', textAlign: 'left', border: 0, padding: '4px 10px', cursor: 'pointer', fontSize: 12, background: cur?.id === o.id ? 'var(--brand-100)' : 'transparent' }}>
-                    <b style={{ color: METHOD_COLOR[o.method], width: 46, flex: 'none' }}>{o.method}</b>
-                    <span className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.path.replace('/api/v1', '')}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
+          <Card style={{ maxHeight: '78vh', overflow: 'auto' }}>
+                              <div style={{ padding: 8, position: 'sticky', top: 0, background: 'var(--surface)' }}>
+                                <input className="input" style={{ width: '100%' }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm: đường dẫn, mô tả, chủ đề" />
+                              </div>
+                              {Object.entries(groups).map(([tag, list]) => (
+                                <div key={tag}>
+                                  <div className="module-home-section" style={{ padding: '8px 10px 2px' }}>{tag}</div>
+                                  {list.map((o) => (
+                                    <button key={o.id} type="button" onClick={() => choose(o)} title={o.summary}
+                                      style={{ display: 'flex', gap: 6, width: '100%', textAlign: 'left', border: 0, padding: '4px 10px', cursor: 'pointer', fontSize: 12, background: cur?.id === o.id ? 'var(--brand-100)' : 'transparent' }}>
+                                      <b style={{ color: METHOD_COLOR[o.method], width: 46, flex: 'none' }}>{o.method}</b>
+                                      <span className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.path.replace('/api/v1', '')}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              ))}
+                            </Card>
           <div>
             {!cur ? (
-              <div className="card card-body muted">
-                Chọn một endpoint bên trái để thử. Mọi phản hồi theo khuôn <code>{'{ ok, data | error }'}</code>.
-                {history.length > 0 && (
-                  <div style={{ marginTop: 12 }}>
-                    <b>Gửi gần đây</b>
-                    {history.map((h, i) => <div key={i} className="mono" style={{ fontSize: 12 }}>{h.at} · <b style={{ color: METHOD_COLOR[h.method] }}>{h.method}</b> {h.url} → {h.status} ({h.ms} ms)</div>)}
-                  </div>
-                )}
-              </div>
+              <Card pad className="muted">
+                                          Chọn một endpoint bên trái để thử. Mọi phản hồi theo khuôn <code>{'{ ok, data | error }'}</code>.
+                                          {history.length > 0 && (
+                                            <div style={{ marginTop: 12 }}>
+                                              <b>Gửi gần đây</b>
+                                              {history.map((h, i) => <div key={i} className="mono" style={{ fontSize: 12 }}>{h.at} · <b style={{ color: METHOD_COLOR[h.method] }}>{h.method}</b> {h.url} → {h.status} ({h.ms} ms)</div>)}
+                                            </div>
+                                          )}
+                                        </Card>
             ) : (
-              <div className="card card-body">
-                <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <b style={{ color: METHOD_COLOR[cur.method] }}>{cur.method}</b>
-                  <span className="mono" style={{ flex: 1 }}>{url()}</span>
-                  {cur.isPublic && <span className="muted" style={{ fontSize: 12 }}>công khai (không cần đăng nhập)</span>}
-                </div>
-                <div className="muted" style={{ margin: '4px 0 10px' }}>{cur.summary}</div>
-                {cur.params.length > 0 && (
-                  <table className="grid-table" style={{ width: '100%', marginBottom: 10 }}>
-                    <thead><tr><th style={{ width: 180 }}>Tham số</th><th style={{ width: 80 }}>Ở</th><th>Giá trị</th></tr></thead>
-                    <tbody>
-                      {cur.params.map((p) => (
-                        <tr key={p.in + p.name}>
-                          <td className="mono">{p.name}{p.required && <span className="neg"> *</span>}</td>
-                          <td className="muted">{p.in === 'path' ? 'đường dẫn' : 'truy vấn'}</td>
-                          <td><input className="input" style={{ width: '100%' }} value={params[p.name] ?? ''} placeholder={p.description ?? ''} onChange={(e) => setParams((x) => ({ ...x, [p.name]: e.target.value }))} /></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-                {cur.method !== 'GET' && (
-                  <>
-                    <div className="row" style={{ justifyContent: 'space-between' }}><b>Thân JSON gửi đi</b>{cur.body && <button type="button" className="btn btn-xs" onClick={() => setBody(JSON.stringify(example(cur.body), null, 2))}>Dựng lại khung mẫu</button>}</div>
-                    <textarea className="input mono" style={{ width: '100%', minHeight: 180, fontSize: 12 }} value={body} onChange={(e) => setBody(e.target.value)} spellCheck={false} />
-                  </>
-                )}
-                <div className="row" style={{ gap: 8, alignItems: 'center', margin: '10px 0', flexWrap: 'wrap' }}>
-                  <label className="checkbox"><input type="radio" checked={auth === 'session'} onChange={() => setAuth('session')} /> Phiên đăng nhập của tôi</label>
-                  <label className="checkbox"><input type="radio" checked={auth === 'key'} onChange={() => setAuth('key')} /> Khoá API</label>
-                  {auth === 'key' && <input className="input mono" style={{ width: 280 }} value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="kt_… (Hệ thống → Khoá API)" />}
-                  <span className="spacer" style={{ flex: 1 }} />
-                  <button type="button" className="btn btn-sm" onClick={() => void navigator.clipboard?.writeText(curl())}>Chép lệnh curl</button>
-                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void send()}>{busy ? 'Đang gửi…' : 'Gửi'}</button>
-                </div>
-                {cur.method !== 'GET' && <div className="alert alert-info" style={{ fontSize: 12 }}>Lệnh POST / PUT / DELETE ghi THẬT vào dữ liệu của đơn vị đang đăng nhập — thử trên bản test.</div>}
-                {res && (
-                  <div>
-                    <div className="row" style={{ gap: 10 }}>
-                      <b style={{ color: res.status >= 200 && res.status < 300 ? 'var(--good, #0f9d58)' : 'var(--bad, #d93025)' }}>{res.status || 'Lỗi'}</b>
-                      <span className="muted">{res.ms} ms</span>
-                      <button type="button" className="btn btn-xs" onClick={() => void navigator.clipboard?.writeText(res.text)}>Chép kết quả</button>
-                    </div>
-                    <pre className="mono" style={{ background: 'var(--line-soft, #f4f6f9)', padding: 10, borderRadius: 6, maxHeight: 420, overflow: 'auto', fontSize: 12, whiteSpace: 'pre-wrap' }}>{res.text}</pre>
-                  </div>
-                )}
-              </div>
+              <Card pad>
+                                              <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                                                <b style={{ color: METHOD_COLOR[cur.method] }}>{cur.method}</b>
+                                                <span className="mono" style={{ flex: 1 }}>{url()}</span>
+                                                {cur.isPublic && <span className="muted" style={{ fontSize: 12 }}>công khai (không cần đăng nhập)</span>}
+                                              </div>
+                                              <div className="muted" style={{ margin: '4px 0 10px' }}>{cur.summary}</div>
+                                              {cur.params.length > 0 && (
+                                                <table className="grid-table" style={{ width: '100%', marginBottom: 10 }}>
+                                                  <thead><tr><th style={{ width: 180 }}>Tham số</th><th style={{ width: 80 }}>Ở</th><th>Giá trị</th></tr></thead>
+                                                  <tbody>
+                                                    {cur.params.map((p) => (
+                                                      <tr key={p.in + p.name}>
+                                                        <td className="mono">{p.name}{p.required && <span className="neg"> *</span>}</td>
+                                                        <td className="muted">{p.in === 'path' ? 'đường dẫn' : 'truy vấn'}</td>
+                                                        <td><input className="input" style={{ width: '100%' }} value={params[p.name] ?? ''} placeholder={p.description ?? ''} onChange={(e) => setParams((x) => ({ ...x, [p.name]: e.target.value }))} /></td>
+                                                      </tr>
+                                                    ))}
+                                                  </tbody>
+                                                </table>
+                                              )}
+                                              {cur.method !== 'GET' && (
+                                                <>
+                                                  <div className="row" style={{ justifyContent: 'space-between' }}><b>Thân JSON gửi đi</b>{cur.body && <Button type="button" size="xs" onClick={() => setBody(JSON.stringify(example(cur.body), null, 2))}>Dựng lại khung mẫu</Button>}</div>
+                                                  <textarea className="input mono" style={{ width: '100%', minHeight: 180, fontSize: 12 }} value={body} onChange={(e) => setBody(e.target.value)} spellCheck={false} />
+                                                </>
+                                              )}
+                                              <div className="row" style={{ gap: 8, alignItems: 'center', margin: '10px 0', flexWrap: 'wrap' }}>
+                                                <label className="checkbox"><input type="radio" checked={auth === 'session'} onChange={() => setAuth('session')} /> Phiên đăng nhập của tôi</label>
+                                                <label className="checkbox"><input type="radio" checked={auth === 'key'} onChange={() => setAuth('key')} /> Khoá API</label>
+                                                {auth === 'key' && <input className="input mono" style={{ width: 280 }} value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="kt_… (Hệ thống → Khoá API)" />}
+                                                <span className="spacer" style={{ flex: 1 }} />
+                                                <Button type="button" size="sm" onClick={() => void navigator.clipboard?.writeText(curl())}>Chép lệnh curl</Button>
+                                                <Button type="button" variant="primary" disabled={busy} onClick={() => void send()}>{busy ? 'Đang gửi…' : 'Gửi'}</Button>
+                                              </div>
+                                              {cur.method !== 'GET' && <Alert style={{ fontSize: 12 }}>Lệnh POST / PUT / DELETE ghi THẬT vào dữ liệu của đơn vị đang đăng nhập — thử trên bản test.</Alert>}
+                                              {res && (
+                                                <div>
+                                                  <div className="row" style={{ gap: 10 }}>
+                                                    <b style={{ color: res.status >= 200 && res.status < 300 ? 'var(--good, #0f9d58)' : 'var(--bad, #d93025)' }}>{res.status || 'Lỗi'}</b>
+                                                    <span className="muted">{res.ms} ms</span>
+                                                    <Button type="button" size="xs" onClick={() => void navigator.clipboard?.writeText(res.text)}>Chép kết quả</Button>
+                                                  </div>
+                                                  <pre className="mono" style={{ background: 'var(--line-soft, #f4f6f9)', padding: 10, borderRadius: 6, maxHeight: 420, overflow: 'auto', fontSize: 12, whiteSpace: 'pre-wrap' }}>{res.text}</pre>
+                                                </div>
+                                              )}
+                                            </Card>
             )}
           </div>
         </div>

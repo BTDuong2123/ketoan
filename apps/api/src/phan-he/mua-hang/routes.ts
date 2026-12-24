@@ -20,6 +20,7 @@ import { loadCtx, loadSettings, priceHistory, resolveAccounts, saveSettings } fr
 import { checkSeedPassword, clearDemo, ensureDemoWarehouses, seedDemo } from './demo.js';
 import { readLog, logEvents } from './log.js';
 import { brandBranchUsage, costAllocation, creditOverview, dueList, giftLedger, lotStock, orderReconcileReport, purchaseSummary, purchaseTodo, realCost, rebateOverview, rebatePreview } from './reports.js';
+import { safeMime } from '../../core/security/mime.js';
 import { ATTACHMENT_KINDS, addAttachment, deleteAttachment, listAttachments, readAttachment, supplierBrandList, supplierList, supplierProfile } from './ncc.js';
 import { purchaseSchema } from './csdl.js';
 import { deleteSupplierProduct, listSupplierProducts, productCost, saveSupplierProducts, supplierProductSchema, unitsOf } from './gia-mua.js';
@@ -85,7 +86,7 @@ export async function purchaseRoutes(app: FastifyInstance): Promise<void> {
   r.get('/api/v1/purchase/attachments/:id/file', { preHandler: read, schema: { tags, summary: 'Tải nội dung tệp', params: idParamSchema },
     handler: async (req, reply) => {
       const f = await readAttachment(db, authOf(req).tenantId, req.params.id);
-      return reply.header('content-type', f.mime).header('content-disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.fileName)}`).send(f.data);
+      return reply.header('content-type', safeMime(f.mime)).header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(f.fileName)}`).send(f.data);
     } });
   r.delete('/api/v1/purchase/attachments/:id', { preHandler: write, schema: { tags, summary: 'Xoá tệp', params: idParamSchema },
     handler: async (req) => { await deleteAttachment(db, authOf(req).tenantId, req.params.id); return ok({ deleted: true }); } });

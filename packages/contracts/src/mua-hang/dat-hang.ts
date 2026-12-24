@@ -6,20 +6,25 @@
  *   codeSwaps         phiếu nhập dùng mã khác mã đã đặt nhưng cùng mã hàng thường (đổi mã K/M/Q/T) — phải được duyệt
  *   importRows        đọc bảng Excel (đơn đặt / phiếu nhập) theo TÊN CỘT, gom theo NCC + chi nhánh + số hoá đơn thành phiếu
  */
-import { TAX_RATE, type LineType, type PDoc, type PLine, type Policy } from './engine.js';
+import { TAX_RATE, type PDoc, type PLine } from './engine.js';
 import { ratioOf, baseUnitOf, type ProductUnit, type SupplierProduct } from './gia-mua.js';
-import { autoLineType, skuInfo } from './ma-hang.js';
+import { skuInfo } from './ma-hang.js';
+import { key } from './dat-hang-chung.js';
 
-const n = (v: unknown) => { const x = typeof v === 'number' ? v : Number(String(v ?? '').replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
+export { excelDate, importRows, docsFromImport, readTable, type ImportRow, type ImportResult } from './nhap-don.js';
 
 /* ------------------------------------------------------------------ tiến độ đơn đặt */
 
 /** ordered / received / remaining theo ĐVT của dòng đơn (unit); *Base theo ĐVT nhỏ nhất (baseUnit) — số dùng để so, trừ tồn. */
 export interface OrderLineProgress { sku: string; name: string; unit: string; ordered: number; received: number; remaining: number; price: number; baseUnit: string; orderedBase: number; receivedBase: number; remainingBase: number }
+
 export type UnitMap = Record<string, ProductUnit[]>;
+
 /** Tỉ lệ ĐVT về ĐVT nhỏ nhất (mã đổi K/M/Q/T chưa khai ĐVT thì lấy ĐVT của mã đã đặt; không biết thì 1). */
 export const ratioIn = (units: UnitMap | undefined, sku: string, unit: string, alt?: string) => ratioOf(units?.[sku]?.length ? units[sku]! : alt ? units?.[alt] ?? [] : [], unit);
+
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
+
 /** ordered / received / remaining của cả đơn: theo ĐVT nhỏ nhất. */
 /**
  * Tiến độ đơn: lines / ordered / received / remaining = HÀNG MUA (phân tích đặt hàng, hạn mức dùng); gifts = hàng tặng trên đơn (theo mã,
@@ -31,7 +36,9 @@ export interface OrderProgress { lines: OrderLineProgress[]; gifts: OrderLinePro
 
 /** Tình trạng một dòng đối chiếu: đủ · thiếu (còn phải giao) · thừa · ngoài đơn (mã không có trong đơn) · đổi mã (cùng mã gốc). */
 export type ReconState = 'du' | 'thieu' | 'thua' | 'ngoai_don' | 'doi_ma';
+
 export interface ReconReceipt { id: string; docNo: string; docDate: string; status: string; sku: string; qty: number; unit: string; price: number }
+
 export interface ReconLine {
   sku: string; name: string; unit: string;
   /** SL theo ĐVT của dòng đơn (mã ngoài đơn: ĐVT của phiếu nhập). received = phiếu ĐÃ DUYỆT; pending = phiếu nháp / chờ duyệt. */
@@ -126,9 +133,6 @@ export function orderProgress(order: PDoc, docs: PDoc[], excludeId?: string, uni
   return { lines, gifts, ordered, received, remaining: r4(ordered - received), buyDone, giftShort, done: buyDone && giftShort <= 0, receipts: recs.map((r) => r.docNo || r.id) };
 }
 
-let seq = 0;
-const key = () => `L${Date.now().toString(36)}${(seq++).toString(36)}`;
-
 /** Phiếu nhập kho lập từ đơn đặt: phần còn lại của từng mã; hàng tặng trên đơn chia theo tỷ lệ phần còn lại. */
 export function receiptFromOrder(order: PDoc, docs: PDoc[], date: string, units?: UnitMap): PDoc {
   const prog = orderProgress(order, docs, undefined, units);
@@ -176,98 +180,6 @@ export function codeSwaps(order: PDoc, receipt: PDoc): { from: string; to: strin
   return out;
 }
 
-/* ------------------------------------------------------------------ nhập Excel */
-
-/** Tên cột chấp nhận (không phân biệt hoa thường, dấu) → trường. Đúng dạng file xuất phiếu nhập / bảng kê của NCC. */
-const COLS: [keyof ImportRow, string[]][] = [
-  ['partnerCode', ['ma ncc', 'ma nha cung cap', 'ncc']],
-  ['sku', ['ma hang', 'ma sp', 'ma san pham', 'sku', 'ma vt']],
-  ['name', ['ten hang', 'ten san pham', 'ten sp']],
-  ['unit', ['dvt', 'don vi tinh', 'dvcb']],
-  ['qty', ['so luong', 'sl', 'so luong cua dvcb']],
-  ['price', ['don gia', 'gia', 'don gia chua thue']],
-  ['discountPct', ['ck(%)', 'ck (%)', 'ck %', 'chiet khau (%)', 'ck']],
-  ['invoiceNo', ['so hd', 'so hoa don', 'hd']],
-  ['lotNo', ['lotno', 'so lo', 'lo']],
-  ['expDate', ['expdate', 'han dung', 'han su dung', 'hsd']],
-  ['branchCode', ['chi nhanh', 'ma chi nhanh']],
-  ['warehouseCode', ['ma kho', 'phan kho', 'kho', 'kho nhan', 'giao tai kho']],
-  ['date', ['ngay', 'ngay hd', 'ngay chung tu']],
-  ['note', ['ghi chu', 'dien giai']],
-];
-export interface ImportRow { partnerCode?: string; sku: string; name?: string; unit?: string; qty: number; price: number; discountPct?: number; invoiceNo?: string; lotNo?: string; expDate?: string; branchCode?: string; /** Phân kho (không bắt buộc): trống = kho mặc định của chi nhánh. */ warehouseCode?: string; date?: string; note?: string }
-export interface ImportResult { rows: (ImportRow & { row: number; error?: string })[]; columns: Record<string, string>; missing: string[] }
-
-const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
-/** Ngày Excel (số sê-ri, dd/mm/yyyy, m/d/yyyy h:mm, yyyy-mm-dd) → yyyy-mm-dd. */
-export function excelDate(v: unknown): string | undefined {
-  if (v === null || v === undefined || v === '') return undefined;
-  if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86_400_000).toISOString().slice(0, 10);
-  const s = String(v).trim();
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
-  if (m) return `${m[1]}-${m[2]!.padStart(2, '0')}-${m[3]!.padStart(2, '0')}`;
-  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(s);
-  if (m) {
-    // Phần nào > 12 là ngày; không phân biệt được thì theo kiểu Việt Nam dd/mm.
-    const [a, b] = [Number(m[1]), Number(m[2])];
-    const [d, mo] = b > 12 && a <= 12 ? [b, a] : [a, b];
-    return `${m[3]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  }
-  return undefined;
-}
-
-/** Đọc bảng (mảng các dòng, dòng tiêu đề là dòng đầu có cột "Mã hàng"). */
-export function importRows(table: unknown[][]): ImportResult {
-  const headerAt = table.findIndex((r) => r.some((c) => ['ma hang', 'ma sp', 'sku'].includes(plain(String(c ?? '')))));
-  if (headerAt < 0) return { rows: [], columns: {}, missing: ['Mã hàng'] };
-  const header = table[headerAt]!.map((c) => plain(String(c ?? '')));
-  const idx: Partial<Record<keyof ImportRow, number>> = {};
-  const columns: Record<string, string> = {};
-  for (const [field, names] of COLS) {
-    const i = header.findIndex((h) => names.includes(h));
-    if (i >= 0) { idx[field] = i; columns[field] = String(table[headerAt]![i]); }
-  }
-  const missing = (['sku', 'qty'] as const).filter((f) => idx[f] === undefined).map((f) => (f === 'sku' ? 'Mã hàng' : 'Số lượng'));
-  const rows: ImportResult['rows'] = [];
-  table.slice(headerAt + 1).forEach((r, i) => {
-    const get = (f: keyof ImportRow) => (idx[f] === undefined ? undefined : r[idx[f]!]);
-    const sku = String(get('sku') ?? '').trim();
-    if (!sku) return;
-    const row = {
-      row: headerAt + i + 2, sku, partnerCode: String(get('partnerCode') ?? '').trim() || undefined, name: String(get('name') ?? '').trim() || undefined,
-      unit: String(get('unit') ?? '').trim() || undefined, qty: n(get('qty')), price: n(get('price')), discountPct: get('discountPct') === undefined || get('discountPct') === '' ? undefined : n(get('discountPct')),
-      invoiceNo: String(get('invoiceNo') ?? '').trim() || undefined, lotNo: String(get('lotNo') ?? '').trim() || undefined, expDate: excelDate(get('expDate')),
-      branchCode: String(get('branchCode') ?? '').trim() || undefined, warehouseCode: String(get('warehouseCode') ?? '').trim() || undefined, date: excelDate(get('date')), note: String(get('note') ?? '').trim() || undefined,
-    };
-    rows.push({ ...row, error: !(row.qty > 0) ? 'Số lượng phải > 0' : row.price < 0 ? 'Đơn giá âm' : undefined });
-  });
-  return { rows, columns, missing };
-}
-
-/** Gom dòng đã đọc thành phiếu nháp: theo NCC + chi nhánh + phân kho + số hoá đơn (phân kho trống = kho mặc định; đơn đặt: kho giao). Dòng giá 0 = hàng tặng (loại tự suy theo mã / chính sách). */
-export function docsFromImport(rows: ImportRow[], opts: { kind: 'order' | 'receipt'; date: string; partnerCode?: string; branchCode?: string; priceIncludesVat: boolean; policies: Policy[]; taxOf: (sku: string) => string; nameOf: (sku: string) => { name: string; unit: string } | undefined }): PDoc[] {
-  const groups = new Map<string, ImportRow[]>();
-  for (const r of rows) {
-    const k = [r.partnerCode || opts.partnerCode || '', r.branchCode || opts.branchCode || '', opts.kind === 'receipt' ? r.invoiceNo ?? '' : '', r.warehouseCode ?? ''].join('|');
-    groups.set(k, [...(groups.get(k) ?? []), r]);
-  }
-  return [...groups.entries()].map(([k, rs]) => {
-    const [partnerCode, branchCode, invoiceNo, kho] = k.split('|') as [string, string, string, string];
-    const date = rs.find((r) => r.date)?.date ?? opts.date;
-    const ctx = { policies: opts.policies, date, partnerCode, branchCode };
-    const lines: PLine[] = rs.map((r) => {
-      const cat = opts.nameOf(r.sku);
-      const lineType: LineType = autoLineType(r.sku, r.price, ctx);
-      return { lineKey: key(), sku: r.sku, name: cat?.name ?? r.name ?? r.sku, unit: cat?.unit ?? r.unit ?? '', qty: r.qty, price: lineType === 'buy' ? r.price : 0, taxCode: opts.taxOf(r.sku), lineType, discountPct: lineType === 'buy' ? r.discountPct : undefined, lotNo: r.lotNo, expDate: r.expDate };
-    });
-    return {
-      id: `new-${Date.now()}-${k}`, kind: opts.kind, status: 'draft', docNo: '', docDate: date, receivedDate: opts.kind === 'receipt' ? date : undefined, branchCode, partnerCode, priceIncludesVat: opts.priceIncludesVat,
-      ...(kho ? (opts.kind === 'order' ? { deliveryWarehouse: kho } : { warehouseCode: kho }) : {}),
-      ...(invoiceNo ? { invoice: { no: invoiceNo, date } } : {}), lines, note: `Nhập từ Excel (${rs.length} dòng)`,
-    } as PDoc;
-  });
-}
-
 /* ------------------------------------------------------------------ mặt hàng NCC cung cấp */
 
 export interface SupplierItem { sku: string; name?: string; unit?: string; nccSku?: string; price?: number | null; priceIncludesVat?: boolean; declared: boolean; lastDate?: string; lastQty?: number; lastPrice?: number; lastIncludesVat?: boolean; lastDocNo?: string; lastUnit?: string; rowId?: string }
@@ -288,23 +200,4 @@ export function supplierItemsOf(partnerCode: string, rows: SupplierProduct[], do
     map.set(l.sku, cur);
   }
   return [...map.values()].sort((a, b) => Number(b.declared) - Number(a.declared) || (b.lastDate ?? '').localeCompare(a.lastDate ?? '') || a.sku.localeCompare(b.sku));
-}
-
-/**
- * Đọc bảng Excel tổng quát theo tên cột (không phân biệt hoa thường, dấu): spec = [trường, các tên cột chấp nhận].
- * keepBlankKey: giữ cả dòng có dữ liệu mà trống cột khoá (để báo đỏ "thiếu mã"), mặc định bỏ.
- */
-export function readTable<K extends string>(table: unknown[][], spec: [K, string[]][], keyField: K, opts: { keepBlankKey?: boolean } = {}): { rows: (Record<K, string> & { row: number })[]; columns: Partial<Record<K, string>>; missing: K[] } {
-  const keyNames = spec.find((s) => s[0] === keyField)?.[1] ?? [];
-  const headerAt = table.findIndex((r) => r.some((c) => keyNames.includes(plain(String(c ?? '')))));
-  if (headerAt < 0) return { rows: [], columns: {}, missing: [keyField] };
-  const header = table[headerAt]!.map((c) => plain(String(c ?? '')));
-  const idx: Partial<Record<K, number>> = {}, columns: Partial<Record<K, string>> = {};
-  for (const [f, names] of spec) { const i = header.findIndex((h) => names.includes(h)); if (i >= 0) { idx[f] = i; columns[f] = String(table[headerAt]![i]); } }
-  const rows = table.slice(headerAt + 1).map((r, i) => {
-    const o = { row: headerAt + i + 2 } as Record<K, string> & { row: number };
-    for (const [f] of spec) (o as Record<string, unknown>)[f] = idx[f] === undefined ? '' : String(r[idx[f]!] ?? '').trim();
-    return o;
-  }).filter((o) => o[keyField] || (opts.keepBlankKey && spec.some(([f]) => o[f])));
-  return { rows, columns, missing: idx[keyField] === undefined ? [keyField] : [] };
 }

@@ -9,7 +9,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Modal } from '@/components/ui';
+import { Modal, Button } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useBrands } from '../du-lieu';
 import { BrandInput } from '../chung';
@@ -61,8 +61,8 @@ export function ChonMatHang({ title = 'Thêm mặt hàng — bấm vào dòng đ
       footer={<>
         {footer ?? <span style={{ marginRight: 'auto' }} />}
         {added > 0 && <span className="mh-ok">Đã thêm {added} lần</span>}
-        {onPickAll && <button className="btn" disabled={!fresh.length} onClick={() => { onPickAll(fresh); setAdded((x) => x + fresh.length); }}>Thêm tất cả {fresh.length} mã đang hiện</button>}
-        <button className="btn btn-primary" onClick={onClose}>Xong</button></>}>
+        {onPickAll && <Button disabled={!fresh.length} onClick={() => { onPickAll(fresh); setAdded((x) => x + fresh.length); }}>Thêm tất cả {fresh.length} mã đang hiện</Button>}
+        <Button variant="primary" onClick={onClose}>Xong</Button></>}>
       <div className="full row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <input className="input" type="search" autoComplete="off" data-lpignore="true" style={{ width: 340 }} autoFocus placeholder="Gõ / quét mã, hoặc tên không dấu (vd: sua tuoi 110)" value={text}
           onChange={(e) => { setText(e.target.value); setSize(100); setHi(0); }}
@@ -87,7 +87,7 @@ export function ChonMatHang({ title = 'Thêm mặt hàng — bấm vào dòng đ
             {!enabled && <tr><td colSpan={5} className="muted">Gõ tên / mã (ít nhất 2 ký tự) hoặc chọn nhãn hàng để liệt kê mặt hàng.</td></tr>}
           </tbody>
         </table>
-        {list.length >= size && <button type="button" className="btn btn-sm ckma-more" onClick={() => setSize((x) => x + 200)}>Tải thêm 200 mã</button>}
+        {list.length >= size && <Button type="button" size="sm" className="ckma-more" onClick={() => setSize((x) => x + 200)}>Tải thêm 200 mã</Button>}
       </div>
     </Modal>
   );

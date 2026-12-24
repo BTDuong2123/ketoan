@@ -14,6 +14,7 @@ import { HelpDrawer } from '@/components/HelpDrawer';
 import { CORE_MENU } from '@/layout/menu';
 import { listGuides } from '@/help/guides';
 import { FINANCE_REQUIREMENTS, REQ_GROUPS, requirementStatus, type FeatureStatus, type Requirement } from './finance-requirements';
+import { Badge, Button, Card, Field } from '@/components/ui';
 
 const GUIDE_TITLE = new Map(listGuides().map((g) => [g.key, g.title]));
 
@@ -79,55 +80,53 @@ export function RequirementsPage() {
     <>
       <PageHeader title="Yêu cầu nghiệp vụ Tài chính – Kế toán" code="YC01" helpKey="yeu-cau-nghiep-vu"
         subtitle="Từng yêu cầu trong file yêu cầu của công ty (sheet TaiChinh-KeToan): đã đáp ứng tới đâu, dùng ở màn nào, hướng dẫn ở đâu"
-        actions={<button className="btn" onClick={() => void exportExcel()}>Xuất Excel</button>} />
-      <div className="card">
-        <div className="row" style={{ padding: '14px 16px 4px', gap: 22, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ minWidth: 260, flex: 1 }}>
-            <div className="muted" style={{ marginBottom: 4 }}>Tính năng đã đáp ứng: <b>{featureDone}</b> / {features.length} (một phần: {featurePartial}) — tiến độ khoảng <b>{pct}%</b></div>
-            <div style={{ height: 8, background: 'var(--line-soft)', borderRadius: 4, overflow: 'hidden' }}><div style={{ width: `${pct}%`, height: '100%', background: 'var(--brand-500)' }} /></div>
-          </div>
-          {(['done', 'partial', 'todo', 'waiting'] as FeatureStatus[]).map((st) => (
-            <button key={st} className={`btn btn-sm ${status === st ? 'btn-primary' : ''}`} onClick={() => setStatus(status === st ? '' : st)} title="Bấm để lọc">
-              {STATUS[st].icon} {STATUS[st].label}: <b style={{ marginLeft: 4 }}>{count(st)}</b>
-            </button>
-          ))}
-        </div>
-        <div className="filters">
-          <div className="field">
-            <label>Nhóm</label>
-            <select className="select input" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">Tất cả</option>{REQ_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}</select>
-          </div>
-          <div className="field">
-            <label>Trạng thái</label>
-            <select className="select input" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tất cả</option>{(Object.keys(STATUS) as FeatureStatus[]).map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}</select>
-          </div>
-          <div className="field"><label>Tìm</label><input className="input w-lg" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Mã, chức năng, tính năng, ghi chú…" /></div>
-          <div className="field"><label>&nbsp;</label>
-            <div className="row" style={{ height: 34, gap: 6 }}>
-              <button className="btn btn-sm" onClick={() => setOpen(new Set(rows.map((r) => r.code)))}>Mở hết</button>
-              <button className="btn btn-sm" onClick={() => setOpen(new Set())}>Thu hết</button>
-            </div>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table className="grid">
-            <thead><tr><th style={{ width: 90 }}>Mục</th><th>Chức năng</th><th style={{ width: 130 }}>Trạng thái</th><th style={{ width: 90 }} className="num">Tính năng</th><th>Màn hình</th><th style={{ width: 120 }}>Phần còn lại</th></tr></thead>
-            <tbody>
-              {REQ_GROUPS.map((g) => {
-                const items = rows.filter((r) => r.group === g.key);
-                if (!items.length) return null;
-                return (
-                  <Fragment key={g.key}>
-                    <tr><td colSpan={6} style={{ background: 'var(--brand-50)', fontWeight: 700 }}>{g.label}</td></tr>
-                    {items.map((r) => <ReqRow key={r.code} r={r} open={open.has(r.code)} onToggle={() => toggle(r.code)} screens={screens} onOpenScreen={(p) => navigate(p)} onGuide={setGuide} />)}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {!rows.length && <div className="muted" style={{ padding: 16 }}>Không có yêu cầu nào khớp.</div>}
-      </div>
+        actions={<Button onClick={() => void exportExcel()}>Xuất Excel</Button>} />
+      <Card>
+                  <div className="row" style={{ padding: '14px 16px 4px', gap: 22, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div style={{ minWidth: 260, flex: 1 }}>
+                      <div className="muted" style={{ marginBottom: 4 }}>Tính năng đã đáp ứng: <b>{featureDone}</b> / {features.length} (một phần: {featurePartial}) — tiến độ khoảng <b>{pct}%</b></div>
+                      <div style={{ height: 8, background: 'var(--line-soft)', borderRadius: 4, overflow: 'hidden' }}><div style={{ width: `${pct}%`, height: '100%', background: 'var(--brand-500)' }} /></div>
+                    </div>
+                    {(['done', 'partial', 'todo', 'waiting'] as FeatureStatus[]).map((st) => (
+                      <button key={st} className={`btn btn-sm ${status === st ? 'btn-primary' : ''}`} onClick={() => setStatus(status === st ? '' : st)} title="Bấm để lọc">
+                        {STATUS[st].icon} {STATUS[st].label}: <b style={{ marginLeft: 4 }}>{count(st)}</b>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="filters">
+                    <Field label="Nhóm">
+                                        <select className="select input" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">Tất cả</option>{REQ_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}</select>
+                                      </Field>
+                    <Field label="Trạng thái">
+                                        <select className="select input" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tất cả</option>{(Object.keys(STATUS) as FeatureStatus[]).map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}</select>
+                                      </Field>
+                    <Field label="Tìm"><input className="input w-lg" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Mã, chức năng, tính năng, ghi chú…" /></Field>
+                    <Field label={<>&nbsp;</>}>
+                                        <div className="row" style={{ height: 34, gap: 6 }}>
+                                          <Button size="sm" onClick={() => setOpen(new Set(rows.map((r) => r.code)))}>Mở hết</Button>
+                                          <Button size="sm" onClick={() => setOpen(new Set())}>Thu hết</Button>
+                                        </div>
+                                      </Field>
+                  </div>
+                  <div className="table-wrap">
+                    <table className="grid">
+                      <thead><tr><th style={{ width: 90 }}>Mục</th><th>Chức năng</th><th style={{ width: 130 }}>Trạng thái</th><th style={{ width: 90 }} className="num">Tính năng</th><th>Màn hình</th><th style={{ width: 120 }}>Phần còn lại</th></tr></thead>
+                      <tbody>
+                        {REQ_GROUPS.map((g) => {
+                          const items = rows.filter((r) => r.group === g.key);
+                          if (!items.length) return null;
+                          return (
+                            <Fragment key={g.key}>
+                              <tr><td colSpan={6} style={{ background: 'var(--brand-50)', fontWeight: 700 }}>{g.label}</td></tr>
+                              {items.map((r) => <ReqRow key={r.code} r={r} open={open.has(r.code)} onToggle={() => toggle(r.code)} screens={screens} onOpenScreen={(p) => navigate(p)} onGuide={setGuide} />)}
+                            </Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  {!rows.length && <div className="muted" style={{ padding: 16 }}>Không có yêu cầu nào khớp.</div>}
+                </Card>
       {guide && <HelpDrawer guideKey={guide} onClose={() => setGuide(null)} />}
     </>
   );
@@ -139,8 +138,8 @@ function ReqRow({ r, open, onToggle, screens, onOpenScreen, onGuide }: { r: Requ
   const chip = (code: string) => {
     const s = screens.get(code);
     return s?.path
-      ? <button key={code} className="btn btn-sm" style={{ marginRight: 4, marginBottom: 2 }} title={s.label} onClick={(e) => { e.stopPropagation(); onOpenScreen(s.path!); }}><span className="mono">{code}</span> {s.label}</button>
-      : <span key={code} className="badge badge-gray" style={{ marginRight: 4 }} title="Màn chưa làm">{code}</span>;
+      ? <Button key={code} size="sm" style={{ marginRight: 4, marginBottom: 2 }} title={s.label} onClick={(e) => { e.stopPropagation(); onOpenScreen(s.path!); }}><span className="mono">{code}</span> {s.label}</Button>
+      : <Badge key={code} style={{ marginRight: 4 }} title="Màn chưa làm">{code}</Badge>;
   };
   return (
     <>
@@ -172,7 +171,7 @@ function ReqRow({ r, open, onToggle, screens, onOpenScreen, onGuide }: { r: Requ
             {r.guides.length > 0 && (
               <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                 <b>Hướng dẫn sử dụng:</b>
-                {r.guides.map((g) => (GUIDE_TITLE.has(g) ? <button key={g} className="btn btn-sm" onClick={() => onGuide(g)}>{GUIDE_TITLE.get(g)}</button> : <span key={g} className="badge badge-gray" title={`Chưa có tệp docs/huong-dan/${g}.md`}>{g} (chưa viết)</span>))}
+                {r.guides.map((g) => (GUIDE_TITLE.has(g) ? <Button key={g} size="sm" onClick={() => onGuide(g)}>{GUIDE_TITLE.get(g)}</Button> : <Badge key={g} title={`Chưa có tệp docs/huong-dan/${g}.md`}>{g} (chưa viết)</Badge>))}
               </div>
             )}
             <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>Cập nhật {r.updated}{r.plan && st !== 'done' ? ` · phần còn lại dự kiến: ${r.plan}` : ''}</div>

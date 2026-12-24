@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import type { MenuItem } from '@ketoan/contracts';
 import { isSection, moduleMenu } from './menu';
+import { Button } from '@/components/ui';
 
 export function MobileNav({ modules, current, menu, onChoose, onClose }: {
   modules: { key: string; label: string }[]; current: string; menu: MenuItem[]; onChoose: (key: string) => void; onClose: () => void;
@@ -23,7 +24,7 @@ export function MobileNav({ modules, current, menu, onChoose, onClose }: {
       <nav className="mnav" aria-label="Menu">
         <div className="mnav-head">
           <b>Menu</b>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label="Đóng menu"><X size={18} /></button>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose} aria-label="Đóng menu"><X size={18} /></Button>
         </div>
         <div className="mnav-modules">
           {modules.map((m) => <button key={m.key} type="button" className={m.key === mod ? 'active' : ''} onClick={() => { setMod(m.key); setGroup(null); }}>{m.label}</button>)}

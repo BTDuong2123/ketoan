@@ -12,7 +12,7 @@ import { date, money } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
 import { useBranches, BranchPicker } from '@/components/filters';
-import { Empty, ErrorBox, Field, Loading, Modal, Money, StatusBadge, useViewAgain } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, Money, StatusBadge, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
 import { AccountPicker, PartnerPicker } from '@/components/pickers';
 
@@ -51,29 +51,29 @@ export function OpeningBalancesPage() {
         code="ACC15"
         subtitle="Số dư đầu kỳ của từng tài khoản, từng đối tượng khi bắt đầu dùng phần mềm"
         helpKey="so-du-tai-khoan"
-        actions={can('documents:write') ? <button className="btn btn-primary" onClick={() => { setNotice(null); setForm({}); }}><Plus size={16} /> Nhập số dư đầu kỳ</button> : undefined}
+        actions={can('documents:write') ? <Button variant="primary" onClick={() => { setNotice(null); setForm({}); }}><Plus size={16} /> Nhập số dư đầu kỳ</Button> : undefined}
       />
-      {notice && <div className="alert alert-ok" style={{ marginBottom: 14 }}>{notice}</div>}
-      <div className="card">
-        <ErrorBox error={q.error ? errorText(q.error) : loadError} />
-        {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty text="Chưa nhập số dư đầu kỳ. Bấm “Nhập số dư đầu kỳ” để bắt đầu." /> : (
-          <div className="table-wrap">
-            <table className="grid">
-              <thead><tr><th>Ngày chốt số dư</th><th>Số phiếu</th><th>Chi nhánh</th><th>Diễn giải</th><th className="num">Tổng số dư</th><th>Trạng thái</th><th /></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="clickable" onClick={() => void open(r)}>
-                    <td>{date(r.docDate)}</td><td className="mono">{r.docNo}</td><td>{r.branchCode}</td><td>{r.description}</td>
-                    <td className="num"><Money value={r.total} blankZero={false} /></td>
-                    <td><StatusBadge status={r.status} /></td>
-                    <td><button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setDetailId(r.id); }}>Bút toán</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {notice && <Alert tone="ok" style={{ marginBottom: 14 }}>{notice}</Alert>}
+      <Card>
+                  <ErrorBox error={q.error ? errorText(q.error) : loadError} />
+                  {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty text="Chưa nhập số dư đầu kỳ. Bấm “Nhập số dư đầu kỳ” để bắt đầu." /> : (
+                    <div className="table-wrap">
+                      <table className="grid">
+                        <thead><tr><th>Ngày chốt số dư</th><th>Số phiếu</th><th>Chi nhánh</th><th>Diễn giải</th><th className="num">Tổng số dư</th><th>Trạng thái</th><th /></tr></thead>
+                        <tbody>
+                          {rows.map((r) => (
+                            <tr key={r.id} className="clickable" onClick={() => void open(r)}>
+                              <td>{date(r.docDate)}</td><td className="mono">{r.docNo}</td><td>{r.branchCode}</td><td>{r.description}</td>
+                              <td className="num"><Money value={r.total} blankZero={false} /></td>
+                              <td><StatusBadge status={r.status} /></td>
+                              <td><Button size="sm" onClick={(e) => { e.stopPropagation(); setDetailId(r.id); }}>Bút toán</Button></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
       {form && <OpeningForm existing={form.existing} onClose={() => setForm(null)} onSaved={(docNo) => { setForm(null); setNotice(`Đã ghi sổ số dư đầu kỳ ${docNo}.`); }} />}
       {detailId && <DocumentDetail id={detailId} onClose={() => setDetailId(null)} />}
     </>
@@ -145,9 +145,9 @@ function OpeningForm({ existing, onClose, onSaved }: { existing?: Existing; onCl
       onClose={onClose}
       footer={
         <>
-          {existing && !readOnly && <button data-view-ok className="btn btn-danger" style={{ marginRight: 'auto' }} disabled={cancel.isPending} onClick={() => { const r = window.prompt('Lý do huỷ số dư đầu kỳ này:'); if (r) cancel.mutate(r); }}>Huỷ phiếu</button>}
-          <button className="btn" onClick={onClose}>Đóng</button>
-          {!readOnly && <button className="btn btn-primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>{existing ? 'Ghi lại' : 'Ghi sổ'}</button>}
+          {existing && !readOnly && <Button data-view-ok variant="danger" style={{ marginRight: 'auto' }} disabled={cancel.isPending} onClick={() => { const r = window.prompt('Lý do huỷ số dư đầu kỳ này:'); if (r) cancel.mutate(r); }}>Huỷ phiếu</Button>}
+          <Button onClick={onClose}>Đóng</Button>
+          {!readOnly && <Button variant="primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>{existing ? 'Ghi lại' : 'Ghi sổ'}</Button>}
         </>
       }
     >
@@ -162,14 +162,14 @@ function OpeningForm({ existing, onClose, onSaved }: { existing?: Existing; onCl
       <div className="full">
         {!readOnly && (
           <div className="row" style={{ marginBottom: 8 }}>
-            <button className="btn btn-sm" onClick={() => setPasting((x) => !x)}><ClipboardPaste size={14} /> Dán từ Excel</button>
+            <Button size="sm" onClick={() => setPasting((x) => !x)}><ClipboardPaste size={14} /> Dán từ Excel</Button>
             <span className="muted" style={{ fontSize: 12 }}>4 cột theo thứ tự: Tài khoản | Mã đối tượng | Dư Nợ | Dư Có</span>
           </div>
         )}
         {pasting && (
           <div style={{ marginBottom: 10 }}>
             <textarea className="input mono" style={{ width: '100%', height: 120 }} value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder="Chép vùng dữ liệu trong Excel rồi dán vào đây (Ctrl+V)" autoFocus />
-            <div className="row" style={{ marginTop: 6 }}><button className="btn btn-sm btn-primary" onClick={applyPaste}>Dùng dữ liệu này (thay các dòng đang nhập)</button><button className="btn btn-sm" onClick={() => setPasting(false)}>Thôi</button></div>
+            <div className="row" style={{ marginTop: 6 }}><Button variant="primary" size="sm" onClick={applyPaste}>Dùng dữ liệu này (thay các dòng đang nhập)</Button><Button size="sm" onClick={() => setPasting(false)}>Thôi</Button></div>
           </div>
         )}
         <div style={{ maxHeight: '42vh', overflow: 'auto' }}>
@@ -186,14 +186,14 @@ function OpeningForm({ existing, onClose, onSaved }: { existing?: Existing; onCl
                     <td><input className="input num" inputMode="numeric" value={l.debit} disabled={readOnly} onChange={(e) => setLine(i, { debit: e.target.value, credit: e.target.value ? '' : l.credit })} onBlur={() => setLine(i, { debit: show(l.debit) })} /></td>
                     <td><input className="input num" inputMode="numeric" value={l.credit} disabled={readOnly} onChange={(e) => setLine(i, { credit: e.target.value, debit: e.target.value ? '' : l.debit })} onBlur={() => setLine(i, { credit: show(l.credit) })} /></td>
                     <td className="acc-name" style={{ paddingTop: 10 }}>{l.account ? acc?.name ?? 'Chưa có trong danh mục tài khoản chi tiết' : ''}</td>
-                    <td>{!readOnly && lines.length > 1 && <button className="btn btn-sm btn-ghost" title="Xoá dòng" onClick={() => setLines((xs) => xs.filter((_, j) => j !== i))}><Trash2 size={15} /></button>}</td>
+                    <td>{!readOnly && lines.length > 1 && <Button variant="ghost" size="sm" title="Xoá dòng" onClick={() => setLines((xs) => xs.filter((_, j) => j !== i))}><Trash2 size={15} /></Button>}</td>
                   </tr>
                 );
               })}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={2}>{!readOnly && <button className="btn btn-sm" onClick={() => setLines((xs) => [...xs, blank()])}><Plus size={14} /> Thêm dòng</button>}</td>
+                <td colSpan={2}>{!readOnly && <Button size="sm" onClick={() => setLines((xs) => [...xs, blank()])}><Plus size={14} /> Thêm dòng</Button>}</td>
                 <td className="num">{money(totalDebit, { blankZero: false })}</td>
                 <td className="num">{money(totalCredit, { blankZero: false })}</td>
                 <td colSpan={2} style={{ fontWeight: 400 }} className={diff === 0 ? 'muted' : 'neg'}>{diff === 0 ? 'Đã cân' : `Lệch ${money(Math.abs(diff))} (${diff > 0 ? 'Nợ lớn hơn' : 'Có lớn hơn'})`}</td>
@@ -202,8 +202,8 @@ function OpeningForm({ existing, onClose, onSaved }: { existing?: Existing; onCl
           </table>
         </div>
       </div>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
-      {cancel.error && <div className="alert alert-bad full">{errorText(cancel.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
+      {cancel.error && <Alert tone="bad" className="full">{errorText(cancel.error)}</Alert>}
     </Modal>
   );
 }

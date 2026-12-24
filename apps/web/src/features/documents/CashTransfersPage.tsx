@@ -19,7 +19,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
 import { FormTabs } from '@/components/FormBlocks';
-import { Empty, ErrorBox, Loading, StatusBadge } from '@/components/ui';
+import { Empty, ErrorBox, Loading, StatusBadge, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { DocumentDetail } from './DocumentDetail';
 import { PrintButton } from '@/components/print';
@@ -125,26 +125,26 @@ export function CashTransfersPage() {
           </>
         }
       >
-        <div className="card">
-          <FormTabs<Tab>
-            tabs={[['waiting', 'Chờ xác nhận'], ['confirmed', 'Đã xác nhận'], ['all', 'Tất cả']]}
-            value={tab} onChange={(t) => { setTab(t); setSelected(new Set()); setNotice(null); }}
-          />
-          <div className="vf-toolbar" style={{ marginTop: 6 }}>
-            {tab !== 'confirmed' && (
-              <button disabled={!canWrite || confirm.isPending || !picked.length} onClick={doConfirm} title="Ghi bút toán nơi nhận (Nợ tiền / Có 11319) cho các phiếu đã tích (chờ xác nhận)">
-                <CheckCheck size={15} className="text-ok" /> Xác nhận đã nhận tiền {picked.length ? `${picked.length} phiếu (${picked.reduce((s, r) => s + r.total, 0).toLocaleString('vi-VN')} đ)` : 'các phiếu đã chọn'}
-              </button>
-            )}
-            <PrintButton bare screen="Q2" templates={CASH_TRANSFER_TEMPLATES} disabled={!toPrint.length} title="In các phiếu đã tích" getDocs={() => toPrint.map(sheetOf)} />
-            {confirm.isPending && <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>Đang xác nhận…</span>}
-          </div>
-          {notice && <div className={notice.includes('Không xác nhận') ? 'alert alert-warn' : 'alert alert-ok'} style={{ margin: '6px 0' }}>{notice}</div>}
-          <ErrorBox error={q.error ? errorText(q.error) : confirm.error ? errorText(confirm.error) : null} />
-          {q.isLoading ? <Loading /> : !rows.length ? <Empty text={tab === 'waiting' ? 'Không có phiếu chuyển tiền nào chờ xác nhận trong kỳ' : 'Không có phiếu chuyển tiền trong kỳ'} /> : (
-            <DataGrid storageKey="q2-cash-transfers" rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} columns={columns} exportName={`Q2-phieu-chuyen-tien-${f.from}-${f.to}`} />
-          )}
-        </div>
+        <Card>
+                        <FormTabs<Tab>
+                          tabs={[['waiting', 'Chờ xác nhận'], ['confirmed', 'Đã xác nhận'], ['all', 'Tất cả']]}
+                          value={tab} onChange={(t) => { setTab(t); setSelected(new Set()); setNotice(null); }}
+                        />
+                        <div className="vf-toolbar" style={{ marginTop: 6 }}>
+                          {tab !== 'confirmed' && (
+                            <button disabled={!canWrite || confirm.isPending || !picked.length} onClick={doConfirm} title="Ghi bút toán nơi nhận (Nợ tiền / Có 11319) cho các phiếu đã tích (chờ xác nhận)">
+                              <CheckCheck size={15} className="text-ok" /> Xác nhận đã nhận tiền {picked.length ? `${picked.length} phiếu (${picked.reduce((s, r) => s + r.total, 0).toLocaleString('vi-VN')} đ)` : 'các phiếu đã chọn'}
+                            </button>
+                          )}
+                          <PrintButton bare screen="Q2" templates={CASH_TRANSFER_TEMPLATES} disabled={!toPrint.length} title="In các phiếu đã tích" getDocs={() => toPrint.map(sheetOf)} />
+                          {confirm.isPending && <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>Đang xác nhận…</span>}
+                        </div>
+                        {notice && <div className={notice.includes('Không xác nhận') ? 'alert alert-warn' : 'alert alert-ok'} style={{ margin: '6px 0' }}>{notice}</div>}
+                        <ErrorBox error={q.error ? errorText(q.error) : confirm.error ? errorText(confirm.error) : null} />
+                        {q.isLoading ? <Loading /> : !rows.length ? <Empty text={tab === 'waiting' ? 'Không có phiếu chuyển tiền nào chờ xác nhận trong kỳ' : 'Không có phiếu chuyển tiền trong kỳ'} /> : (
+                          <DataGrid storageKey="q2-cash-transfers" rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} columns={columns} exportName={`Q2-phieu-chuyen-tien-${f.from}-${f.to}`} />
+                        )}
+                      </Card>
       </FilterLayout>
       {openId && <DocumentDetail id={openId} onClose={() => setOpenId(null)} />}
     </>

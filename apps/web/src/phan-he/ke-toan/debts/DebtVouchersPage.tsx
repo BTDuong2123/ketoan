@@ -25,7 +25,7 @@ import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { DateRange, useBranches, BranchPicker } from '@/components/filters';
-import { Empty, ErrorBox, Field, Loading, Modal } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, PartnerPicker } from '@/components/pickers';
 import { VoucherForm, type ExistingVoucher } from '../../../features/vouchers/VoucherForm';
@@ -107,54 +107,52 @@ export function DebtVouchersPage({ mode }: { mode: Mode }) {
   return (
     <>
       <PageHeader title={m.title} code={m.code} subtitle={m.subtitle} helpKey="phieu-cong-no"
-        actions={can('documents:write') ? <button className="btn btn-primary" onClick={() => { setNotice(null); setAdding(true); }}><Plus size={16} /> Lập phiếu</button> : undefined} />
-      {notice && <div className="alert alert-ok" style={{ marginBottom: 14 }}>{notice}</div>}
+        actions={can('documents:write') ? <Button variant="primary" onClick={() => { setNotice(null); setAdding(true); }}><Plus size={16} /> Lập phiếu</Button> : undefined} />
+      {notice && <Alert tone="ok" style={{ marginBottom: 14 }}>{notice}</Alert>}
       <FilterLayout
         filters={
           <>
             <DateRange remember={false} from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
-            <div className="field">
-              <label>Loại phiếu</label>
-              <select className="select input" value={f.purpose} onChange={(e) => set({ purpose: e.target.value })}>
-                <option value="">Tất cả</option>{m.purposes.map((p) => <option key={p} value={p}>{VOUCHER_PURPOSES[p]}</option>)}
-              </select>
-            </div>
-            <div className="field"><label>Đối tượng</label><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></div>
-            <div className="field">
-              <label>Trạng thái</label>
-              <select className="select input" value={f.status} onChange={(e) => set({ status: e.target.value })}><option value="all">Tất cả</option><option value="open">Còn lại &gt; 0</option><option value="settled">Đã đối trừ hết</option></select>
-            </div>
+            <Field label="Loại phiếu">
+                                    <select className="select input" value={f.purpose} onChange={(e) => set({ purpose: e.target.value })}>
+                                      <option value="">Tất cả</option>{m.purposes.map((p) => <option key={p} value={p}>{VOUCHER_PURPOSES[p]}</option>)}
+                                    </select>
+                                  </Field>
+            <Field label="Đối tượng"><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></Field>
+            <Field label="Trạng thái">
+                                    <select className="select input" value={f.status} onChange={(e) => set({ status: e.target.value })}><option value="all">Tất cả</option><option value="open">Còn lại &gt; 0</option><option value="settled">Đã đối trừ hết</option></select>
+                                  </Field>
           </>
         }
       >
-        <div className="card">
-          <div className="vf-toolbar">
-            <PrintButton bare screen={m.code} templates={LIST_TEMPLATES[mode]} disabled={!picked.length} label={picked.length ? `In ${picked.length} phiếu đã chọn` : 'In (tích chọn dòng)'} getDocs={printPicked} />
-          </div>
-          <ErrorBox error={q.error ? errorText(q.error) : loadError} />
-          {q.isLoading ? <Loading /> : !q.data?.data.length ? <Empty text="Chưa có phiếu nào trong khoảng này" /> : (
-            <DataGrid storageKey={`debt-voucher-${mode}`} rows={q.data.data} rowKey={(r) => r.id} onRowClick={(r) => void open(r)} 
-              columns={[
-                {
-                  key: 'pick', noFilter: true, noSort: true, width: 46, value: () => '',
-                  header: <label className="checkbox" title="Chọn tất cả"><input type="checkbox" checked={rows.length > 0 && rows.every((r) => selected.has(r.id))} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /> Chọn</label>,
-                  render: (r) => <input type="checkbox" checked={selected.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSelected((s) => { const n = new Set(s); if (e.target.checked) n.add(r.id); else n.delete(r.id); return n; })} />,
-                },
-                { key: 'docDate', header: 'Ngày', type: 'date' },
-                { key: 'docNo', header: 'Số phiếu', type: 'code' },
-                { key: 'purpose', header: 'Loại', value: (r) => VOUCHER_PURPOSES[r.purpose as VoucherPurpose] ?? '' },
-                { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
-                { key: 'partnerName', header: 'Tên đối tượng' },
-                { key: 'accountCode', header: 'TK công nợ', type: 'code' },
-                { key: 'description', header: 'Diễn giải' },
-                { key: 'dueDate', header: 'Hạn TT', type: 'date' },
-                { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
-                { key: 'settled', header: 'Đã đối trừ', type: 'money', sum: true },
-                { key: 'remaining', header: 'Còn lại', type: 'money', sum: true },
-                { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
-              ] satisfies Column<DebtItem>[]} />
-          )}
-        </div>
+        <Card>
+                        <div className="vf-toolbar">
+                          <PrintButton bare screen={m.code} templates={LIST_TEMPLATES[mode]} disabled={!picked.length} label={picked.length ? `In ${picked.length} phiếu đã chọn` : 'In (tích chọn dòng)'} getDocs={printPicked} />
+                        </div>
+                        <ErrorBox error={q.error ? errorText(q.error) : loadError} />
+                        {q.isLoading ? <Loading /> : !q.data?.data.length ? <Empty text="Chưa có phiếu nào trong khoảng này" /> : (
+                          <DataGrid storageKey={`debt-voucher-${mode}`} rows={q.data.data} rowKey={(r) => r.id} onRowClick={(r) => void open(r)} 
+                            columns={[
+                              {
+                                key: 'pick', noFilter: true, noSort: true, width: 46, value: () => '',
+                                header: <label className="checkbox" title="Chọn tất cả"><input type="checkbox" checked={rows.length > 0 && rows.every((r) => selected.has(r.id))} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /> Chọn</label>,
+                                render: (r) => <input type="checkbox" checked={selected.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSelected((s) => { const n = new Set(s); if (e.target.checked) n.add(r.id); else n.delete(r.id); return n; })} />,
+                              },
+                              { key: 'docDate', header: 'Ngày', type: 'date' },
+                              { key: 'docNo', header: 'Số phiếu', type: 'code' },
+                              { key: 'purpose', header: 'Loại', value: (r) => VOUCHER_PURPOSES[r.purpose as VoucherPurpose] ?? '' },
+                              { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
+                              { key: 'partnerName', header: 'Tên đối tượng' },
+                              { key: 'accountCode', header: 'TK công nợ', type: 'code' },
+                              { key: 'description', header: 'Diễn giải' },
+                              { key: 'dueDate', header: 'Hạn TT', type: 'date' },
+                              { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
+                              { key: 'settled', header: 'Đã đối trừ', type: 'money', sum: true },
+                              { key: 'remaining', header: 'Còn lại', type: 'money', sum: true },
+                              { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
+                            ] satisfies Column<DebtItem>[]} />
+                        )}
+                      </Card>
       </FilterLayout>
       {adding && <DebtVoucherForm mode={mode} onClose={() => setAdding(false)} onSaved={(docNo, docDate) => { setAdding(false); setNotice(`Đã ghi sổ phiếu ${docNo}.`); setF((x) => ({ ...x, from: docDate < x.from ? docDate : x.from, to: docDate > x.to ? docDate : x.to, page: 1 })); refresh(); }} />}
       {editing && <VoucherForm type={editing.type} existing={editing.existing} onClose={() => { setEditing(null); refresh(); }} onSaved={(docNo) => { setEditing(null); setNotice(`Đã ghi lại phiếu ${docNo}.`); refresh(); }} />}
@@ -200,7 +198,7 @@ function DebtVoucherForm({ mode, onClose, onSaved }: { mode: Mode; onClose: () =
   const canSave = branchCode && v.partnerCode && v.debt.trim() && v.counter.trim() && amount > 0;
   return (
     <Modal wide title={`Lập phiếu — ${m.title.toLowerCase()}`} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Đóng</button><button className="btn btn-primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>Ghi sổ</button></>}>
+      footer={<><Button onClick={onClose}>Đóng</Button><Button variant="primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>Ghi sổ</Button></>}>
       <Field label="Loại phiếu">
         <select className="select input" value={purpose} onChange={(e) => changePurpose(e.target.value as typeof purpose)}>{m.purposes.map((p) => <option key={p} value={p}>{VOUCHER_PURPOSES[p]}</option>)}</select>
       </Field>
@@ -216,7 +214,7 @@ function DebtVoucherForm({ mode, onClose, onSaved }: { mode: Mode; onClose: () =
       <Field label="Chứng từ nguồn" hint={source ? 'Phiếu ghi xong thì chứng từ nguồn chuyển sang "đã lập phiếu"' : 'Số đơn đặt hàng, báo giá, phiếu nhập / xuất, hợp đồng…'}>
         <div className="row" style={{ gap: 6 }}>
           <input className="input" style={{ flex: 1 }} value={v.reference} onChange={(e) => { set({ reference: e.target.value }); setSource(null); }} />
-          <button type="button" className="btn" onClick={() => setPicking(true)}>Chọn…</button>
+          <Button type="button" onClick={() => setPicking(true)}>Chọn…</Button>
         </div>
       </Field>
       {def.money && <Field label={purpose === 'deposit_received' ? 'Người nộp tiền' : 'Người nhận tiền'}><input className="input" value={v.counterparty} onChange={(e) => set({ counterparty: e.target.value })} /></Field>}
@@ -235,7 +233,7 @@ function DebtVoucherForm({ mode, onClose, onSaved }: { mode: Mode; onClose: () =
         </>
       )}
       {taxAmount > 0 && <div className="full muted">Tổng công nợ ghi nhận: <b>{money(amount + taxAmount)}</b> (tiền chưa thuế {money(amount)} + thuế {money(taxAmount)})</div>}
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
       {picking && <ReferencePicker kinds={SOURCE_KINDS[purpose]} partnerCode={v.partnerCode} onPick={useSource} onClose={() => setPicking(false)} />}
     </Modal>
   );

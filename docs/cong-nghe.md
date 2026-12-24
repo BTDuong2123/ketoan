@@ -15,7 +15,7 @@ Cập nhật: 10/10/2026.
 | Điều hướng trang | React Router | 6.28 |
 | Lấy và giữ dữ liệu trên giao diện | TanStack Query | 5.59 |
 | Biểu tượng | lucide-react | 0.454 |
-| Kiểu dáng | CSS thuần, một file biến màu và thành phần (`apps/web/src/styles/theme.css`) | — |
+| Kiểu dáng | CSS thuần, biến màu ở `apps/web/src/styles/tokens.css`, mỗi nhóm thành phần một file, `theme.css` gom lại | — |
 | Máy chủ API | **Node.js** + **Fastify** | Node 22, Fastify 5.1 |
 | Kiểm tra dữ liệu vào / ra | zod | 3.25 |
 | Truy vấn cơ sở dữ liệu | Kysely (viết SQL có kiểm tra kiểu) | 0.27 |

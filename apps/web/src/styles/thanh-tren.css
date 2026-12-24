@@ -1,0 +1,76 @@
+/* Các nút trên thanh trên cùng: màn đã ghim, chi nhánh làm việc, người đang online, tài khoản, trợ lý thu gọn. */
+
+/* ---- Màn đã ghim (PinBar) ---- */
+.pinbar { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.pinbar-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-400); font-size: 12.5px; white-space: nowrap; }
+.pinbar-item { display: inline-flex; align-items: center; flex: 0 0 auto; height: 28px; border-radius: var(--radius-sm); }
+.pinbar-item:hover { background: var(--line-soft); }
+.pinbar-item:has(a.active) { background: var(--brand-50); }
+.pinbar-item a { display: inline-flex; align-items: baseline; gap: 5px; padding: 0 2px 0 10px; color: var(--ink-700); font-size: 13px; white-space: nowrap; }
+.pinbar-item a:hover { text-decoration: none; }
+.pinbar-item a.active { color: var(--brand-700); font-weight: 600; }
+.pinbar-item small { color: var(--ink-400); font-family: var(--mono); font-size: 11px; }
+.pinbar-item button { display: inline-flex; padding: 4px 6px 4px 3px; border: 0; background: none; color: var(--ink-400); cursor: pointer; }
+.pinbar-item button:hover { color: var(--bad); }
+
+/* ---- Chi nhánh đang làm việc (components/ChiNhanhLamViec) ---- */
+.cnlv-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 280px; height: var(--ctl); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-900); font-size: 13px; cursor: pointer; }
+.cnlv-btn:hover { background: var(--surface-2); }
+.cnlv-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cnlv-btn svg { flex: none; color: var(--brand-600); }
+.cnlv-btn.empty { border-color: transparent; background: var(--warn-bg); color: var(--warn); }
+.cnlv-btn.empty svg { color: inherit; }
+.cnlv { display: flex; flex-direction: column; gap: 8px; }
+.cnlv-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--brand-50); }
+.cnlv-list { max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.cnlv-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line-soft); background: var(--surface); font-size: 13px; text-align: left; cursor: pointer; }
+.cnlv-item .mono { min-width: 92px; color: var(--ink-500); }
+.cnlv-item .nm { flex: 1; }
+.cnlv-item.parent { background: var(--surface-2); font-weight: 600; }
+.cnlv-item.shop { padding-left: 30px; }
+.cnlv-item.hi { background: var(--brand-50); }
+.cnlv-item.on { box-shadow: inset 3px 0 0 var(--brand-600); }
+
+/* ---- Bảng nhỏ xổ xuống từ thanh trên (dùng chung) ---- */
+.dol, .user-menu { position: relative; }
+.dol-pop, .user-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink-900); box-shadow: var(--shadow-pop); font-size: 13px; }
+
+/* ---- Tài khoản (UserMenu) ---- */
+.user-btn { display: grid; place-items: center; width: var(--ctl); height: var(--ctl); padding: 0; border: 0; border-radius: 50%; background: var(--brand-600); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.user-btn:hover { background: var(--brand-700); }
+.user-pop { width: 260px; padding: 6px; }
+.user-pop-head { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.user-pop-head b { font-size: 14px; }
+.user-pop button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-900); text-align: left; cursor: pointer; }
+.user-pop button:hover { background: var(--line-soft); }
+.user-pop button svg { color: var(--ink-500); }
+
+/* ---- Người đang online (layout/DangOnline.tsx) ---- */
+.dol-btn { display: flex; align-items: center; gap: 6px; height: var(--ctl); padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-700); font-size: 13px; white-space: nowrap; cursor: pointer; }
+.dol-btn:hover { background: var(--line-soft); }
+.dol-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2bb673; }
+.dol-pop { width: 420px; max-width: 92vw; }
+.dol-sum { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.dol-sum > div { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; }
+.dol-sum b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.dol-sum span { color: var(--ink-500); font-size: 11.5px; }
+.dol-list { max-height: 340px; overflow: auto; }
+.dol-acc { border-bottom: 1px solid var(--line-soft); }
+.dol-acc-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px 2px; }
+.dol-acc-head small, .dol-who small { color: var(--ink-500); }
+.dol-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 12px 8px 20px; }
+.dol-who .muted { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.dol-agent { font-size: 12.5px; font-weight: 600; }
+.dol-time { font-size: 11.5px; line-height: 1.3; text-align: right; }
+.dol-badge { margin-left: auto; padding: 1px 7px; border-radius: 6px; background: var(--ok-bg); color: var(--ok); font-size: 11.5px; font-weight: 600; }
+.dol-foot { padding: 8px 12px; font-size: 11.5px; }
+
+@media (max-width: 1440px) {
+  .cnlv-btn .cnlv-name { display: none; }
+}
+@media (max-width: 900px) {
+  .dol-lbl { display: none; }
+}
+@media (max-width: 600px) {
+  .dol { display: none; }
+}

@@ -1,0 +1,70 @@
+/* Biến giao diện (design token). Đổi màu, cỡ chữ, bo góc, mật độ của cả phần mềm: chỉ sửa ở đây.
+   Màn hình và CSS khác KHÔNG viết mã màu trực tiếp mà dùng các biến này. */
+:root {
+  /* Màu chủ đạo: xanh ngọc */
+  --brand-900: #0a3536;
+  --brand-800: #0d4849;
+  --brand-700: #0f5e60;
+  --brand-600: #0f7678;
+  --brand-500: #1f9a9a;
+  --brand-100: #cdeae8;
+  --brand-50: #ebf7f6;
+  --accent: #e0852f;
+
+  /* Chữ */
+  --ink-900: #18222b;
+  --ink-700: #3c4a56;
+  --ink-500: #62707d;
+  --ink-400: #929fab;
+
+  /* Nền, đường kẻ */
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8fafb;
+  --line-strong: #c4ced7;
+  --line: #dde3e9;
+  --line-soft: #ebeff2;
+
+  /* Trạng thái */
+  --ok: #1b7a45;
+  --ok-bg: #e4f5ea;
+  --warn: #96600a;
+  --warn-bg: #fdf1d8;
+  --bad: #bd342a;
+  --bad-bg: #fcebe9;
+  --info: #22609f;
+  --info-bg: #e8f1fb;
+
+  /* Khối, bóng */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgba(16, 32, 36, 0.05);
+  --shadow-pop: 0 12px 32px rgba(16, 32, 36, 0.18);
+  --focus: 0 0 0 3px rgba(31, 154, 154, 0.2);
+
+  /* Mật độ: chiều cao ô nhập / nút */
+  --ctl: 34px;
+  --ctl-sm: 28px;
+
+  /* Khung */
+  --rail-w: 76px;
+  --topbar-h: 56px;
+  --env-h: 0px;
+
+  /* Bảng */
+  --tbl-line: var(--line);
+  --tbl-line-soft: var(--line-soft);
+  --tbl-head: #f1f4f6;
+  --tbl-head-ink: var(--ink-700);
+  --tbl-zebra: var(--surface);
+  --tbl-hover: var(--brand-50);
+  --form-bg: var(--bg);
+
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-900);
+  background: var(--bg);
+}

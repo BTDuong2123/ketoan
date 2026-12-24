@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { RECONCILE_LABEL, invoiceLabel, type InvoiceLine } from '@ketoan/contracts/mua-hang';
-import { Field, Modal, useViewAgain } from '@/components/ui';
+import { Field, Modal, useViewAgain, Alert, Tabs, Button } from '@/components/ui';
 import { PartnerPicker } from '@/components/pickers';
 import { errorText } from '@/lib/api';
 import { STATUS_LABEL, today, useNames, vnd } from '../du-lieu';
@@ -59,23 +59,23 @@ export function HoaDonModal({ id, partnerCode = '', lockPartner, onClose, onSave
   };
   const toReceipt = () => navigate(`/mua-hang/chung-tu?tu-hoa-don=${id}`);
 
-  if (id && detail.isLoading) return <Modal key="tai" title="Hoá đơn NCC" onClose={onClose} footer={<button className="btn" onClick={onClose}>Đóng</button>}><div className="muted">Đang tải…</div></Modal>;
+  if (id && detail.isLoading) return <Modal key="tai" title="Hoá đơn NCC" onClose={onClose} footer={<Button onClick={onClose}>Đóng</Button>}><div className="muted">Đang tải…</div></Modal>;
   const state = id && inv ? (cancelled ? 'da_huy' : unmatched ? 'chua_nhan_dien' : !detail.data?.receipts.length ? 'chua_co_phieu' : detail.data?.reconcile?.ok ? 'khop' : 'lech') : null;
   return (
     <Modal key={id ?? 'moi'} wide viewFirst={Boolean(id) && !cancelled} viewAgain={viewAgain} onClose={onClose} onEdit={() => setForm({ ...v })}
       title={<span>{id ? `Hoá đơn NCC ${invoiceLabel(v)}` : 'Thêm hoá đơn NCC (gõ tay)'}{state && <span className={`badge ${STATE_LABEL[state][1]}`} style={{ marginLeft: 8 }} title={STATE_LABEL[state][2]}>{STATE_LABEL[state][0]}</span>}</span>}
       viewActions={<>
-        {id && !cancelled && !unmatched && <button className="btn" data-view-ok onClick={toReceipt} title="Mở phiếu nhập mới điền sẵn dòng hàng, số / ngày hoá đơn từ hoá đơn này">Lập phiếu nhập từ hoá đơn</button>}
-        {id && !cancelled && <button className="btn" data-view-ok onClick={() => void cancel()}>Huỷ hoá đơn</button>}
+        {id && !cancelled && !unmatched && <Button data-view-ok onClick={toReceipt} title="Mở phiếu nhập mới điền sẵn dòng hàng, số / ngày hoá đơn từ hoá đơn này">Lập phiếu nhập từ hoá đơn</Button>}
+        {id && !cancelled && <Button data-view-ok onClick={() => void cancel()}>Huỷ hoá đơn</Button>}
       </>}
-      footer={cancelled ? <button className="btn" onClick={onClose}>Đóng</button> : <>
-        <button className="btn btn-primary" disabled={busy} onClick={() => void save()}>{busy ? 'Đang ghi…' : 'Ghi'}</button>
-        <button className="btn" onClick={() => { if (id) { setForm(null); viewAgain[1](); } else onClose(); }}>Thoát</button>
+      footer={cancelled ? <Button onClick={onClose}>Đóng</Button> : <>
+        <Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? 'Đang ghi…' : 'Ghi'}</Button>
+        <Button onClick={() => { if (id) { setForm(null); viewAgain[1](); } else onClose(); }}>Thoát</Button>
       </>}>
       <div className="full">
-      {note && <div className="alert alert-warn" style={{ marginBottom: 8 }}>{note}</div>}
-      {cancelled && <div className="alert alert-bad">Đã huỷ bởi {inv?.cancelledBy} lúc {inv?.cancelledAt ? new Date(inv.cancelledAt).toLocaleString('vi-VN', { hour12: false }) : ''} — lý do: {inv?.cancelReason}</div>}
-      {err && <div className="alert alert-bad">{err}</div>}
+      {note && <Alert tone="warn" style={{ marginBottom: 8 }}>{note}</Alert>}
+      {cancelled && <Alert tone="bad">Đã huỷ bởi {inv?.cancelledBy} lúc {inv?.cancelledAt ? new Date(inv.cancelledAt).toLocaleString('vi-VN', { hour12: false }) : ''} — lý do: {inv?.cancelReason}</Alert>}
+      {err && <Alert tone="bad">{err}</Alert>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px 14px' }}>
         <Field label="Nhà cung cấp"><PartnerPicker value={v.partnerCode} onChange={(c) => set({ partnerCode: c, lines: v.lines.map((l) => (l.sku ? l : { ...l, candidates: undefined })), sellerTaxCode: v.sellerTaxCode || (names.partner(c)?.taxCode ?? ''), sellerName: v.sellerName || names.partnerName(c) })} disabled={lockPartner || Boolean(id)} /></Field>
         <Field label="Ký hiệu mẫu số"><input className="input" value={v.form} onChange={(e) => set({ form: e.target.value })} placeholder="1" /></Field>
@@ -91,13 +91,13 @@ export function HoaDonModal({ id, partnerCode = '', lockPartner, onClose, onSave
         <Field label="Ghi chú"><input className="input" value={v.note} onChange={(e) => set({ note: e.target.value })} /></Field>
       </div>
       {id && inv && <div className="muted" style={{ fontSize: 12, margin: '4px 0' }}>Nguồn: {SOURCE_LABEL[inv.source]}{inv.data.fileName ? ` (${String(inv.data.fileName)})` : ''} · Tạo: {inv.createdBy} {inv.createdAt ? new Date(inv.createdAt).toLocaleString('vi-VN', { hour12: false }) : ''} · Sửa: {inv.updatedBy} {inv.updatedAt ? new Date(inv.updatedAt).toLocaleString('vi-VN', { hour12: false }) : ''}</div>}
-      <div className="tabs" style={{ marginTop: 8 }}>
-        <button type="button" className={`tab ${tab === 'hang' ? 'active' : ''}`} onClick={() => setTab('hang')}>Hàng hoá ({v.lines.length}{unmatched ? `, ${unmatched} chưa nhận diện` : ''})</button>
-        {id && <button type="button" className={`tab ${tab === 'doi-soat' ? 'active' : ''}`} onClick={() => setTab('doi-soat')}>Đối soát phiếu nhập ({detail.data?.receipts.length ?? 0})</button>}
-        {id && <button type="button" className={`tab ${tab === 'tep' ? 'active' : ''}`} onClick={() => setTab('tep')}>Tệp đính kèm</button>}
-      </div>
+      <Tabs style={{ marginTop: 8 }}>
+                      <button className={`tab ${tab === 'hang' ? 'active' : ''}`} onClick={() => setTab('hang')}>Hàng hoá ({v.lines.length}{unmatched ? `, ${unmatched} chưa nhận diện` : ''})</button>
+                      {id && <button className={`tab ${tab === 'doi-soat' ? 'active' : ''}`} onClick={() => setTab('doi-soat')}>Đối soát phiếu nhập ({detail.data?.receipts.length ?? 0})</button>}
+                      {id && <button className={`tab ${tab === 'tep' ? 'active' : ''}`} onClick={() => setTab('tep')}>Tệp đính kèm</button>}
+                    </Tabs>
       {tab === 'hang' && <>
-        {unmatched > 0 && !note && v.lines.some((l) => l.nccName || l.nccSku) && <div className="alert alert-warn" style={{ margin: '6px 0' }}>{unmatched} dòng chưa biết là mã nào bên mình. {id ? 'Bấm Sửa → chọn' : 'Chọn'} mã (bấm gợi ý hoặc tìm) → Ghi. Phần mềm nhớ cách NCC ghi tên / mã này, lần sau tự nhận.</div>}
+        {unmatched > 0 && !note && v.lines.some((l) => l.nccName || l.nccSku) && <Alert tone="warn" style={{ margin: '6px 0' }}>{unmatched} dòng chưa biết là mã nào bên mình. {id ? 'Bấm Sửa → chọn' : 'Chọn'} mã (bấm gợi ý hoặc tìm) → Ghi. Phần mềm nhớ cách NCC ghi tên / mã này, lần sau tự nhận.</Alert>}
         <BangDongHoaDon lines={v.lines} partnerCode={v.partnerCode} names={prodNames} editNcc={!id || v.source === 'manual'} onChange={(lines: InvoiceLine[]) => set({ lines })} />
       </>}
       {tab === 'doi-soat' && <DoiSoat data={detail.data} />}

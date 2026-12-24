@@ -12,7 +12,7 @@ import { date, defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Card, Tab, Tabs, Field } from '@/components/ui';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker } from '@/components/pickers';
@@ -58,31 +58,31 @@ export function ExpensePage() {
         filters={
           <>
             <form className="rp-form" onSubmit={(e) => { e.preventDefault(); set({ account: account.trim() }); }}>
-              <div className="field"><label>Tài khoản chi phí</label><AccountPicker className="input w-md" value={account} onChange={(v) => { setAccount(v); set({ account: v }); }} placeholder="64" /></div>
+              <Field label="Tài khoản chi phí"><AccountPicker className="input w-md" value={account} onChange={(v) => { setAccount(v); set({ account: v }); }} placeholder="64" /></Field>
               <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
               <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
             </form>
           </>
         }
       >
-        <div className="card">
-          <div className="tabs" role="tablist">
-            {GROUPINGS.map((x) => <button key={x.key} role="tab" className={`tab ${f.groupBy === x.key ? 'active' : ''}`} onClick={() => set({ groupBy: x.key })}>{x.label}</button>)}
-          </div>
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có phát sinh chi phí trong khoảng này" /> : (
-            <DataGrid
-              storageKey={`acc44-${f.groupBy}`}
-              rows={d.rows}
-              rowKey={(r, i) => `${g.cols.map((c) => codeOf(r, c)).join('|')}|${i}`}
-              columns={[
-                ...g.cols.map((c): Column<ExpenseRow> => ({ key: c, header: HEAD[c], value: (r) => (codeOf(r, c) ? `${codeOf(r, c)} ${nameOf(r, c)}`.trim() : '(chưa phân loại)'), render: (r) => cell(r, c) })),
-                { key: 'amount', header: 'Số tiền', type: 'money', sum: true, showZero: true },
-                { key: 'share', header: 'Tỷ trọng', type: 'number', noFilter: true, value: (r) => (d.total ? Math.round((r.amount / d.total) * 1000) / 10 : 0), render: (r) => <span className="muted">{d.total ? `${((r.amount / d.total) * 100).toFixed(1)}%` : ''}</span> },
-              ]}
-            />
-          )}
-        </div>
+        <Card>
+                        <Tabs>
+                                            {GROUPINGS.map((x) => <Tab key={x.key} active={f.groupBy === x.key} onClick={() => set({ groupBy: x.key })}>{x.label}</Tab>)}
+                                          </Tabs>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có phát sinh chi phí trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey={`acc44-${f.groupBy}`}
+                            rows={d.rows}
+                            rowKey={(r, i) => `${g.cols.map((c) => codeOf(r, c)).join('|')}|${i}`}
+                            columns={[
+                              ...g.cols.map((c): Column<ExpenseRow> => ({ key: c, header: HEAD[c], value: (r) => (codeOf(r, c) ? `${codeOf(r, c)} ${nameOf(r, c)}`.trim() : '(chưa phân loại)'), render: (r) => cell(r, c) })),
+                              { key: 'amount', header: 'Số tiền', type: 'money', sum: true, showZero: true },
+                              { key: 'share', header: 'Tỷ trọng', type: 'number', noFilter: true, value: (r) => (d.total ? Math.round((r.amount / d.total) * 1000) / 10 : 0), render: (r) => <span className="muted">{d.total ? `${((r.amount / d.total) * 100).toFixed(1)}%` : ''}</span> },
+                            ]}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
     </>
   );
@@ -110,26 +110,26 @@ export function ContractProfitPage({ detail }: { detail: boolean }) {
           </>
         }
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty text="Không có doanh thu, chi phí nào gắn hợp đồng trong khoảng này" /> : (
-            <DataGrid
-              storageKey={detail ? 'acc71' : 'acc70'}
-              rows={rows}
-              rowKey={(r) => `${r.contractCode}|${r.accountCode}`}
-              columns={[
-                { key: 'contractCode', header: 'Mã hợp đồng', type: 'code' },
-                { key: 'contractName', header: 'Tên hợp đồng' },
-                { key: 'contractType', header: 'Loại', value: (r) => CONTRACT_TYPE_NAME[r.contractType] ?? '' },
-                { key: 'partnerName', header: 'Khách hàng / NCC', value: (r) => (r.partnerCode ? `${r.partnerCode} ${r.partnerName}` : '') },
-                ...(detail ? ([{ key: 'accountCode', header: 'Tài khoản', type: 'code' }, { key: 'accountName', header: 'Tên tài khoản' }] satisfies Column<ContractProfitRow>[]) : ([{ key: 'contractValue', header: 'Giá trị hợp đồng', type: 'money' }] satisfies Column<ContractProfitRow>[])),
-                { key: 'revenue', header: 'Doanh thu, thu nhập', type: 'money', sum: true },
-                { key: 'cost', header: 'Giá vốn, chi phí', type: 'money', sum: true },
-                { key: 'profit', header: 'Lãi (+) / lỗ (−)', type: 'money', sum: true, showZero: true },
-              ]}
-            />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty text="Không có doanh thu, chi phí nào gắn hợp đồng trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey={detail ? 'acc71' : 'acc70'}
+                            rows={rows}
+                            rowKey={(r) => `${r.contractCode}|${r.accountCode}`}
+                            columns={[
+                              { key: 'contractCode', header: 'Mã hợp đồng', type: 'code' },
+                              { key: 'contractName', header: 'Tên hợp đồng' },
+                              { key: 'contractType', header: 'Loại', value: (r) => CONTRACT_TYPE_NAME[r.contractType] ?? '' },
+                              { key: 'partnerName', header: 'Khách hàng / NCC', value: (r) => (r.partnerCode ? `${r.partnerCode} ${r.partnerName}` : '') },
+                              ...(detail ? ([{ key: 'accountCode', header: 'Tài khoản', type: 'code' }, { key: 'accountName', header: 'Tên tài khoản' }] satisfies Column<ContractProfitRow>[]) : ([{ key: 'contractValue', header: 'Giá trị hợp đồng', type: 'money' }] satisfies Column<ContractProfitRow>[])),
+                              { key: 'revenue', header: 'Doanh thu, thu nhập', type: 'money', sum: true },
+                              { key: 'cost', header: 'Giá vốn, chi phí', type: 'money', sum: true },
+                              { key: 'profit', header: 'Lãi (+) / lỗ (−)', type: 'money', sum: true, showZero: true },
+                            ]}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
     </>
   );
@@ -151,15 +151,15 @@ const INVOICE_STATUS: Record<string, string> = { replaced: 'Đã bị thay thế
 
 function Section({ title, count, ok, hint, children }: { title: string; count: number; ok: string; hint: string; children: ReactNode }) {
   return (
-    <div className="card" style={{ marginBottom: 14 }}>
-      <div className="card-body row" style={{ paddingBottom: 8 }}>
-        <b>{title}</b>
-        <span className={`badge ${count ? 'badge-warn' : 'badge-ok'}`}>{count ? `${count.toLocaleString('vi-VN')} trường hợp` : ok}</span>
-        <span className="spacer" />
-        <span className="muted" style={{ fontSize: 12 }}>{hint}</span>
-      </div>
-      {count > 0 && <div className="table-wrap" style={{ maxHeight: 300 }}>{children}</div>}
-    </div>
+    <Card style={{ marginBottom: 14 }}>
+            <div className="card-body row" style={{ paddingBottom: 8 }}>
+              <b>{title}</b>
+              <span className={`badge ${count ? 'badge-warn' : 'badge-ok'}`}>{count ? `${count.toLocaleString('vi-VN')} trường hợp` : ok}</span>
+              <span className="spacer" />
+              <span className="muted" style={{ fontSize: 12 }}>{hint}</span>
+            </div>
+            {count > 0 && <div className="table-wrap" style={{ maxHeight: 300 }}>{children}</div>}
+          </Card>
   );
 }
 
@@ -193,10 +193,10 @@ export function ChecksPage() {
           </>
         }
       >
-        <div className="card" style={{ marginBottom: 14 }}>
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading && <Loading />}
-        </div>
+        <Card style={{ marginBottom: 14 }}>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading && <Loading />}
+                      </Card>
         {d && (
           <>
             <Section title="1. Chứng từ lỗi, chưa ghi sổ" count={d.errors.count} ok="Không có" hint="Chưa vào sổ nên thiếu trong mọi báo cáo. Mở chứng từ, sửa cấu hình rồi bấm Ghi sổ lại.">

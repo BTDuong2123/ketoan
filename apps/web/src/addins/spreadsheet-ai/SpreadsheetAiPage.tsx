@@ -9,7 +9,7 @@ import { api, errorText } from '@/lib/api';
 import { defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { DateRange } from '@/components/filters';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Alert, Card, Button } from '@/components/ui';
 
 export function SpreadsheetAiPage() {
   const [range, setRange] = useState({ from: defaultFrom(), to: defaultTo() });
@@ -28,32 +28,32 @@ export function SpreadsheetAiPage() {
   return (
     <>
       <PageHeader title="Bảng tính AI" code="TI01" subtitle="Phân tích số liệu kế toán trong bảng tính có trợ lý AI" helpKey="bang-tinh-ai"
-        actions={<button className="btn" onClick={copyTsv} disabled={!ds.data}><Copy size={16} /> Sao chép số liệu</button>} />
-      <div className="card" style={{ marginBottom: 14 }}>
-        <div className="filters" style={{ borderBottom: 0 }}>
-          <DateRange from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
-          <span className="muted" style={{ marginBottom: 8 }}>Bộ số liệu: cân đối số phát sinh {ds.data ? `(${ds.data.rows.length} tài khoản)` : ''}</span>
-        </div>
-      </div>
+        actions={<Button onClick={copyTsv} disabled={!ds.data}><Copy size={16} /> Sao chép số liệu</Button>} />
+      <Card style={{ marginBottom: 14 }}>
+                  <div className="filters" style={{ borderBottom: 0 }}>
+                    <DateRange from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
+                    <span className="muted" style={{ marginBottom: 8 }}>Bộ số liệu: cân đối số phát sinh {ds.data ? `(${ds.data.rows.length} tài khoản)` : ''}</span>
+                  </div>
+                </Card>
       <ErrorBox error={cfg.error ? errorText(cfg.error) : ds.error ? errorText(ds.error) : null} />
       {cfg.isLoading ? <Loading /> : cfg.data?.configured ? (
-        <div className="card" style={{ height: 'calc(100vh - 260px)' }}>
-          <iframe title="Bảng tính AI" src={cfg.data.url} style={{ width: '100%', height: '100%', border: 0, borderRadius: 8 }} />
-        </div>
+        <Card style={{ height: 'calc(100vh - 260px)' }}>
+                        <iframe title="Bảng tính AI" src={cfg.data.url} style={{ width: '100%', height: '100%', border: 0, borderRadius: 8 }} />
+                      </Card>
       ) : (
-        <div className="card">
-          <div className="alert alert-info" style={{ margin: 12 }}>
-            Chưa cấu hình ứng dụng Bảng tính AI (biến môi trường <code>SPREADSHEET_AI_URL</code>). Trong lúc chờ, bấm "Sao chép số liệu" rồi dán vào Excel.
-          </div>
-          {ds.data && (
-            <div className="table-wrap">
-              <table className="grid">
-                <thead><tr>{ds.data.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-                <tbody>{ds.data.rows.slice(0, 200).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === 'number' ? 'num' : ''}>{typeof c === 'number' ? c.toLocaleString('vi-VN') : c}</td>)}</tr>)}</tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <Card>
+                            <Alert style={{ margin: 12 }}>
+                                                    Chưa cấu hình ứng dụng Bảng tính AI (biến môi trường <code>SPREADSHEET_AI_URL</code>). Trong lúc chờ, bấm "Sao chép số liệu" rồi dán vào Excel.
+                                                  </Alert>
+                            {ds.data && (
+                              <div className="table-wrap">
+                                <table className="grid">
+                                  <thead><tr>{ds.data.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                                  <tbody>{ds.data.rows.slice(0, 200).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === 'number' ? 'num' : ''}>{typeof c === 'number' ? c.toLocaleString('vi-VN') : c}</td>)}</tr>)}</tbody>
+                                </table>
+                              </div>
+                            )}
+                          </Card>
       )}
     </>
   );

@@ -7,12 +7,13 @@
  * Cầu nối hệ thống bán hàng: qua KẾT NỐI CHÍNH (Định khoản tự động → Kết nối), cột Website / Tên website / Mã kho website
  * hiện website (blog_id) đang nối với từng chi nhánh — theo cấu hình phân cấp bên hệ thống bán hàng.
  */
+import { isHttpUrl } from '@ketoan/contracts';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { ListPicker } from '@/components/pickers';
@@ -53,59 +54,59 @@ export function BranchesPage() {
   return (
     <>
       <PageHeader title="Chi nhánh" code="DM02" subtitle="Cửa hàng, kho, văn phòng — mọi bút toán gắn một chi nhánh" helpKey="chi-nhanh" />
-      <div className="card">
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true, accountingUnitCode: sel?.accountingUnitCode ?? null })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá chi nhánh ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <div className="muted" style={{ fontSize: 12, padding: '4px 8px' }}>
-          {sites.isLoading ? 'Đang lấy danh sách website của hệ thống bán hàng…'
-            : sites.data?.connection
-              ? <>Kết nối chính: <b>{sites.data.connection.code}</b> — {sites.data.connection.name} · {sites.data.sites.length} website, {linked.length} đã nối chi nhánh
-                {unknown.length ? <span className="text-bad"> · {unknown.length} website nối chi nhánh chưa có ở danh mục: {unknown.map((x) => `${x.branchCode} (blog ${x.blogId})`).join(', ')}</span> : null}
-                {' '}<button type="button" className="btn btn-sm btn-ghost" onClick={() => void api.get('/api/v1/branches/sites', { refresh: '1' }).then(() => sites.refetch())}>Tải lại</button></>
-              : null}
-          {sites.data?.error ? <span className="text-bad"> {sites.data.error}</span> : null}
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="dm02-v2"
-            exportName="chi-nhanh"
-            groupable
-            exportRef={exportRef}
-            rows={rows}
-            rowKey={(b) => b.code}
-            onSelect={setSel}
-            onRowDoubleClick={(b) => canWrite && setEditing(b)}
-            rowClassName={(b) => (b.isActive ? '' : 'muted')}
-            footerLabel={false}
-            columns={[
-              { key: 'code', header: 'Mã chi nhánh', type: 'code', width: 130 },
-              { key: 'name', header: 'Mô tả', width: 200 },
-              { key: 'note', header: 'Ghi chú', width: 150 },
-              { key: 'companyName', header: 'Tên công ty', width: 230 },
-              { key: 'taxCode', header: 'Số ĐKKD/MST', type: 'code', width: 130 },
-              { key: 'address', header: 'Địa chỉ', width: 260 },
-              { key: 'phone', header: 'Điện thoại', type: 'code', width: 110 },
-              { key: 'fax', header: 'Fax', type: 'code', width: 90, hidden: true },
-              { key: 'isActive', header: 'Theo dõi', type: 'check', width: 70 },
-              { key: 'accountingUnitCode', header: 'Đơn vị hạch toán', type: 'code', width: 120 },
-              { key: 'departmentCode', header: 'Bộ phận', type: 'code', width: 100, render: (b) => b.departmentCode ?? <span className="text-bad">chưa gắn</span> },
-              { key: 'externalRef', header: 'Mã tham chiếu nguồn', type: 'code', width: 120, hidden: true },
-              { key: 'siteIds', header: 'Website (blog_id)', type: 'code', width: 110, title: 'Website bên hệ thống bán hàng đang nối với chi nhánh (qua kết nối chính)' },
-              { key: 'siteNames', header: 'Tên website', width: 170 },
-              { key: 'siteCodes', header: 'Mã kho website', type: 'code', width: 110 },
-            ] satisfies Column<BranchRow>[]}
-          />
-        )}
-      </div>
+      <Card>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true, accountingUnitCode: sel?.accountingUnitCode ?? null })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá chi nhánh ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <div className="muted" style={{ fontSize: 12, padding: '4px 8px' }}>
+                    {sites.isLoading ? 'Đang lấy danh sách website của hệ thống bán hàng…'
+                      : sites.data?.connection
+                        ? <>Kết nối chính: <b>{sites.data.connection.code}</b> — {sites.data.connection.name} · {sites.data.sites.length} website, {linked.length} đã nối chi nhánh
+                          {unknown.length ? <span className="text-bad"> · {unknown.length} website nối chi nhánh chưa có ở danh mục: {unknown.map((x) => `${x.branchCode} (blog ${x.blogId})`).join(', ')}</span> : null}
+                          {' '}<Button type="button" variant="ghost" size="sm" onClick={() => void api.get('/api/v1/branches/sites', { refresh: '1' }).then(() => sites.refetch())}>Tải lại</Button></>
+                        : null}
+                    {sites.data?.error ? <span className="text-bad"> {sites.data.error}</span> : null}
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="dm02-v2"
+                      exportName="chi-nhanh"
+                      groupable
+                      exportRef={exportRef}
+                      rows={rows}
+                      rowKey={(b) => b.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(b) => canWrite && setEditing(b)}
+                      rowClassName={(b) => (b.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      columns={[
+                        { key: 'code', header: 'Mã chi nhánh', type: 'code', width: 130 },
+                        { key: 'name', header: 'Mô tả', width: 200 },
+                        { key: 'note', header: 'Ghi chú', width: 150 },
+                        { key: 'companyName', header: 'Tên công ty', width: 230 },
+                        { key: 'taxCode', header: 'Số ĐKKD/MST', type: 'code', width: 130 },
+                        { key: 'address', header: 'Địa chỉ', width: 260 },
+                        { key: 'phone', header: 'Điện thoại', type: 'code', width: 110 },
+                        { key: 'fax', header: 'Fax', type: 'code', width: 90, hidden: true },
+                        { key: 'isActive', header: 'Theo dõi', type: 'check', width: 70 },
+                        { key: 'accountingUnitCode', header: 'Đơn vị hạch toán', type: 'code', width: 120 },
+                        { key: 'departmentCode', header: 'Bộ phận', type: 'code', width: 100, render: (b) => b.departmentCode ?? <span className="text-bad">chưa gắn</span> },
+                        { key: 'externalRef', header: 'Mã tham chiếu nguồn', type: 'code', width: 120, hidden: true },
+                        { key: 'siteIds', header: 'Website (blog_id)', type: 'code', width: 110, title: 'Website bên hệ thống bán hàng đang nối với chi nhánh (qua kết nối chính)' },
+                        { key: 'siteNames', header: 'Tên website', width: 170 },
+                        { key: 'siteCodes', header: 'Mã kho website', type: 'code', width: 110 },
+                      ] satisfies Column<BranchRow>[]}
+                    />
+                  )}
+                </Card>
       {editing && <BranchForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -140,7 +141,7 @@ function BranchForm({ value, onClose }: { value: Partial<Branch> & { isNew?: boo
   const txt = (k: keyof Branch, label: string, full = false) => <Field label={label} full={full}><input className="input" value={String(v[k] ?? '')} onChange={(e) => set({ [k]: e.target.value } as Partial<Branch>)} /></Field>;
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} wide title="Thông tin chi nhánh" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code?.trim() || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code?.trim() || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <fieldset className="fgroup">
         <legend>Thông tin cơ bản</legend>
         <Field label="Tên chi nhánh (điểm kinh doanh) (*)" hint={value.isNew ? 'Mã chi nhánh, khớp mã cửa hàng của hệ thống bán hàng' : 'Đổi mã khi shop lên Plus / Premium hoặc đóng (_OFF): chứng từ, sổ sách, kho giữ nguyên'}><input className="input mono" value={v.code ?? ''} onChange={(e) => set({ code: e.target.value })} autoFocus /></Field>
@@ -174,14 +175,14 @@ function BranchForm({ value, onClose }: { value: Partial<Branch> & { isNew?: boo
                   <thead><tr><th>Blog id</th><th>Tên website</th><th>Mã kho website</th><th>Địa chỉ</th></tr></thead>
                   <tbody>{mine.map((x) => (
                     <tr key={x.blogId}><td className="mono">{x.blogId}{x.isMain ? ' (site tổng)' : ''}</td><td>{x.name}{x.active ? '' : ' (ngừng)'}</td><td className="mono">{x.siteCode}</td>
-                      <td><a href={x.url} target="_blank" rel="noreferrer">{x.url}</a></td></tr>
+                      <td>{isHttpUrl(x.url) ? <a href={x.url} target="_blank" rel="noreferrer">{x.url}</a> : x.url}</td></tr>
                   ))}</tbody>
                 </table>
               )}
           </div>
         </fieldset>
       )}
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

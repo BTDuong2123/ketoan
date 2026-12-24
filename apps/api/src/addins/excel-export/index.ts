@@ -10,6 +10,7 @@
  * Minh hoạ cách add-in dùng lại dịch vụ lõi (reportService) mà không sửa lõi.
  */
 import { z } from 'zod';
+import { toCsv } from '@ketoan/contracts';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { defineAddIn } from '../../core/addins.js';
 import { authOf, requirePermission } from '../../core/auth.js';
@@ -21,15 +22,6 @@ import { salesReportService } from '../../modules/sales/sales-report.service.js'
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const branchCodes = z.string().optional().transform((s) => (s ? s.split(',').map((x) => x.trim()).filter(Boolean) : undefined));
-
-/** Một ô CSV: bọc nháy kép khi có dấu phẩy, xuống dòng, nháy. */
-function cell(v: unknown): string {
-  const s = v === null || v === undefined ? '' : String(v);
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-function toCsv(header: string[], rows: unknown[][]): string {
-  return '﻿' + [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
-}
 
 export default defineAddIn({
   manifest: {

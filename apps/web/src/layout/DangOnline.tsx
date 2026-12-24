@@ -14,7 +14,7 @@ import type { MenuItem } from '@ketoan/contracts';
 import { ROLE_LABELS, type Role } from '@ketoan/contracts';
 import { api, tokenStore } from '@/lib/api';
 import { MODULES, flattenMenu } from './menu';
-import { moduleOfAppPath } from './ModuleBar';
+import { moduleOfAppPath } from './useActiveModule';
 
 interface DeviceRow { agent: string; since: string; lastSeen: string; screen: string; path: string; tabs: number }
 interface Presence { online: number; devices: number; accounts: number; tabs: number; today: number; todayAccounts: number; users?: { name: string; role: string | null; devices: DeviceRow[] }[] }

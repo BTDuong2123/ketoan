@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { POLICY_LABEL, STACK_KINDS, canRepeat, giftItemsOf, isRepeat, type Policy, type PolicyKind } from '@ketoan/contracts/mua-hang';
-import { Field, Modal, useViewAgain } from '@/components/ui';
+import { Field, Modal, useViewAgain, Alert, Button } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { BranchPicker } from '@/components/filters';
 import { ItemPicker, PartnerPicker } from '@/components/pickers';
@@ -66,7 +66,7 @@ export function PolicyForm({ value, all, kinds = ALL_KINDS, lockPartner, onClose
   };
   return (
     <Modal viewAgain={viewAgain} viewFirst={!isNew} wide={p.kind === 'item_discount' || p.kind === 'promo_gift'} title={`${POLICY_LABEL[p.kind]} ${isNew ? '(mới)' : p.code}`} onClose={onClose}
-      footer={<>{!isNew && <button data-view-ok className="btn btn-danger" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => void remove()} title="Chỉ xoá được chính sách chưa áp vào phiếu nào — đã áp thì bấm Sửa, bỏ tích Áp dụng">Xoá</button>}<button className="btn btn-primary" disabled={busy} onClick={() => void save()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<>{!isNew && <Button data-view-ok variant="danger" style={{ marginRight: 'auto' }} disabled={busy} onClick={() => void remove()} title="Chỉ xoá được chính sách chưa áp vào phiếu nào — đã áp thì bấm Sửa, bỏ tích Áp dụng">Xoá</Button>}<Button variant="primary" disabled={busy} onClick={() => void save()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <Field label="Nhà cung cấp (trống = áp cho mọi NCC)" full>
         {lockPartner ? <div className="input" style={{ background: 'var(--surface-2, #f4f6f9)' }}><b className="mono">{p.scope.partnerCode}</b> {names.partnerName(p.scope.partnerCode ?? '')}</div> : <PartnerPicker value={p.scope.partnerCode ?? ''} onChange={(c) => setScope('partnerCode', c)} />}
       </Field>
@@ -84,7 +84,7 @@ export function PolicyForm({ value, all, kinds = ALL_KINDS, lockPartner, onClose
         <b style={{ fontSize: 13 }}>Nội dung</b>
         {templates.length > 0 && <div className="mh-templates"><span className="muted" style={{ fontSize: 12, alignSelf: 'center' }}>Mẫu nhanh:</span>{templates.map((t) => <button key={t.label} type="button" onClick={() => upd({ ...p, rule: { ...t.rule, ...(p.rule.apply ? { apply: p.rule.apply } : {}) } })}>{t.label}</button>)}</div>}
         <div style={{ marginTop: 6 }}><RuleEditor kind={p.kind} rule={p.rule as Record<string, any>} onChange={(rule) => upd({ ...p, rule })} /></div>
-        <div className="alert alert-ok" style={{ fontSize: 12.5, marginTop: 6 }}>Phần mềm sẽ hiểu là: <b>{ruleText(p)}</b> — áp cho {p.scope.partnerCode ? names.partnerName(p.scope.partnerCode) : 'mọi nhà cung cấp'}{scopeTag(p) ? `, ${scopeTag(p)}` : ''}.</div>
+        <Alert tone="ok" style={{ fontSize: 12.5, marginTop: 6 }}>Phần mềm sẽ hiểu là: <b>{ruleText(p)}</b> — áp cho {p.scope.partnerCode ? names.partnerName(p.scope.partnerCode) : 'mọi nhà cung cấp'}{scopeTag(p) ? `, ${scopeTag(p)}` : ''}.</Alert>
       </div>
       {STACK_KINDS.includes(p.kind) && p.kind !== 'promo_gift' && <CachAp p={p} onChange={(rule) => upd({ ...p, rule })} />}
       <Field label="Mã (tự đặt, sửa được)"><input className="input mono" value={p.code} onChange={(e) => { setTouched({ ...touched, code: true }); setP({ ...p, code: e.target.value.trim() }); }} /></Field>
@@ -95,7 +95,7 @@ export function PolicyForm({ value, all, kinds = ALL_KINDS, lockPartner, onClose
       <Field label="Trạng thái"><select className="select input" value={p.isActive ? '1' : '0'} onChange={(e) => setP({ ...p, isActive: e.target.value === '1' })}><option value="1">Đang áp</option><option value="0">Tắt</option></select></Field>
       {!isNew && <div className="full" style={{ borderTop: '1px solid var(--line)', paddingTop: 8 }}><LichSu docNo={value.code} title="Lịch sử thay đổi của chính sách (ai, lúc nào, đổi gì)" empty="Chưa có lần sửa nào được ghi (chính sách nạp từ dữ liệu cũ)." /></div>}
       {!isNew && <div className="muted full" style={{ fontSize: 12 }}>Tạo bởi {p.createdBy || '—'} lúc {p.createdAt ? new Date(p.createdAt).toLocaleString('vi-VN') : '—'} · Sửa gần nhất {p.updatedBy || '—'} lúc {p.updatedAt ? new Date(p.updatedAt).toLocaleString('vi-VN') : '—'}</div>}
-      {err && <div className="alert alert-bad full">{err}</div>}
+      {err && <Alert tone="bad" className="full">{err}</Alert>}
     </Modal>
   );
 }

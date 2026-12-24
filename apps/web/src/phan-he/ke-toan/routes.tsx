@@ -1,31 +1,46 @@
 /**
  * Màn hình của phân hệ Kế toán. Đường dẫn là duy nhất trong cả phần mềm: menu phân hệ khác trỏ tới cũng mở đúng màn này.
- * Thêm màn: import + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
+ * Thêm màn: một dòng lazyPage + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
  */
 import { Route } from 'react-router-dom';
-import { ClosingPage } from './closing/ClosingPage';
-import { DashboardPage } from './dashboard/DashboardPage';
-import { DebtConfirmationPage } from './debts/DebtConfirmationPage';
-import { DebtItemsPage } from './debts/DebtItemsPage';
-import { DebtVouchersPage } from './debts/DebtVouchersPage';
-import { ReferenceDocsPage } from './debts/ReferenceDocsPage';
-import { OpeningBalancesPage } from './opening/OpeningBalancesPage';
-import { PeriodsPage } from './periods/PeriodsPage';
-import { CashPlanPage, CostNormPage } from './planning/PlanningPages';
-import { AccountLedgerPage } from './reports/AccountLedgerPage';
-import { AgingDuePage } from './reports/AgingDuePage';
-import { BalanceSheetPage } from './reports/BalanceSheetPage';
-import { ChecksPage, ContractProfitPage, ExpensePage } from './reports/ControlPages';
-import { DebtByTermPage } from './reports/DebtByTermPage';
-import { DebtByEmployeePage, DebtByItemPage } from './reports/DebtPages';
-import { CashByItemPage, DimensionSummaryPage, ExpenseDetailPage, ExpenseItemBranchPage } from './reports/DimensionReportPages';
-import { IncomeStatementPage } from './reports/IncomeStatementPage';
-import { JournalPage } from './reports/JournalPage';
-import { CashFlowPage, CashJournalPage, PurchaseJournalPage, SalesJournalPage, VoucherListingPage } from './reports/JournalsPages';
-import { PartnerBalancesPage } from './reports/PartnerBalancesPage';
-import { CashBalancesPage, PostingSummaryPage, TaxSummaryPage } from './reports/SummaryPages';
-import { TrialBalancePage } from './reports/TrialBalancePage';
-import { RequirementsPage } from './requirements/RequirementsPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const ClosingPage = lazyPage(() => import('./closing/ClosingPage'), 'ClosingPage');
+const DashboardPage = lazyPage(() => import('./dashboard/DashboardPage'), 'DashboardPage');
+const DebtConfirmationPage = lazyPage(() => import('./debts/DebtConfirmationPage'), 'DebtConfirmationPage');
+const DebtItemsPage = lazyPage(() => import('./debts/DebtItemsPage'), 'DebtItemsPage');
+const DebtVouchersPage = lazyPage(() => import('./debts/DebtVouchersPage'), 'DebtVouchersPage');
+const ReferenceDocsPage = lazyPage(() => import('./debts/ReferenceDocsPage'), 'ReferenceDocsPage');
+const OpeningBalancesPage = lazyPage(() => import('./opening/OpeningBalancesPage'), 'OpeningBalancesPage');
+const PeriodsPage = lazyPage(() => import('./periods/PeriodsPage'), 'PeriodsPage');
+const CashPlanPage = lazyPage(() => import('./planning/PlanningPages'), 'CashPlanPage');
+const CostNormPage = lazyPage(() => import('./planning/PlanningPages'), 'CostNormPage');
+const AccountLedgerPage = lazyPage(() => import('./reports/AccountLedgerPage'), 'AccountLedgerPage');
+const AgingDuePage = lazyPage(() => import('./reports/AgingDuePage'), 'AgingDuePage');
+const BalanceSheetPage = lazyPage(() => import('./reports/BalanceSheetPage'), 'BalanceSheetPage');
+const ChecksPage = lazyPage(() => import('./reports/ControlPages'), 'ChecksPage');
+const ContractProfitPage = lazyPage(() => import('./reports/ControlPages'), 'ContractProfitPage');
+const ExpensePage = lazyPage(() => import('./reports/ControlPages'), 'ExpensePage');
+const DebtByTermPage = lazyPage(() => import('./reports/DebtByTermPage'), 'DebtByTermPage');
+const DebtByEmployeePage = lazyPage(() => import('./reports/DebtPages'), 'DebtByEmployeePage');
+const DebtByItemPage = lazyPage(() => import('./reports/DebtPages'), 'DebtByItemPage');
+const CashByItemPage = lazyPage(() => import('./reports/DimensionReportPages'), 'CashByItemPage');
+const DimensionSummaryPage = lazyPage(() => import('./reports/DimensionReportPages'), 'DimensionSummaryPage');
+const ExpenseDetailPage = lazyPage(() => import('./reports/DimensionReportPages'), 'ExpenseDetailPage');
+const ExpenseItemBranchPage = lazyPage(() => import('./reports/DimensionReportPages'), 'ExpenseItemBranchPage');
+const IncomeStatementPage = lazyPage(() => import('./reports/IncomeStatementPage'), 'IncomeStatementPage');
+const JournalPage = lazyPage(() => import('./reports/JournalPage'), 'JournalPage');
+const CashFlowPage = lazyPage(() => import('./reports/JournalsPages'), 'CashFlowPage');
+const CashJournalPage = lazyPage(() => import('./reports/JournalsPages'), 'CashJournalPage');
+const PurchaseJournalPage = lazyPage(() => import('./reports/JournalsPages'), 'PurchaseJournalPage');
+const SalesJournalPage = lazyPage(() => import('./reports/JournalsPages'), 'SalesJournalPage');
+const VoucherListingPage = lazyPage(() => import('./reports/JournalsPages'), 'VoucherListingPage');
+const PartnerBalancesPage = lazyPage(() => import('./reports/PartnerBalancesPage'), 'PartnerBalancesPage');
+const CashBalancesPage = lazyPage(() => import('./reports/SummaryPages'), 'CashBalancesPage');
+const PostingSummaryPage = lazyPage(() => import('./reports/SummaryPages'), 'PostingSummaryPage');
+const TaxSummaryPage = lazyPage(() => import('./reports/SummaryPages'), 'TaxSummaryPage');
+const TrialBalancePage = lazyPage(() => import('./reports/TrialBalancePage'), 'TrialBalancePage');
+const RequirementsPage = lazyPage(() => import('./requirements/RequirementsPage'), 'RequirementsPage');
 
 export const keToanRoutes = (
   <>

@@ -8,6 +8,7 @@ import { BangChietKhauMa } from './BangChietKhauMa';
 import { BangQuaTang } from './BangQuaTang';
 import { BranchPicker } from '@/components/filters';
 import { tenChiNhanh } from '../du-lieu';
+import { Button } from '@/components/ui';
 
 const branchName = (c: string) => tenChiNhanh.get(c) ?? c;
 
@@ -75,8 +76,8 @@ function Rows<T extends R>({ rows, onChange, cols, empty }: { rows: T[]; onChang
     <table className="mh-mini" style={{ width: 'auto' }}>
       <thead><tr>{cols.map((c) => <th key={c.head}>{c.head}</th>)}<th /></tr></thead>
       <tbody>
-        {rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c.head}>{c.cell(r, (p) => onChange(rows.map((x, j) => (j === i ? { ...x, ...p } : x))))}</td>)}<td><button type="button" className="btn btn-xs" onClick={() => onChange(rows.filter((_, j) => j !== i))}>×</button></td></tr>)}
-        <tr><td colSpan={cols.length + 1}><button type="button" className="btn btn-xs" onClick={() => onChange([...rows, { ...empty }])}>+ Thêm dòng</button></td></tr>
+        {rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c.head}>{c.cell(r, (p) => onChange(rows.map((x, j) => (j === i ? { ...x, ...p } : x))))}</td>)}<td><Button type="button" size="xs" onClick={() => onChange(rows.filter((_, j) => j !== i))}>×</Button></td></tr>)}
+        <tr><td colSpan={cols.length + 1}><Button type="button" size="xs" onClick={() => onChange([...rows, { ...empty }])}>+ Thêm dòng</Button></td></tr>
       </tbody>
     </table>
   );

@@ -14,7 +14,7 @@ import { date as fmtDate, money, today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Loading, Modal, Alert, Button, Field, Card } from '@/components/ui';
 import { useBranches, BranchPicker } from '@/components/filters';
 import { useTenant } from '../../../features/system/TenantPage';
 import { readAuthorityExcel, readAuthorityXml } from './authorityImport';
@@ -132,17 +132,17 @@ export function AuthorityInvoicesPage() {
   return (
     <>
       <PageHeader title="Hoá đơn từ cơ quan thuế" code="THUE01" subtitle="Nhập hoá đơn tải từ cổng hoá đơn điện tử, đối chiếu với sổ hoá đơn, chuyển hoá đơn chưa có thành chứng từ nguồn" helpKey="hoa-don-co-quan-thue" />
-      {msg && <div className="alert alert-ok" style={{ marginBottom: 12 }}>{msg}</div>}
+      {msg && <Alert tone="ok" style={{ marginBottom: 12 }}>{msg}</Alert>}
       <FilterLayout
         filters={
           <>
-            <div className="field"><label>Hoá đơn</label>
-              <select className="select input" value={direction} onChange={(e) => { setDirection(e.target.value as 'input' | 'output'); setPicked(new Set()); }}>
-                <option value="input">Mua vào</option><option value="output">Bán ra</option>
-              </select>
-            </div>
-            <div className="field"><label>Từ ngày</label><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-            <div className="field"><label>Đến ngày</label><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+            <Field label="Hoá đơn">
+                                    <select className="select input" value={direction} onChange={(e) => { setDirection(e.target.value as 'input' | 'output'); setPicked(new Set()); }}>
+                                      <option value="input">Mua vào</option><option value="output">Bán ra</option>
+                                    </select>
+                                  </Field>
+            <Field label="Từ ngày"><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+            <Field label="Đến ngày"><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
             {editable && (
               <div className="row" style={{ gap: 8, alignSelf: 'flex-end', flexWrap: 'wrap' }}>
                 <label className="btn" title="Tệp tải bằng nút Xuất excel ở màn tra cứu hoá đơn của cổng; chiều mua vào / bán ra theo ô Hoá đơn">
@@ -153,42 +153,42 @@ export function AuthorityInvoicesPage() {
                   <FileCode2 size={16} /> Nhập XML hoá đơn
                   <input type="file" accept=".xml" multiple style={{ display: 'none' }} onChange={(e) => { void onXml(e.target.files); e.target.value = ''; }} />
                 </label>
-                <button className="btn" disabled={del.isPending || !s?.portal} onClick={() => window.confirm(`Xoá ${s?.portal} hoá đơn ${direction === 'input' ? 'mua vào' : 'bán ra'} đã nhập từ cổng trong khoảng ngày này? (Không ảnh hưởng sổ.)`) && del.mutate()}>
-                  <Trash2 size={16} /> Xoá dữ liệu cổng
-                </button>
+                <Button disabled={del.isPending || !s?.portal} onClick={() => window.confirm(`Xoá ${s?.portal} hoá đơn ${direction === 'input' ? 'mua vào' : 'bán ra'} đã nhập từ cổng trong khoảng ngày này? (Không ảnh hưởng sổ.)`) && del.mutate()}>
+                                                <Trash2 size={16} /> Xoá dữ liệu cổng
+                                              </Button>
               </div>
             )}
           </>
         }
       >
-        <div className="card">
-          <div style={{ padding: '0 16px 16px' }}>
-            <ErrorBox error={readErr ?? (q.error ? errorText(q.error) : toRef.error ? errorText(toRef.error) : del.error ? errorText(del.error) : null)} />
-            {s && (
-              <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-                {chip('', `Tất cả (cổng ${s.portal}, sổ ${s.books})`)}
-                {chip('matched', 'Khớp', s.matched)}
-                {chip('amount_mismatch', 'Lệch tiền', s.amountMismatch)}
-                {chip('status_mismatch', 'Trên cổng đã huỷ / thay thế', s.statusMismatch)}
-                {chip('missing_in_books', 'Chưa có trong sổ', s.missingInBooks)}
-                {chip('missing_on_portal', 'Không có trên cổng', s.missingOnPortal)}
-              </div>
-            )}
-            {s && s.portal === 0 && <div className="muted" style={{ marginBottom: 8 }}>Chưa nhập hoá đơn nào từ cổng trong khoảng ngày này: mọi hoá đơn trong sổ hiện là "Không có trên cổng".</div>}
-            {editable && picked.size > 0 && (
-              <div className="row" style={{ gap: 8, marginBottom: 10, alignItems: 'flex-end' }}>
-                <div className="field"><label>Chi nhánh nhận</label>
-                  <BranchPicker activeOnly value={branchCode || branches?.find((b) => b.isActive)?.code || ''} onChange={setBranchCode} />
-                </div>
-                <button className="btn btn-primary" disabled={toRef.isPending} onClick={() => toRef.mutate()}>Chuyển {picked.size} hoá đơn thành chứng từ nguồn</button>
-              </div>
-            )}
-            {q.isLoading ? <Loading /> : (
-              <DataGrid storageKey="hd01" rows={rows} rowKey={(r) => r.key} columns={columns} exportName={`doi-chieu-hoa-don-${direction}-${from}-${to}`}
-                exportTitle={`Đối chiếu hoá đơn ${direction === 'input' ? 'mua vào' : 'bán ra'} với cổng hoá đơn điện tử từ ${fmtDate(from)} đến ${fmtDate(to)}`} />
-            )}
-          </div>
-        </div>
+        <Card>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <ErrorBox error={readErr ?? (q.error ? errorText(q.error) : toRef.error ? errorText(toRef.error) : del.error ? errorText(del.error) : null)} />
+                          {s && (
+                            <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+                              {chip('', `Tất cả (cổng ${s.portal}, sổ ${s.books})`)}
+                              {chip('matched', 'Khớp', s.matched)}
+                              {chip('amount_mismatch', 'Lệch tiền', s.amountMismatch)}
+                              {chip('status_mismatch', 'Trên cổng đã huỷ / thay thế', s.statusMismatch)}
+                              {chip('missing_in_books', 'Chưa có trong sổ', s.missingInBooks)}
+                              {chip('missing_on_portal', 'Không có trên cổng', s.missingOnPortal)}
+                            </div>
+                          )}
+                          {s && s.portal === 0 && <div className="muted" style={{ marginBottom: 8 }}>Chưa nhập hoá đơn nào từ cổng trong khoảng ngày này: mọi hoá đơn trong sổ hiện là "Không có trên cổng".</div>}
+                          {editable && picked.size > 0 && (
+                            <div className="row" style={{ gap: 8, marginBottom: 10, alignItems: 'flex-end' }}>
+                              <Field label="Chi nhánh nhận">
+                                                              <BranchPicker activeOnly value={branchCode || branches?.find((b) => b.isActive)?.code || ''} onChange={setBranchCode} />
+                                                            </Field>
+                              <Button variant="primary" disabled={toRef.isPending} onClick={() => toRef.mutate()}>Chuyển {picked.size} hoá đơn thành chứng từ nguồn</Button>
+                            </div>
+                          )}
+                          {q.isLoading ? <Loading /> : (
+                            <DataGrid storageKey="hd01" rows={rows} rowKey={(r) => r.key} columns={columns} exportName={`doi-chieu-hoa-don-${direction}-${from}-${to}`}
+                              exportTitle={`Đối chiếu hoá đơn ${direction === 'input' ? 'mua vào' : 'bán ra'} với cổng hoá đơn điện tử từ ${fmtDate(from)} đến ${fmtDate(to)}`} />
+                          )}
+                        </div>
+                      </Card>
       </FilterLayout>
       {pending && <PreviewDialog list={pending} pending={importMut.isPending} error={importMut.error ? errorText(importMut.error) : null} onClose={() => setPending(null)} onOk={() => importMut.mutate(pending)} />}
     </>
@@ -201,7 +201,7 @@ function PreviewDialog({ list, pending, error, onClose, onOk }: { list: Pending[
   const unknown = [...new Set(list.flatMap((p) => p.unknownColumns))];
   return (
     <Modal title={`Nhập hoá đơn từ ${list[0]!.fileName}`} onClose={onClose} wide
-      footer={<><button className="btn" onClick={onClose}>Huỷ</button><button className="btn btn-primary" disabled={pending || !total} onClick={onOk}>Nhập {total} hoá đơn</button></>}>
+      footer={<><Button onClick={onClose}>Huỷ</Button><Button variant="primary" disabled={pending || !total} onClick={onOk}>Nhập {total} hoá đơn</Button></>}>
       <div className="full">
         {list.filter((p) => p.invoices.length).map((p) => (
           <div key={p.direction} style={{ marginBottom: 8 }}>
@@ -209,11 +209,11 @@ function PreviewDialog({ list, pending, error, onClose, onOk }: { list: Pending[
             {p.invoices.length > 0 && <span className="muted"> · từ {fmtDate(p.invoices.map((x) => x.invoiceDate).sort()[0]!)} đến {fmtDate(p.invoices.map((x) => x.invoiceDate).sort().at(-1)!)}</span>}
           </div>
         ))}
-        {!total && <div className="alert alert-bad">Không đọc được hoá đơn nào trong tệp.</div>}
-        {problems.length > 0 && <div className="alert alert-warn"><b>Bỏ qua:</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{problems.slice(0, 20).map((x) => <li key={x}>{x}</li>)}</ul>{problems.length > 20 && `… và ${problems.length - 20} dòng khác`}</div>}
+        {!total && <Alert tone="bad">Không đọc được hoá đơn nào trong tệp.</Alert>}
+        {problems.length > 0 && <Alert tone="warn"><b>Bỏ qua:</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{problems.slice(0, 20).map((x) => <li key={x}>{x}</li>)}</ul>{problems.length > 20 && `… và ${problems.length - 20} dòng khác`}</Alert>}
         {unknown.length > 0 && <div className="muted">Cột không dùng: {unknown.join(', ')}</div>}
         <div className="muted" style={{ marginTop: 6 }}>Hoá đơn đã nhập trước (cùng người bán, ký hiệu, số) được cập nhật theo tệp mới. Dữ liệu cổng chỉ để đối chiếu, không ghi sổ.</div>
-        {error && <div className="alert alert-bad">{error}</div>}
+        {error && <Alert tone="bad">{error}</Alert>}
       </div>
     </Modal>
   );

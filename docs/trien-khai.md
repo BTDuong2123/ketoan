@@ -33,10 +33,11 @@ Sửa các dòng sau trong `.env`:
 | `JWT_SECRET` | Chuỗi ngẫu nhiên, lấy bằng `openssl rand -hex 32` | Bắt buộc. Đổi chuỗi này thì mọi người phải đăng nhập lại |
 | `DB_PASSWORD` | Mật khẩu mạnh, lấy bằng `openssl rand -hex 16` | Đặt **trước** lần chạy đầu; đổi sau phải đổi cả trong PostgreSQL |
 | `WEB_BIND` | `127.0.0.1` | Chỉ cho aaPanel và các phần mềm cùng máy gọi vào, không mở cổng 8088 ra Internet |
+| `TRUST_PROXY` | `2` | Số lớp proxy phía trước API (aaPanel + web trong Docker), để giới hạn đăng nhập sai tính theo đúng máy người dùng. Không có aaPanel thì để `1` |
 | `WEB_PORT` | `8088` (đổi nếu cổng đã có phần mềm khác dùng) | Kiểm tra bằng `ss -ltnp \| grep 8088` |
 | `CORS_ORIGINS` | `https://ketoan.tencongty.vn` | Đúng địa chỉ người dùng sẽ mở |
 | `SEED_TENANT_CODE`, `SEED_TENANT_NAME` | Mã và tên đơn vị thật | Ví dụ `congty`, tên công ty. Không dùng `demo` cho dữ liệu thật |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Email và mật khẩu quản trị | Đăng nhập xong đổi mật khẩu ngay |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Email và mật khẩu quản trị | Để trống thì hệ thống tự sinh mật khẩu ngẫu nhiên, chỉ hiện một lần trong nhật ký khởi động (`docker compose logs api`). Đăng nhập xong đổi mật khẩu ngay |
 | `SEED_API_KEY` | Chuỗi bắt đầu bằng `kt_`, ví dụ `kt_` + `openssl rand -hex 24` | Khoá để hệ thống bán hàng gửi chứng từ |
 
 Chạy:

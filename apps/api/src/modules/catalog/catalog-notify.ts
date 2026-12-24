@@ -9,6 +9,7 @@
  * - Báo lỗi / hệ thống bán hàng không trả lời: chỉ ghi log. Bên đó vẫn tự kéo theo lịch (5 phút), không mất thay đổi.
  * - Sổ thuế (BOOK_MODE=tax) không làm chuẩn danh mục → không báo.
  */
+import { safeFetch } from '../../core/security/outbound.js';
 import { env } from '../../config/env.js';
 import { primaryConnection } from '../connections/connection.service.js';
 
@@ -39,7 +40,7 @@ async function send(tenantId: string): Promise<void> {
   if (!/\/pending\/?$/.test(u.pathname)) return;
   u.pathname = u.pathname.replace(/\/pending\/?$/, '/catalog-changed');
   u.search = '';
-  const res = await fetch(u, {
+  const res = await safeFetch(u, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) },
     body: JSON.stringify({ at: new Date().toISOString() }),

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, FileDown } from 'lucide-react';
+import { Badge, Button } from '@/components/ui';
 
 export interface GuideColumn { name: string; required?: boolean; aliases?: string; example: string | number; note: string }
 
@@ -20,14 +21,14 @@ export function ExcelGuide({ columns, file, sheet = 'Mau', defaultOpen = true }:
   return (
     <div className="mh-guide-box">
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-        <button type="button" className="btn btn-xs btn-ghost" onClick={() => setOpen((x) => !x)}>{open ? <ChevronDown size={13} /> : <ChevronRight size={13} />} Hướng dẫn các cột ({columns.filter((c) => c.required).length} bắt buộc, {columns.length} cột)</button>
-        <button type="button" className="btn btn-xs" onClick={() => void template()}><FileDown size={13} /> Tải file mẫu</button>
+        <Button type="button" variant="ghost" size="xs" onClick={() => setOpen((x) => !x)}>{open ? <ChevronDown size={13} /> : <ChevronRight size={13} />} Hướng dẫn các cột ({columns.filter((c) => c.required).length} bắt buộc, {columns.length} cột)</Button>
+        <Button type="button" size="xs" onClick={() => void template()}><FileDown size={13} /> Tải file mẫu</Button>
         <span className="muted" style={{ fontSize: 12 }}>Phần mềm nhận cột theo tên tiêu đề (không phân biệt hoa thường, có dấu / không dấu), thứ tự cột tuỳ ý, cột khác bỏ qua.</span>
       </div>
       {open && (
         <table className="mh-mini" style={{ marginTop: 6 }}>
           <thead><tr><th>Cột</th><th>Bắt buộc</th><th>Tên khác được nhận</th><th>Ví dụ</th><th>Ý nghĩa</th></tr></thead>
-          <tbody>{columns.map((c) => <tr key={c.name}><td><b>{c.name}</b></td><td>{c.required ? <span className="badge badge-bad">bắt buộc</span> : <span className="muted">không</span>}</td><td className="muted" style={{ fontSize: 12 }}>{c.aliases ?? ''}</td><td className="mono">{String(c.example)}</td><td style={{ fontSize: 12.5 }}>{c.note}</td></tr>)}</tbody>
+          <tbody>{columns.map((c) => <tr key={c.name}><td><b>{c.name}</b></td><td>{c.required ? <Badge tone="bad">bắt buộc</Badge> : <span className="muted">không</span>}</td><td className="muted" style={{ fontSize: 12 }}>{c.aliases ?? ''}</td><td className="mono">{String(c.example)}</td><td style={{ fontSize: 12.5 }}>{c.note}</td></tr>)}</tbody>
         </table>
       )}
     </div>

@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { BarChart3 } from 'lucide-react';
 import { useAuth, inFrame, askParentLogin } from '@/lib/auth';
 import { api, errorText } from '@/lib/api';
+import { Field, Button, Alert } from '@/components/ui';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -48,42 +49,37 @@ export function LoginPage() {
 
   return (
     <div className="login-wrap">
-      <form className="login-card" onSubmit={submit}>
-        <div className="row">
-          <span className="brand-logo" style={{ background: '#123a5e', width: 38, height: 38, borderRadius: 9, display: 'grid', placeItems: 'center' }}>
-            <BarChart3 size={20} color="#7cc4f2" />
-          </span>
-          <div>
-            <h1>Đăng nhập ERP</h1>
-            <div className="muted" style={{ fontSize: 13 }}>Sổ cái, chứng từ, báo cáo thuế</div>
-          </div>
+      <aside className="login-side">
+        <div className="login-brand"><span><BarChart3 size={20} /></span> ERP Kế toán</div>
+        <div>
+          <h2>Sổ sách, kho và công nợ ở cùng một chỗ</h2>
+          <p>Lập chứng từ một lần, sổ cái, tồn kho, công nợ và báo cáo thuế tự cập nhật theo.</p>
         </div>
-        <div className="field">
-          <label>Mã đơn vị</label>
-          <input className="input" value={tenantCode} onChange={(e) => setTenant(e.target.value)} required autoComplete="organization" />
-        </div>
-        <div className="field">
-          <label>Email</label>
-          <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
-        </div>
-        <div className="field">
-          <label>Mật khẩu</label>
-          <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
-        </div>
-        {error && <div className="alert alert-bad">{error}</div>}
-        <button className="btn btn-primary" style={{ justifyContent: 'center', height: 38 }} disabled={busy || redirecting}>
-          {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
-        </button>
-        {(ssoUrl || inFrame) && (
-          <>
-            <div className="muted" style={{ textAlign: 'center', fontSize: 12 }}>— hoặc —</div>
-            <button type="button" className="btn" style={{ justifyContent: 'center', height: 38 }} disabled={busy || redirecting || inFrame} onClick={loginByAdmin}
-              title="Dùng tài khoản trang quản trị bán hàng: đang đăng nhập bên đó thì vào luôn; quyền theo phân quyền ở trang quản trị">
-              {inFrame || redirecting ? 'Đang chuyển sang trang quản trị…' : 'Đăng nhập bằng tài khoản trang quản trị'}
-            </button>
-          </>
-        )}
-      </form>
+      </aside>
+      <main className="login-main">
+        <form className="login-card" onSubmit={submit}>
+          <h1>Đăng nhập</h1>
+          <Field label="Mã đơn vị">
+            <input className="input" value={tenantCode} onChange={(e) => setTenant(e.target.value)} required autoComplete="organization" />
+          </Field>
+          <Field label="Email">
+            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus />
+          </Field>
+          <Field label="Mật khẩu">
+            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+          </Field>
+          {error && <Alert tone="bad" role="alert">{error}</Alert>}
+          <Button variant="primary" className="btn-block" disabled={busy || redirecting}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
+          {(ssoUrl || inFrame) && (
+            <>
+              <div className="login-or">hoặc</div>
+              <Button type="button" className="btn-block" disabled={busy || redirecting || inFrame} onClick={loginByAdmin} title="Dùng tài khoản trang quản trị bán hàng: đang đăng nhập bên đó thì vào luôn; quyền theo phân quyền ở trang quản trị">
+                                          {inFrame || redirecting ? 'Đang chuyển sang trang quản trị…' : 'Đăng nhập bằng tài khoản trang quản trị'}
+                                        </Button>
+            </>
+          )}
+        </form>
+      </main>
     </div>
   );
 }

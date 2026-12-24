@@ -20,7 +20,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   r.post('/api/v1/auth/login', {
     config: { public: true },
     schema: { tags: ['Đăng nhập'], summary: 'Đăng nhập, nhận token', body: loginBodySchema, security: [] },
-    handler: async (req) => ok(await authService.login(req.body)),
+    handler: async (req) => ok(await authService.login(req.body, req.ip)),
   });
 
   r.get('/api/v1/auth/wp-sso', {

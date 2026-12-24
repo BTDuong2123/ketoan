@@ -1,0 +1,84 @@
+/* Khung trang: [thanh phân hệ][menu chức năng][thanh trên + nội dung]. Bề rộng menu: biến --nav-w do AppLayout đặt. */
+.shell { display: grid; grid-template-columns: var(--rail-w) var(--nav-w, 0px) minmax(0, 1fr); align-items: start; }
+.shell.embed { display: block; }
+.shell-main { min-width: 0; }
+
+/* Cột trái đứng yên khi cuộn */
+.rail, .sidenav { position: sticky; top: var(--env-h); height: calc(100vh - var(--env-h)); }
+
+.topbar {
+  position: sticky;
+  top: var(--env-h);
+  z-index: 50;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--ctl);
+  height: var(--ctl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--line-soft); color: var(--ink-900); }
+
+/* Trang */
+.page { padding: 12px 16px 24px; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.page-title { display: flex; align-items: center; gap: 10px; }
+.page-title h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+.page-title .code { padding: 1px 7px; border-radius: 5px; background: var(--line-soft); color: var(--ink-500); font-family: var(--mono); font-size: 12px; }
+.page-sub { margin-top: 2px; color: var(--ink-500); font-size: 13px; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Bản thử (ENV_LABEL): dải nhắc trên cùng */
+.env-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: var(--env-h);
+  padding: 0 8px;
+  overflow: hidden;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: var(--env-h);
+  text-align: center;
+}
+
+/* Màn rộng: khung vừa đúng màn hình, chỉ thân thẻ cuộn (bảng tự có thanh cuộn ngang riêng). */
+@media screen and (min-width: 901px) {
+  html, body { overflow-x: clip; }
+  .page { height: calc(100vh - var(--topbar-h) - var(--env-h)); display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+  .shell.embed .page { height: calc(100vh - var(--env-h)); }
+}
+@media (max-width: 900px) {
+  .shell { display: block; }
+  .rail, .sidenav, .pinbar { display: none !important; }
+  .topbar { gap: 6px; padding: 0 8px; }
+  .page { padding: 10px 8px 24px; }
+  .page-header { flex-wrap: wrap; gap: 8px; }
+  .page-actions { width: 100%; }
+}
+@media print {
+  .rail, .sidenav, .topbar, .page-actions { display: none !important; }
+  .shell { display: block; }
+  .page { padding: 0; }
+  .page-header { display: block; text-align: center; margin-bottom: 8px; }
+  .page-title { justify-content: center; }
+  .page-title h1 { font-size: 16px; text-transform: uppercase; }
+  .page-title .code { display: none; }
+}

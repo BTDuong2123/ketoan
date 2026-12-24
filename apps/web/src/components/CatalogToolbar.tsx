@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { FileSpreadsheet, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import { openNextInEdit } from '@/components/ui';
+import { openNextInEdit, Button } from '@/components/ui';
 
 export function CatalogToolbar({ onAdd, onEdit, onDelete, onRefresh, onExport, canWrite, hasSelection, busy, extra }: {
   onAdd?: () => void;
@@ -49,11 +49,11 @@ export function CatalogToolbar({ onAdd, onEdit, onDelete, onRefresh, onExport, c
 
   return (
     <div className="catalog-toolbar" ref={ref}>
-      {onAdd && <button className="btn btn-sm" disabled={!canWrite} onClick={onAdd} title="Thêm (Ctrl+N)"><Plus size={14} /> Thêm</button>}
-      {onEdit && <button className="btn btn-sm" disabled={!canWrite || !hasSelection} onClick={() => { openNextInEdit(); onEdit(); }} title="Sửa dòng đang chọn (Ctrl+E) — mở thẳng chế độ sửa; bấm đúp dòng để xem"><Pencil size={14} /> Sửa</button>}
-      {onDelete && <button className="btn btn-sm" disabled={!canWrite || !hasSelection || busy} onClick={onDelete} title="Xoá dòng đang chọn (Ctrl+Delete)"><Trash2 size={14} /> Xoá</button>}
-      {onRefresh && <button className="btn btn-sm" disabled={loading} onClick={() => void refresh()} title="Nạp lại dữ liệu mới nhất từ máy chủ (F5)"><RefreshCw size={14} className={loading ? 'spin' : undefined} /> {loading ? 'Đang nạp…' : 'Nạp'}</button>}
-      {onExport && <button className="btn btn-sm" onClick={onExport} title="Xuất Excel (Ctrl+F8)"><FileSpreadsheet size={14} /> Xuất</button>}
+      {onAdd && <Button size="sm" disabled={!canWrite} onClick={onAdd} title="Thêm (Ctrl+N)"><Plus size={14} /> Thêm</Button>}
+      {onEdit && <Button size="sm" disabled={!canWrite || !hasSelection} onClick={() => { openNextInEdit(); onEdit(); }} title="Sửa dòng đang chọn (Ctrl+E) — mở thẳng chế độ sửa; bấm đúp dòng để xem"><Pencil size={14} /> Sửa</Button>}
+      {onDelete && <Button size="sm" disabled={!canWrite || !hasSelection || busy} onClick={onDelete} title="Xoá dòng đang chọn (Ctrl+Delete)"><Trash2 size={14} /> Xoá</Button>}
+      {onRefresh && <Button size="sm" disabled={loading} onClick={() => void refresh()} title="Nạp lại dữ liệu mới nhất từ máy chủ (F5)"><RefreshCw size={14} className={loading ? 'spin' : undefined} /> {loading ? 'Đang nạp…' : 'Nạp'}</Button>}
+      {onExport && <Button size="sm" onClick={onExport} title="Xuất Excel (Ctrl+F8)"><FileSpreadsheet size={14} /> Xuất</Button>}
       {loadedAt && !loading && <span className="refresh-note">Đã nạp lúc {loadedAt}</span>}
       {extra}
     </div>

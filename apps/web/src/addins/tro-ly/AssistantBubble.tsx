@@ -12,6 +12,7 @@ import { Bot, Send, X } from 'lucide-react';
 import type { MenuItem } from '@ketoan/contracts';
 import { HelpDrawer } from '@/components/HelpDrawer';
 import { FAQ, safeMarkdown, screensByCode, searchFaq, searchGuides, searchScreens, trainedFaq, useTraining } from './knowledge';
+import { Button } from '@/components/ui';
 
 interface Reply { faq: { q: string; a: string }[]; screens: { label: string; path: string; code?: string; group: string }[]; guides: { key: string; title: string }[] }
 interface Msg { from: 'user' | 'bot'; text: string; reply?: Reply }
@@ -38,9 +39,9 @@ export function TroLyDock() {
   const isDocked = useDocked();
   if (!isDocked) return null;
   return (
-    <button type="button" className="btn btn-sm btn-ghost troly-dock" onClick={() => window.dispatchEvent(new Event('troly:open'))} title="Trợ lý ERP — bấm để mở (robot đang thu gọn lên thanh trên)">
-      <Bot size={18} /><span className="troly-fab-dot" />
-    </button>
+    <Button type="button" variant="ghost" size="sm" className="troly-dock" onClick={() => window.dispatchEvent(new Event('troly:open'))} title="Trợ lý ERP — bấm để mở (robot đang thu gọn lên thanh trên)">
+            <Bot size={18} /><span className="troly-fab-dot" />
+          </Button>
   );
 }
 

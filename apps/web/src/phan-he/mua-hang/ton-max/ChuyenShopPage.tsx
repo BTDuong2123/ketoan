@@ -11,7 +11,7 @@ import { FileSpreadsheet, Send } from 'lucide-react';
 import { TRANSFER_MODES } from '@ketoan/contracts/mua-hang';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Loading, Modal, Button, Alert, Card } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { monthStart, today } from '../du-lieu';
 import { num, qtyFmt, stockApi, useHierarchy, type TransferRequest, type TransferSuggestLine } from './api';
@@ -28,14 +28,14 @@ export function ChuyenShopPage() {
   return (
     <>
       <PageHeader title="Chuyển hàng xuống shop" code="MH19" helpKey="mua-hang-chuyen-shop" subtitle="Tự tính shop nào thiếu bao nhiêu so với tồn max (trừ hàng đang đi đường), làm tròn theo thùng, không vượt tồn kho — chốt thành đề nghị cho kho lên phiếu chuyển" />
-      <div className="card">
-        <ChuaPhanCap branches={h.data?.branches} />
-        <div className="tm-bar">
-          <ChonChiNhanhCha value={parent} onChange={setParent} />
-          <div className="tm-sign"><button className={tab === 'suggest' ? 'on' : ''} onClick={() => setTab('suggest')}>Đề xuất chuyển</button><button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>Đề nghị đã chốt</button></div>
-        </div>
-        {parent && (tab === 'suggest' ? <DeXuat parent={parent} onDone={() => setTab('list')} /> : <DaChot parent={parent} />)}
-      </div>
+      <Card>
+                  <ChuaPhanCap branches={h.data?.branches} />
+                  <div className="tm-bar">
+                    <ChonChiNhanhCha value={parent} onChange={setParent} />
+                    <div className="tm-sign"><button className={tab === 'suggest' ? 'on' : ''} onClick={() => setTab('suggest')}>Đề xuất chuyển</button><button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>Đề nghị đã chốt</button></div>
+                  </div>
+                  {parent && (tab === 'suggest' ? <DeXuat parent={parent} onDone={() => setTab('list')} /> : <DaChot parent={parent} />)}
+                </Card>
     </>
   );
 }
@@ -97,8 +97,8 @@ function DeXuat({ parent, onDone }: { parent: string; onDone: () => void }) {
           </select></label>
         <span className="muted" style={{ fontSize: 12 }}>Tự động: thiếu từ {Math.round((q.data?.threshold ?? 0.5) * 100)}% thùng trở lên thì lên nguyên thùng (đổi ở Công thức đặt hàng).</span>
         <span className="grow" />
-        <button className="btn btn-sm" onClick={() => exportRef.current?.()}><FileSpreadsheet size={14} /> Xuất Excel</button>
-        <button className="btn btn-primary" disabled={!picked.length || busy} onClick={() => void commit()}><Send size={14} /> Chốt đề nghị ({shops.size} shop · {picked.length} dòng)</button>
+        <Button size="sm" onClick={() => exportRef.current?.()}><FileSpreadsheet size={14} /> Xuất Excel</Button>
+        <Button variant="primary" disabled={!picked.length || busy} onClick={() => void commit()}><Send size={14} /> Chốt đề nghị ({shops.size} shop · {picked.length} dòng)</Button>
       </div>
       <div className="tm-stats">
         <KhoiSo label="Shop cần chia hàng" value={new Set(lines.map((l) => l.shopCode)).size} tone="green" />
@@ -152,14 +152,14 @@ function DaChot({ parent }: { parent: string }) {
         <select className="select input" value={status} onChange={(e) => setStatus(e.target.value)}><option value="open">Chờ lên phiếu</option><option value="done">Đã lên phiếu</option><option value="cancelled">Đã huỷ</option><option value="">Tất cả</option></select>
         <span className="muted" style={{ fontSize: 12 }}>Kho / POS đọc danh sách này qua API <code>GET /api/v1/stock/transfer-requests?status=open</code>.</span>
       </div>
-      {err && <div className="alert alert-bad" style={{ margin: '0 12px 8px' }}>{err}</div>}
+      {err && <Alert tone="bad" style={{ margin: '0 12px 8px' }}>{err}</Alert>}
       {q.isLoading ? <Loading /> : <DataGrid rows={q.data ?? []} columns={cols} rowKey={(r) => r.id} storageKey="chuyen-shop-da-chot" onRowClick={setOpen} exportName={`de-nghi-chuyen-${parent}`} emptyText="Chưa có đề nghị nào trong khoảng ngày này." />}
       {open && <Modal wide title={`Đề nghị chuyển ${open.code} → ${open.toBranch} ${open.toName}`} onClose={() => setOpen(null)} footer={<>
-        {open.status === 'open' && <button className="btn btn-danger" style={{ marginRight: 'auto' }} onClick={() => void act(open, 'cancel')}>Huỷ đề nghị</button>}
-        {open.status !== 'open' && <button className="btn" style={{ marginRight: 'auto' }} onClick={() => void act(open, 'reopen')}>Mở lại</button>}
-        <button className="btn" onClick={() => void exportOne(open)}><FileSpreadsheet size={14} /> Xuất Excel</button>
-        {open.status === 'open' && <button className="btn btn-primary" onClick={() => void act(open, 'done')}>Đã lên phiếu chuyển</button>}
-        <button className="btn" onClick={() => setOpen(null)}>Đóng</button></>}>
+        {open.status === 'open' && <Button variant="danger" style={{ marginRight: 'auto' }} onClick={() => void act(open, 'cancel')}>Huỷ đề nghị</Button>}
+        {open.status !== 'open' && <Button style={{ marginRight: 'auto' }} onClick={() => void act(open, 'reopen')}>Mở lại</Button>}
+        <Button onClick={() => void exportOne(open)}><FileSpreadsheet size={14} /> Xuất Excel</Button>
+        {open.status === 'open' && <Button variant="primary" onClick={() => void act(open, 'done')}>Đã lên phiếu chuyển</Button>}
+        <Button onClick={() => setOpen(null)}>Đóng</Button></>}>
         <div className="full muted" style={{ fontSize: 12.5 }}>Từ {open.fromBranch} {open.fromName} (kho {open.fromWarehouse}) · chốt bởi {open.createdBy} lúc {new Date(open.createdAt).toLocaleString('vi-VN')}{open.doneBy ? ` · ${STATUS[open.status].toLowerCase()} bởi ${open.doneBy}` : ''}</div>
         <div className="full"><table className="mh-mini"><thead><tr><th>#</th><th>Mã</th><th>Tên hàng</th><th className="num">SL</th><th>ĐVT</th><th>Quy đổi</th></tr></thead><tbody>
           {open.lines.map((l, i) => <tr key={l.sku}><td>{i + 1}</td><td className="mono">{l.sku}</td><td>{l.name}</td><td className="num">{qtyFmt(l.qty)}</td><td>{l.unit}</td><td>{l.pack ? `${Math.floor(l.qty / l.pack)} ${l.packUnit}${l.qty % l.pack ? ` + ${l.qty % l.pack}` : ''}` : ''}</td></tr>)}

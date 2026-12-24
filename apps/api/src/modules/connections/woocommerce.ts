@@ -7,6 +7,7 @@
  *     để kế toán thấy rõ "Hình thức thanh toán … chưa khai báo").
  *   - Đơn huỷ / hoàn tiền / thất bại không kéo về. Hoàn tiền một phần chưa hỗ trợ (lập phiếu kế toán).
  */
+import { safeFetch } from '../../core/security/outbound.js';
 import type { Connection, IngestDocument } from '@ketoan/contracts';
 
 interface WooLine { id: number; sku?: string; name?: string; product_id?: number; quantity?: number; total?: string; total_tax?: string; subtotal?: string }
@@ -67,7 +68,7 @@ export async function fetchWooPage(c: Connection, from: string, to: string, page
   u.searchParams.set('orderby', 'id');
   u.searchParams.set('order', 'asc');
   const auth = Buffer.from(`${c.apiKey}:${c.apiSecret}`).toString('base64');
-  const res = await fetch(u, { headers: { authorization: `Basic ${auth}`, accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+  const res = await safeFetch(u, { headers: { authorization: `Basic ${auth}`, accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`WooCommerce trả lỗi ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const orders = (await res.json()) as WooOrder[];
   const pages = Number(res.headers.get('x-wp-totalpages') ?? 1);

@@ -45,11 +45,11 @@ export function MenuSearch({ items }: { items: MenuItem[] }) {
 
   return (
     <label className="menu-search" title="Tìm chức năng theo mã hoặc tên (Ctrl+K)">
-      <Search size={14} />
+      <Search size={16} />
       <input
         ref={input}
         value={text}
-        placeholder="Tìm chức năng (Ctrl+K)"
+        placeholder="Tìm chức năng"
         aria-label="Tìm chức năng theo mã hoặc tên"
         // Trình duyệt hay tự điền (tên đăng nhập đã lưu…) vào ô đầu trang lúc tải → tắt tự điền, và chỉ mở danh sách khi
         // người dùng đang đứng trong ô (chữ do trình duyệt điền lúc chưa bấm vào ô thì bỏ qua).
@@ -64,6 +64,7 @@ export function MenuSearch({ items }: { items: MenuItem[] }) {
           if (e.key === 'Escape') { setText(''); setOpen(false); }
         }}
       />
+      <kbd>Ctrl K</kbd>
       {open && text.trim() && document.activeElement === input.current && (
         <div className="menu-search-drop">
           {hits.length === 0 && <div className="none">Không thấy chức năng nào</div>}

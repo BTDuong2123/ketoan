@@ -22,6 +22,7 @@ export const Errors = {
   forbidden: (message = 'Bạn không có quyền truy cập chức năng này!') => new AppError(ERROR_CODES.FORBIDDEN, message, 403),
   notFound: (what: string) => new AppError(ERROR_CODES.NOT_FOUND, `Không tìm thấy ${what}`, 404),
   conflict: (message: string, details?: unknown) => new AppError(ERROR_CODES.CONFLICT, message, 409, details),
+  tooManyRequests: (message: string) => new AppError(ERROR_CODES.TOO_MANY_REQUESTS, message, 429),
   periodLocked: (message = 'Kỳ kế toán đã được khóa. Bạn cần mở khóa trước khi thêm/sửa/xóa phiếu!') =>
     new AppError(ERROR_CODES.PERIOD_LOCKED, message, 409),
   posting: (message: string, details?: unknown) => new AppError(ERROR_CODES.POSTING_FAILED, message, 422, details),

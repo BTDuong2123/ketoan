@@ -14,48 +14,43 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { date, money } from '@/lib/format';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { Field, FormGrid, FormTabs, GroupBox } from '@/components/FormBlocks';
+import { Field, FormGrid, GroupBox } from '@/components/FormBlocks';
+import { type ViewMode, type FormDocType, type Named, type Reason, type HistoryRow, STATUS_TEXT } from './sale-form-common';
+import { SaleHeader } from './SaleHeader';
+import { SaleSummary } from './SaleSummary';
+
+export { type FormDocType } from './sale-form-common';
 
 interface Line {
   lineKey: string; sku: string; name: string; unit: string; qty: number; unitQty?: number; unitRatio?: number; unitPrice: number; amountBeforeTax: number; discount: number;
   taxCode: string; taxAmount: number; warehouseCode?: string; isGift: boolean; lotNo?: string; expDate?: string; note?: string; cost?: number;
 }
-interface Named { code: string; name: string }
+
 /** Dòng phiếu kho (chuyển kho, điều chỉnh): giá trị theo giá vốn, 0 khi chưa tính giá vốn. */
 interface StockLine { lineKey: string; sku: string; name: string; unit: string; qty: number; amount: number; warehouseCode?: string; lotNo?: string; expDate?: string; note?: string }
-export type FormDocType = 'sale' | 'sale_return' | 'purchase' | 'purchase_return' | 'transfer' | 'stock_adjustment';
+
 export const FORM_DOC_TYPES: string[] = ['sale', 'sale_return', 'purchase', 'purchase_return', 'transfer', 'stock_adjustment'];
-/** Nhãn thẻ đầu phiếu và nhãn lý do theo loại phiếu. */
-const MAIN_TAB: Record<FormDocType, string> = { sale: 'Phiếu xuất', sale_return: 'Phiếu nhập trả', purchase: 'Phiếu nhập', purchase_return: 'Phiếu xuất trả', transfer: 'Phiếu chuyển kho', stock_adjustment: 'Phiếu điều chỉnh' };
-const REASON_LABEL: Record<FormDocType, string> = { sale: 'Lý do xuất', sale_return: 'Lý do nhập lại', purchase: 'Lý do nhập', purchase_return: 'Lý do xuất trả', transfer: 'Lý do chuyển', stock_adjustment: 'Lý do điều chỉnh' };
 
 /** Số lượng theo ĐVT bán; chứng từ cũ chưa có unitQty thì suy từ số quy đổi và tỉ lệ. */
 const qtyOf = (l: Line) => l.unitQty ?? (l.unitRatio ? l.qty / l.unitRatio : l.qty);
 
-/**
- * Hai kiểu xem dòng hàng:
- *   'retail' (mặc định, quen thuộc) — Đơn giá bán cho khách (đã gồm thuế, trước chiết khấu), CK, Thành tiền khách trả;
- *            không có cột thuế. SL × Đơn giá − CK = Thành tiền.
- *   'tax'    — theo hoá đơn gửi thuế: Đơn giá sau chiết khấu, trước thuế; Thuế(%), Thuế VND; Thành tiền trước thuế; không có CK.
- * Chỉ khác cách hiển thị — số tiền hạch toán luôn là tiền trước thuế (đã trừ chiết khấu) + tiền thuế của từng dòng.
- */
-type ViewMode = 'retail' | 'tax';
 const VIEW_KEY = 'sale-form-view';
 const readView = (): ViewMode => { try { return localStorage.getItem(VIEW_KEY) === 'tax' ? 'tax' : 'retail'; } catch { return 'retail'; } };
+
 /** Thành tiền khách trả của dòng (gồm thuế, đã trừ chiết khấu). */
 const grossOf = (l: Line) => l.amountBeforeTax + l.taxAmount;
+
 /** Đơn giá bán cho khách (làm tròn đồng) = (tiền khách trả + chiết khấu) ÷ SL. */
 const salePriceOf = (l: Line) => (qtyOf(l) ? Math.round((grossOf(l) + (l.discount ?? 0)) / qtyOf(l)) : 0);
+
 /** CK hiển thị = SL × Đơn giá − Thành tiền, để cột khớp nhau (chiết khấu nguồn có thể lệch 1đ do làm tròn thuế). */
 const saleDiscountOf = (l: Line) => (l.discount ? Math.max(0, Math.round(salePriceOf(l) * qtyOf(l) - grossOf(l))) : 0);
-interface Reason extends Named { flags?: Record<string, unknown> | null }
 
 export interface LinkedPayment { id: string; docNo: string; docDate: string; methodCode: string; amount: number; direction: string; status: string }
 export interface Offset { docKey: string; docNo: string | null; amount: number; id?: string; docDate?: string; status?: string }
+
 /** Phiếu hoàn: phiếu bán đổi trả đã đối trừ vào phiếu hoàn này. */
 export interface OffsetBy { id: string; docNo: string; docDate: string; amount: number; status: string }
-interface HistoryRow { id?: string; docNo: string; docDate: string; kind: string; method: string; amount: number; status: string }
-const STATUS_TEXT: Record<string, string> = { posted: 'Đã định khoản', pending: 'Chờ định khoản', error: 'Lỗi định khoản', cancelled: 'Đã huỷ' };
 
 export function SaleDocumentForm({ docType, docNo, docDate, branch, p, linkedPayments = [], offsets: offsetList = [], offsetBy = [], onOpenDoc, valueBySku }: {
   docType: FormDocType; docNo: string; docDate: string; branch: Named | null; p: any; linkedPayments?: LinkedPayment[]; offsets?: Offset[]; offsetBy?: OffsetBy[]; onOpenDoc?: (id: string) => void;
@@ -117,70 +112,7 @@ export function SaleDocumentForm({ docType, docNo, docDate, branch, p, linkedPay
   const mobile = partner.phone ?? (/^\d{9,12}$/.test(partner.code ?? '') ? partner.code : '');
 
   const head = (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(0, 2.4fr)', gap: 8, paddingTop: 4 }}>
-      <div style={{ display: 'grid', gap: 4, alignContent: 'start', paddingTop: 8 }}>
-        <Field label={REASON_LABEL[docType]}>{reasonCode ? `${reasonCode}${reason ? ` — ${reason.name}` : ''}` : ''}</Field>
-        {docType === 'transfer' ? (
-          <>
-            <Field label="Kho xuất">{p.leg === 'in' ? (p.fromBranchCode ?? '') : branch ? `${branch.code} — ${branch.name}` : ''}</Field>
-            <Field label="Kho nhập">{p.leg === 'in' ? (branch ? `${branch.code} — ${branch.name}` : '') : (p.toBranchCode ?? '')}</Field>
-          </>
-        ) : <Field label="Kho (F6)">{branch ? `${branch.code} — ${branch.name}` : ''}</Field>}
-      </div>
-      <GroupBox title="Tùy chọn">
-        <FormGrid cols={2}>
-          {isTrade ? (
-            <>
-              <Field label={docType === 'purchase' ? 'Số phiếu nhập' : 'Số phiếu xuất'}><span className="mono">{docNo}</span></Field>
-              <Field label="Hình thức TT">{methodsText}</Field>
-              <Field label={docType === 'purchase' ? 'Ngày nhập' : 'Ngày xuất'}>{date(docDate)}</Field>
-              <Field label="Hạn TT">{p.dueDate ? date(p.dueDate) : ''}</Field>
-              <Field label="Số hoá đơn"><span className="mono">{inv?.no ?? ''}</span></Field>
-              <Field label="Ký hiệu">{inv?.serial ?? ''}</Field>
-              <Field label="Loại tiền">VND</Field>
-              <Field label="Ngày hoá đơn">{inv?.date ? date(inv.date) : ''}</Field>
-            </>
-          ) : docType === 'transfer' ? (
-            <>
-              <Field label="Số phiếu"><span className="mono">{docNo}</span></Field>
-              <Field label="Trạng thái">{p.status === 'shipped' ? 'Đang chuyển' : 'Đã nhận'}</Field>
-              <Field label="Ngày">{date(docDate)}</Field>
-              <Field label="Loại phiếu">{p.leg === 'out' ? 'Xuất nội bộ' : p.leg === 'in' ? 'Nhận nội bộ' : 'Xuất và nhận'}</Field>
-              <Field label="Loại tiền">VND</Field>
-            </>
-          ) : docType === 'stock_adjustment' ? (
-            <>
-              <Field label="Số phiếu"><span className="mono">{docNo}</span></Field>
-              <Field label="Kiểu điều chỉnh">{p.direction === 'increase' ? 'Tăng' : p.direction === 'decrease' ? 'Giảm' : 'Tăng / giảm theo từng dòng'}</Field>
-              <Field label="Ngày">{date(docDate)}</Field>
-              <Field label="Loại tiền">VND</Field>
-            </>
-          ) : isReturn ? (
-            <>
-              <Field label="Số phiếu"><span className="mono">{docNo}</span></Field>
-              <Field label="Hình thức TT">{methodsText}</Field>
-              <Field label="Ngày trả">{date(docDate)}</Field>
-              <Field label="Hạn TT">{p.dueDate ? date(p.dueDate) : ''}</Field>
-              <Field label="Số phiếu xuất"><span className="mono">{p.originalDocNo ?? ''}</span></Field>
-              <Field label="Ca làm việc">{p.extra?.shift ?? ''}</Field>
-              <Field label="Loại tiền">VND</Field>
-              <Field label="Tại ngân hàng">{payments.find((x) => x.reference)?.reference ?? ''}</Field>
-            </>
-          ) : (
-            <>
-              <Field label="Số phiếu xuất"><span className="mono">{docNo}</span></Field>
-              <Field label="Hình thức TT">{methodsText}</Field>
-              <Field label="Ngày xuất">{date(docDate)}</Field>
-              <Field label="Hình thức GH">{p.extra?.delivery ?? ''}</Field>
-              <Field label="Ca làm việc">{p.extra?.shift ?? ''}</Field>
-              <Field label="Hạn TT">{p.dueDate ? date(p.dueDate) : ''}</Field>
-              <Field label="Loại tiền">VND</Field>
-              <Field label="Số hợp đồng">{p.contractNo ?? p.extra?.contractNo ?? ''}</Field>
-            </>
-          )}
-        </FormGrid>
-      </GroupBox>
-    </div>
+    <SaleHeader docType={docType} reasonCode={reasonCode} reason={reason} p={p} branch={branch} isTrade={isTrade} docNo={docNo} methodsText={methodsText} docDate={docDate} inv={inv} isReturn={isReturn} payments={payments} />
   );
 
   const taxHead = (
@@ -331,114 +263,6 @@ export function SaleDocumentForm({ docType, docNo, docDate, branch, p, linkedPay
   const lineGrid = isSale ? saleGrid : isTrade ? tradeGrid : stockGrid;
 
   return (
-    <div style={{ display: 'grid', gap: 6 }}>
-      {/* ---- Phần đầu ---- */}
-      <div>
-        <FormTabs tabs={isStock ? [['main', MAIN_TAB[docType]]] : [['main', MAIN_TAB[docType]], ['tax', 'Thuế']]} value={headTab} onChange={setHeadTab} />
-        {headTab === 'main' || isStock ? head : taxHead}
-      </div>
-
-      {/* ---- Chi tiết hóa đơn ---- */}
-      <GroupBox title={isSale ? 'Chi tiết hóa đơn' : 'Chi tiết phiếu'}>
-        <div className="row" style={{ alignItems: 'center', marginBottom: 2, fontSize: 12 }}>
-          {/* Thẻ đối trừ chỉ hiện khi có: phiếu bán — phiếu hoàn đã đối trừ vào; phiếu hoàn — phiếu bán được đối trừ cho. */}
-          <FormTabs tabs={!isSale ? [['lines', docType === 'purchase' ? 'Chi tiết phiếu nhập kho' : 'Chi tiết phiếu']] : [
-            ['lines', 'Chi tiết hóa đơn'],
-            ...(offsetRows.length ? [['offset', `${isReturn ? 'Đối trừ cho phiếu bán' : 'Đối trừ phiếu hoàn'} (${offsetRows.length})`] as ['offset', string]] : []),
-            ['history', `Lịch sử thanh toán (${history.length})`],
-          ]} value={midTab} onChange={setMidTab} />
-          <span className="spacer" />
-          {isSale && (
-            <>
-              <span className="muted">Kiểu xem:</span>&nbsp;
-              <select value={view} onChange={(e) => setView(e.target.value as ViewMode)} style={{ fontSize: 12, height: 24, marginRight: 12 }} title="Chỉ đổi cách hiển thị dòng hàng, không đổi số hạch toán">
-                <option value="retail">Giá bán cho khách (có CK)</option>
-                <option value="tax">Theo hoá đơn gửi thuế (có thuế)</option>
-              </select>
-            </>
-          )}
-          {!isStock && <><span>Đã thanh toán:</span>&nbsp;<span className="fb-value" style={{ display: 'inline-flex', justifyContent: 'flex-end', minWidth: 104 }}>{money(paid)}</span></>}
-        </div>
-        {!isSale ? lineGrid : midTab === 'history' ? historyPanel : midTab === 'offset' && offsetRows.length ? (
-          // Phiếu bán: tiền của phiếu hoàn (đổi trả tại quầy) đối trừ vào phiếu này khi thanh toán.
-          // Phiếu hoàn: phiếu bán mà tiền hàng trả lại đã đối trừ cho. Bấm số phiếu để mở.
-          <table className="grid">
-            <thead><tr><th>Ngày</th><th>{isReturn ? 'Số phiếu bán' : 'Số phiếu hoàn'}</th><th className="num">Số tiền đối trừ</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-              {offsetRows.map((x, i) => (
-                <tr key={i} className={x.id && onOpenDoc ? 'clickable' : ''} onClick={() => x.id && onOpenDoc?.(x.id)} title={x.id ? 'Bấm để mở phiếu' : 'Phiếu chưa có trong phần mềm kế toán'}>
-                  <td>{x.docDate ? date(x.docDate) : ''}</td>
-                  <td className="mono">{x.id ? <u>{x.docNo}</u> : x.docNo}</td>
-                  <td className="num">{money(x.amount)}</td>
-                  <td>{x.status ? <span className={x.status === 'posted' ? 'text-ok' : x.status === 'pending' ? 'text-warn' : 'text-bad'}>{STATUS_TEXT[x.status] ?? x.status}</span> : <span className="muted">Kèm phiếu</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : lineGrid}
-      </GroupBox>
-
-      {/* ---- Phần dưới ---- */}
-      <div style={{ display: 'grid', gridTemplateColumns: isStock ? 'minmax(0, 1.6fr) minmax(0, 2fr) minmax(200px, 1fr)' : 'minmax(0, 2.5fr) minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(200px, 1fr)', gap: 6 }}>
-        {isTrade && (
-          <GroupBox title="Nhà cung cấp">
-            <FormGrid cols={2}>
-              <Field label="Mã NCC" labelWidth={84}><span className="mono">{partner.code ?? ''}</span></Field>
-              <Field label="Tên NCC" labelWidth={60}>{partner.name ?? ''}</Field>
-              <Field label="Địa chỉ" labelWidth={84} span={2}>{partner.address ?? ''}</Field>
-              <Field label="Tel" labelWidth={84}>{partner.phone ?? ''}</Field>
-              <Field label="MST" labelWidth={60}>{partner.taxCode ?? ''}</Field>
-            </FormGrid>
-          </GroupBox>
-        )}
-        {isSale && <GroupBox title={isReturn ? 'Khách hàng' : 'Thông tin khách hàng'}>
-          <FormGrid cols={2}>
-            <Field label="Mã KH" labelWidth={84}><span className="mono">{partner.code ?? ''}</span></Field>
-            <Field label="Tên KH" labelWidth={60}>{partner.name ?? 'Khách lẻ'}</Field>
-            <Field label={isReturn ? 'Địa chỉ' : 'Địa chỉ NR'} labelWidth={84} span={2}>{partner.address ?? ''}</Field>
-            <Field label="Tel" labelWidth={84}>{partner.phone ?? ''}</Field>
-            <Field label="Mob" labelWidth={60}>{mobile}</Field>
-            <Field label={isReturn ? 'Đơn vị/Cty' : 'Người đại diện'} labelWidth={84}>{inv?.buyerLegalName ?? ''}</Field>
-            <Field label="MST" labelWidth={60}>{partner.taxCode ?? ''}</Field>
-          </FormGrid>
-        </GroupBox>}
-        <GroupBox title="Nhân viên">
-          <FormGrid cols={1}>
-            <Field label="Mã NV" labelWidth={60}><span className="mono">{p.employee?.code ?? ''}</span></Field>
-            <Field label="Tên NV" labelWidth={60}>{p.employee?.name ?? ''}</Field>
-          </FormGrid>
-        </GroupBox>
-        <GroupBox title="Ghi chú">
-          <div className="fb-value" style={{ height: 'auto', minHeight: 70, alignItems: 'flex-start', whiteSpace: 'pre-wrap', padding: '3px 6px', fontSize: 12 }}>{p.description}</div>
-        </GroupBox>
-        <GroupBox title="Tổng cộng">
-          <div style={{ display: 'grid', gridTemplateColumns: '70px 1fr', gap: '2px 6px', fontSize: 12 }}>
-            {isStock ? (
-              <span className="muted">Giá trị</span>
-            ) : !isSale ? (
-              <>
-                <span className="muted">Tiền hàng</span><b style={{ textAlign: 'right' }}>{money(Math.abs(beforeTax))}</b>
-                <span className="muted">Thuế</span><b style={{ textAlign: 'right' }}>{money(Math.abs(tax))}</b>
-              </>
-            ) : view === 'retail' ? (
-              <>
-                {/* Tiền hàng theo giá bán cho khách (gồm thuế, trước CK) − Chiết khấu = Tổng tiền; thuế là phần nằm trong đó. */}
-                <span className="muted">Tiền hàng</span><b style={{ textAlign: 'right' }}>{money(total + saleDiscount)}</b>
-                <span className="muted">Chiết khấu</span><b style={{ textAlign: 'right' }}>{money(saleDiscount)}</b>
-                <span className="muted">Gồm thuế</span><b style={{ textAlign: 'right' }}>{money(tax)}</b>
-              </>
-            ) : (
-              <>
-                <span className="muted">Tiền hàng</span><b style={{ textAlign: 'right' }}>{money(beforeTax)}</b>
-                <span className="muted">Thuế</span><b style={{ textAlign: 'right' }}>{money(tax)}</b>
-              </>
-            )}
-            {isStock
-              ? <b style={{ textAlign: 'right', fontSize: 16, color: 'var(--brand, #0b5cad)' }}>{money(stockTotal)}</b>
-              : <><span className="muted">Tổng tiền</span><b style={{ textAlign: 'right', fontSize: 16, color: 'var(--brand, #0b5cad)' }}>{money(Math.abs(total))}</b></>}
-          </div>
-        </GroupBox>
-      </div>
-    </div>
+    <SaleSummary isStock={isStock} docType={docType} headTab={headTab} setHeadTab={setHeadTab} head={head} taxHead={taxHead} isSale={isSale} offsetRows={offsetRows} isReturn={isReturn} history={history} midTab={midTab} setMidTab={setMidTab} view={view} setView={setView} paid={paid} lineGrid={lineGrid} historyPanel={historyPanel} onOpenDoc={onOpenDoc} isTrade={isTrade} partner={partner} mobile={mobile} inv={inv} p={p} beforeTax={beforeTax} tax={tax} total={total} saleDiscount={saleDiscount} stockTotal={stockTotal} />
   );
 }

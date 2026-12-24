@@ -14,7 +14,7 @@ import { DOC_TYPE_LABELS, DOC_TYPE_LIST, type DocType } from '@ketoan/contracts'
 import { api, errorText } from '@/lib/api';
 import { date, defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Card } from '@/components/ui';
 import { EntryOpen } from '../../../features/ledger/EntriesPage';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ItemPicker, ListPicker, PartnerPicker } from '@/components/pickers';
@@ -131,13 +131,13 @@ export function AccountLedgerPage({ preset }: { preset?: LedgerPreset }) {
       />
       <ReportSideLayout panel={panel}>
         <ErrorBox error={q.error ? errorText(q.error) : null} />
-        <div className="card">
-          {!f.account ? <Empty text="Chọn Số tài khoản ở bảng bên trái rồi bấm Tìm kiếm." /> : q.isLoading ? <Loading /> : !d ? <Empty /> : cash ? (
-            <CashTable d={d} detail={cashDetail} onOpen={setOpenEntry} storageKey={preset?.code ?? 'acc55'} exportRef={exportRef} />
-          ) : (
-            <LedgerGrid d={d} kind={kind} storageKey={`${preset?.code ?? 'ACC12'}-${kind}-v2`} onOpen={setOpenEntry} exportRef={exportRef} />
-          )}
-        </div>
+        <Card>
+                        {!f.account ? <Empty text="Chọn Số tài khoản ở bảng bên trái rồi bấm Tìm kiếm." /> : q.isLoading ? <Loading /> : !d ? <Empty /> : cash ? (
+                          <CashTable d={d} detail={cashDetail} onOpen={setOpenEntry} storageKey={preset?.code ?? 'acc55'} exportRef={exportRef} />
+                        ) : (
+                          <LedgerGrid d={d} kind={kind} storageKey={`${preset?.code ?? 'ACC12'}-${kind}-v2`} onOpen={setOpenEntry} exportRef={exportRef} />
+                        )}
+                      </Card>
       </ReportSideLayout>
       {openEntry && <EntryOpen id={openEntry} onClose={() => setOpenEntry(null)} />}
     </>

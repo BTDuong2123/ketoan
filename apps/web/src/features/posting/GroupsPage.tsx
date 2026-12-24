@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { Empty, ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Badge, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker } from '@/components/pickers';
 
@@ -20,25 +20,25 @@ export function GroupsPanel() {
   const q = useQuery({ queryKey: ['groups'], queryFn: () => api.get<Group[]>('/api/v1/posting/groups') });
   return (
     <>
-      <div className="card">
-        {can('settings:write') && <div className="catalog-toolbar"><button className="btn btn-sm" onClick={() => setEditing({ isNew: true })}><Plus size={14} /> Thêm nhóm</button></div>}
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : !q.data?.length ? <Empty /> : (
-          <DataGrid
-            storageKey="acc17"
-            rows={q.data}
-            rowKey={(g) => g.code}
-            onRowDoubleClick={(g) => can('settings:write') && setEditing(g)}
-            footerLabel={false}
-            columns={[
-              { key: 'code', header: 'Mã', type: 'code' },
-              { key: 'name', header: 'Tên' },
-              ...COLS.map(([k, l]): Column<Group> => ({ key: String(k), header: l, type: 'code', value: (g) => String(g[k] ?? '') })),
-              { key: 'isDefault', header: '', value: (g) => (g.isDefault ? 'Mặc định' : ''), render: (g) => g.isDefault && <span className="badge badge-ok">Mặc định</span> },
-            ]}
-          />
-        )}
-      </div>
+      <Card>
+                  {can('settings:write') && <div className="catalog-toolbar"><Button size="sm" onClick={() => setEditing({ isNew: true })}><Plus size={14} /> Thêm nhóm</Button></div>}
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading /> : !q.data?.length ? <Empty /> : (
+                    <DataGrid
+                      storageKey="acc17"
+                      rows={q.data}
+                      rowKey={(g) => g.code}
+                      onRowDoubleClick={(g) => can('settings:write') && setEditing(g)}
+                      footerLabel={false}
+                      columns={[
+                        { key: 'code', header: 'Mã', type: 'code' },
+                        { key: 'name', header: 'Tên' },
+                        ...COLS.map(([k, l]): Column<Group> => ({ key: String(k), header: l, type: 'code', value: (g) => String(g[k] ?? '') })),
+                        { key: 'isDefault', header: '', value: (g) => (g.isDefault ? 'Mặc định' : ''), render: (g) => g.isDefault && <Badge tone="ok">Mặc định</Badge> },
+                      ]}
+                    />
+                  )}
+                </Card>
       {editing && <GroupForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -58,14 +58,14 @@ function GroupForm({ value, onClose }: { value: Partial<Group> & { isNew?: boole
   });
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} title={value.isNew ? 'Thêm nhóm hạch toán' : `Sửa nhóm ${value.code}`} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Đóng</button><button className="btn btn-primary" disabled={save.isPending || !v.code} onClick={() => save.mutate()}>Ghi</button></>}>
+      footer={<><Button onClick={onClose}>Đóng</Button><Button variant="primary" disabled={save.isPending || !v.code} onClick={() => save.mutate()}>Ghi</Button></>}>
       <Field label="Mã nhóm"><input className="input" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} /></Field>
       <Field label="Tên nhóm"><input className="input" value={v.name ?? ''} onChange={(e) => set({ name: e.target.value })} /></Field>
       {COLS.map(([k, l]) => (
         <Field key={k} label={l}><AccountPicker postingOnly value={String(v[k] ?? '')} onChange={(x) => set({ [k]: x } as Partial<Group>)} /></Field>
       ))}
       <Field label="Mặc định"><label className="checkbox"><input type="checkbox" checked={Boolean(v.isDefault)} onChange={(e) => set({ isDefault: e.target.checked })} /> Nhóm mặc định</label></Field>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

@@ -8,7 +8,7 @@ import { MapPin } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useWorkBranch, workBranch } from '@/lib/workBranch';
 import { useBranches } from './filters';
-import { Modal } from './ui';
+import { Modal, Button, Badge } from './ui';
 
 interface Node { code: string; name: string; level: '' | 'branch' | 'shop'; parentCode: string | null; isActive: boolean }
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
@@ -57,7 +57,7 @@ export function ChonChiNhanh({ onPicked, autoFocus = true }: { onPicked?: (code:
       <div className="cnlv-now">
         <MapPin size={15} /> Đang làm việc ở: {cur ? <b>{cur.code} · {cur.name}</b> : <span className="muted">chưa chọn — phiếu mới chưa tự điền chi nhánh</span>}
         {cur?.parentName && <span className="muted"> (thuộc {cur.parentName})</span>}
-        {current && <button type="button" className="btn btn-xs" style={{ marginLeft: 'auto' }} onClick={() => pick('')}>Bỏ chọn</button>}
+        {current && <Button type="button" size="xs" style={{ marginLeft: 'auto' }} onClick={() => pick('')}>Bỏ chọn</Button>}
       </div>
       <input className="input" type="search" autoFocus={autoFocus} placeholder="Gõ mã hoặc tên chi nhánh (vd 08000, phu tho, lam thao)…" value={q} onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
@@ -69,8 +69,8 @@ export function ChonChiNhanh({ onPicked, autoFocus = true }: { onPicked?: (code:
         {shown.map((b, i) => (
           <button type="button" key={b.code} className={`cnlv-item${b.code === current ? ' on' : ''}${i === hi ? ' hi' : ''}${b.depth ? ' shop' : ''}${b.level === 'branch' ? ' parent' : ''}`} onMouseEnter={() => setHi(i)} onClick={() => pick(b.code)}>
             <span className="mono">{b.code}</span> <span className="nm">{b.name}</span>
-            {b.level === 'branch' && <span className="badge badge-warn">chi nhánh cha</span>}
-            {b.code === current && <span className="badge badge-ok">đang ở</span>}
+            {b.level === 'branch' && <Badge tone="warn">chi nhánh cha</Badge>}
+            {b.code === current && <Badge tone="ok">đang ở</Badge>}
           </button>
         ))}
         {!shown.length && <div className="muted" style={{ padding: 8 }}>Không thấy chi nhánh nào.</div>}
@@ -93,7 +93,7 @@ export function NutChiNhanh() {
       <button type="button" className={`cnlv-btn${code ? '' : ' empty'}`} onClick={() => setOpen(true)} title={`${code ? `Đang làm việc: ${code} ${name}` : 'Chưa chọn chi nhánh làm việc'} — phiếu mới tự điền chi nhánh này. Bấm để chuyển (Alt + B)`}>
         <MapPin size={15} /> <span>{code ? <><b>{code}</b><span className="cnlv-name"> {name}</span></> : <>Chọn chi nhánh<span className="cnlv-name"> làm việc</span></>}</span>
       </button>
-      {open && <Modal title="Chuyển chi nhánh làm việc" onClose={() => setOpen(false)} footer={<button className="btn" onClick={() => setOpen(false)}>Đóng</button>}>
+      {open && <Modal title="Chuyển chi nhánh làm việc" onClose={() => setOpen(false)} footer={<Button onClick={() => setOpen(false)}>Đóng</Button>}>
         <div className="full"><ChonChiNhanh onPicked={() => setOpen(false)} /></div>
       </Modal>}
     </>

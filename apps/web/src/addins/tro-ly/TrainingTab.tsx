@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ImagePlus, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Badge, Card, Alert, Button } from '@/components/ui';
 import { CORE_MENU, flattenMenu, mergeAddInMenu, type AddInManifestDto } from '@/layout/menu';
 import { fold, KNOWLEDGE_URL, safeMarkdown, searchFaq, trainedFaq, useTraining, type TrainingEntry } from './knowledge';
 
@@ -88,9 +88,9 @@ function Editor({ value, readOnly, onClose }: { value: Draft; readOnly: boolean;
   return (
     <Modal viewAgain={viewAgain} viewFirst={Boolean(v.id) && !readOnly} wide title={readOnly ? 'Mục huấn luyện' : v.id ? 'Sửa mục huấn luyện' : 'Thêm mục huấn luyện'} onClose={onClose}
       footer={<>
-        {!readOnly && <button className="btn btn-primary" disabled={!ready} onClick={() => save.mutate()}>Ghi</button>}
-        {!readOnly && v.id && <button data-view-ok className="btn btn-danger" disabled={del.isPending} onClick={() => window.confirm('Xoá mục này? Robot sẽ không dùng nữa.') && del.mutate()}><Trash2 size={14} /> Xoá</button>}
-        <button className="btn" onClick={onClose}>Đóng</button>
+        {!readOnly && <Button variant="primary" disabled={!ready} onClick={() => save.mutate()}>Ghi</Button>}
+        {!readOnly && v.id && <Button data-view-ok variant="danger" disabled={del.isPending} onClick={() => window.confirm('Xoá mục này? Robot sẽ không dùng nữa.') && del.mutate()}><Trash2 size={14} /> Xoá</Button>}
+        <Button onClick={onClose}>Đóng</Button>
       </>}>
       {err && <div className="full"><ErrorBox error={err} /></div>}
       <Field label="Loại">
@@ -122,7 +122,7 @@ function Editor({ value, readOnly, onClose }: { value: Draft; readOnly: boolean;
           {!readOnly && (
             <span>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { void addImages([...(e.target.files ?? [])]); e.target.value = ''; }} />
-              <button type="button" className="btn btn-sm" disabled={uploading} onClick={() => fileRef.current?.click()} title="Chọn ảnh, hoặc dán ảnh (Ctrl + V) thẳng vào ô nội dung"><ImagePlus size={14} /> {uploading ? 'Đang tải ảnh…' : 'Chèn ảnh'}</button>
+              <Button type="button" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()} title="Chọn ảnh, hoặc dán ảnh (Ctrl + V) thẳng vào ô nội dung"><ImagePlus size={14} /> {uploading ? 'Đang tải ảnh…' : 'Chèn ảnh'}</Button>
             </span>
           )}
         </label>
@@ -177,52 +177,52 @@ export function TrainingTab() {
         </select>
         <span className="muted">{shown.length} / {rows.length} mục</span>
         <span style={{ flex: 1 }} />
-        {canWrite && <button className="btn btn-primary" onClick={() => open()}><Plus size={15} /> Thêm</button>}
+        {canWrite && <Button variant="primary" onClick={() => open()}><Plus size={15} /> Thêm</Button>}
         {canWrite && <>
           <input ref={importRef} type="file" accept=".jsonl,.ndjson,.txt,application/x-ndjson" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) imp.mutate(f); e.target.value = ''; }} />
-          <button className="btn" disabled={imp.isPending} onClick={() => importRef.current?.click()} title="Nhập tệp JSONL (mỗi dòng một mục; trùng id thì ghi đè)"><Upload size={15} /> Nhập JSONL</button>
+          <Button disabled={imp.isPending} onClick={() => importRef.current?.click()} title="Nhập tệp JSONL (mỗi dòng một mục; trùng id thì ghi đè)"><Upload size={15} /> Nhập JSONL</Button>
         </>}
-        <button className="btn" disabled={!rows.length} onClick={() => api.download(`${KNOWLEDGE_URL}/export`, {}, 'tro-ly-huan-luyen.jsonl').catch((e) => setMsg(errorText(e)))}><Download size={15} /> Xuất JSONL</button>
+        <Button disabled={!rows.length} onClick={() => api.download(`${KNOWLEDGE_URL}/export`, {}, 'tro-ly-huan-luyen.jsonl').catch((e) => setMsg(errorText(e)))}><Download size={15} /> Xuất JSONL</Button>
       </div>
-      {msg && <div className="alert alert-info" style={{ cursor: "pointer" }} onClick={() => setMsg('')}>{msg}</div>}
+      {msg && <Alert style={{ cursor: "pointer" }} onClick={() => setMsg('')}>{msg}</Alert>}
 
-      <div className="card">
-        <div className="card-body" style={{ padding: '8px 10px', display: 'grid', gap: 6 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <b style={{ whiteSpace: 'nowrap' }}>Thử hỏi</b>
-            <input className="input" style={{ flex: 1, maxWidth: 520 }} value={probe} onChange={(e) => setProbe(e.target.value)} placeholder="Gõ câu hỏi như người dùng sẽ hỏi robot, xem robot trả lời mục nào" />
-          </div>
-          {probe.trim() && (hits.length === 0
-            ? <div className="muted">Robot chưa tìm thấy câu trả lời — nên thêm một mục, hoặc thêm từ khoá cho mục sẵn có.</div>
-            : hits.map((h, i) => (
-              <div key={i} className="row" style={{ gap: 8 }}>
-                <span className={`badge ${h.id ? 'badge-ok' : 'badge-gray'}`}>{h.id ? 'Huấn luyện' : 'Tài liệu sẵn'}</span>
-                {h.id ? <a href="#" onClick={(e) => { e.preventDefault(); open(rows.find((x) => x.id === h.id)); }}>{h.q}</a> : <span>{h.q}</span>}
-                <span className="muted">điểm {h.s}</span>
-              </div>
-            )))}
-        </div>
-      </div>
+      <Card>
+                  <div className="card-body" style={{ padding: '8px 10px', display: 'grid', gap: 6 }}>
+                    <div className="row" style={{ gap: 8 }}>
+                      <b style={{ whiteSpace: 'nowrap' }}>Thử hỏi</b>
+                      <input className="input" style={{ flex: 1, maxWidth: 520 }} value={probe} onChange={(e) => setProbe(e.target.value)} placeholder="Gõ câu hỏi như người dùng sẽ hỏi robot, xem robot trả lời mục nào" />
+                    </div>
+                    {probe.trim() && (hits.length === 0
+                      ? <div className="muted">Robot chưa tìm thấy câu trả lời — nên thêm một mục, hoặc thêm từ khoá cho mục sẵn có.</div>
+                      : hits.map((h, i) => (
+                        <div key={i} className="row" style={{ gap: 8 }}>
+                          <span className={`badge ${h.id ? 'badge-ok' : 'badge-gray'}`}>{h.id ? 'Huấn luyện' : 'Tài liệu sẵn'}</span>
+                          {h.id ? <a href="#" onClick={(e) => { e.preventDefault(); open(rows.find((x) => x.id === h.id)); }}>{h.q}</a> : <span>{h.q}</span>}
+                          <span className="muted">điểm {h.s}</span>
+                        </div>
+                      )))}
+                  </div>
+                </Card>
 
       {list.isLoading ? <Loading /> : list.error ? <ErrorBox error={errorText(list.error)} /> : (
-        <div className="card table-wrap">
-          <table className="grid">
-            <thead><tr><th style={{ width: 90 }}>Loại</th><th>Câu hỏi / hướng dẫn</th><th>Từ khoá</th><th style={{ width: 120 }}>Màn</th><th style={{ width: 90 }}>Trạng thái</th><th style={{ width: 170 }}>Sửa lần cuối</th></tr></thead>
-            <tbody>
-              {shown.map((x) => (
-                <tr key={x.id} className="clickable" onClick={() => open(x)} title={canWrite ? 'Bấm để sửa' : 'Bấm để xem'}>
-                  <td>{KIND_TEXT[x.kind]}</td>
-                  <td style={{ whiteSpace: 'normal' }}><b>{x.question}</b>{x.answer.includes('![') && <span className="muted"> · có ảnh</span>}</td>
-                  <td className="muted" style={{ whiteSpace: 'normal' }}>{x.keywords.join(', ')}</td>
-                  <td className="mono">{x.screens.join(', ')}</td>
-                  <td>{x.active ? <span className="badge badge-ok">Đang dùng</span> : <span className="badge badge-gray">Tạm ẩn</span>}</td>
-                  <td className="muted">{dt(x.updatedAt)} · {x.updatedBy}</td>
-                </tr>
-              ))}
-              {shown.length === 0 && <tr><td colSpan={6} className="empty">{rows.length ? 'Không có mục phù hợp bộ lọc.' : canWrite ? 'Chưa có mục nào. Bấm "Thêm" để dạy robot câu hỏi đầu tiên.' : 'Chưa có mục nào.'}</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <Card className="table-wrap">
+                        <table className="grid">
+                          <thead><tr><th style={{ width: 90 }}>Loại</th><th>Câu hỏi / hướng dẫn</th><th>Từ khoá</th><th style={{ width: 120 }}>Màn</th><th style={{ width: 90 }}>Trạng thái</th><th style={{ width: 170 }}>Sửa lần cuối</th></tr></thead>
+                          <tbody>
+                            {shown.map((x) => (
+                              <tr key={x.id} className="clickable" onClick={() => open(x)} title={canWrite ? 'Bấm để sửa' : 'Bấm để xem'}>
+                                <td>{KIND_TEXT[x.kind]}</td>
+                                <td style={{ whiteSpace: 'normal' }}><b>{x.question}</b>{x.answer.includes('![') && <span className="muted"> · có ảnh</span>}</td>
+                                <td className="muted" style={{ whiteSpace: 'normal' }}>{x.keywords.join(', ')}</td>
+                                <td className="mono">{x.screens.join(', ')}</td>
+                                <td>{x.active ? <Badge tone="ok">Đang dùng</Badge> : <Badge>Tạm ẩn</Badge>}</td>
+                                <td className="muted">{dt(x.updatedAt)} · {x.updatedBy}</td>
+                              </tr>
+                            ))}
+                            {shown.length === 0 && <tr><td colSpan={6} className="empty">{rows.length ? 'Không có mục phù hợp bộ lọc.' : canWrite ? 'Chưa có mục nào. Bấm "Thêm" để dạy robot câu hỏi đầu tiên.' : 'Chưa có mục nào.'}</td></tr>}
+                          </tbody>
+                        </table>
+                      </Card>
       )}
       {edit && <Editor value={edit} readOnly={!canWrite} onClose={() => setEdit(null)} />}
     </div>

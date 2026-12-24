@@ -20,6 +20,7 @@
  * Cấu hình lưu trong cài đặt của đơn vị (không có bảng riêng); khoá bí mật chỉ trả về dạng che.
  */
 import { z } from 'zod';
+import { isHttpUrl } from './url.js';
 
 export const CONNECTION_KINDS = ['standard', 'woocommerce'] as const;
 export type ConnectionKind = (typeof CONNECTION_KINDS)[number];
@@ -35,7 +36,7 @@ export const connectionSchema = z
     name: z.string().trim().min(1, 'Chưa nhập tên').max(120),
     kind: z.enum(CONNECTION_KINDS),
     /** standard: đường dẫn cổng trả chứng từ; woocommerce: địa chỉ cửa hàng (https://shop.vn). */
-    url: z.string().trim().url('Đường dẫn không hợp lệ').max(500),
+    url: z.string().trim().url('Đường dẫn không hợp lệ').max(500).refine(isHttpUrl, 'Đường dẫn phải bắt đầu bằng http:// hoặc https://'),
     /** standard: khoá gửi kèm "Authorization: Bearer"; woocommerce: consumer key. */
     apiKey: z.string().trim().max(500).default(''),
     /** woocommerce: consumer secret. */

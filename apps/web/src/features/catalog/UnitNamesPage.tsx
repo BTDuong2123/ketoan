@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Tab, Tabs, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 
@@ -38,53 +38,53 @@ export function UnitNamesPage() {
     <>
       <PageHeader title="Danh mục đơn vị tính" code="DM15" helpKey="danh-muc-dvt"
         subtitle="Tên ĐVT dùng chung (Hộp, Lốc, Lốc_4, Thùng…) — chỉ là tên, tỉ lệ quy đổi khai ở từng mặt hàng; khai ĐVT mới ở mặt hàng thì tự thêm vào đây" />
-      <div className="card">
-        <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>
-          <div className="tabs" style={{ margin: 0 }}>
-            {([['all', 'Tất cả'], ['used', 'Đang có mặt hàng dùng'], ['unused', 'Chưa dùng']] as const).map(([k, l]) => <button key={k} className={`tab ${scope === k ? 'active' : ''}`} onClick={() => setScope(k)}>{l}</button>)}
-          </div>
-          <span className="muted">{rows.length} đơn vị tính</span>
-        </div>
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => {
-            if (!sel) return;
-            if (sel.products) { window.alert(`"${sel.name}" đang dùng ở ${sel.products} mặt hàng — không xoá được. Mở ra, bấm Sửa, bỏ tích "Đang dùng" để ẩn khỏi gợi ý.`); return; }
-            if (window.confirm(`Xoá đơn vị tính "${sel.name}"?`)) del.mutate(sel.id);
-          }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="dm15"
-            exportName="don-vi-tinh"
-            exportRef={exportRef}
-            rows={rows}
-            rowKey={(u) => u.id}
-            onSelect={setSel}
-            onRowDoubleClick={(u) => setEditing(u)}
-            rowClassName={(u) => (u.isActive ? '' : 'muted')}
-            footerLabel={false}
-            columns={[
-              { key: 'name', header: 'Đơn vị tính', width: 160, bold: true },
-              { key: 'products', header: 'Số mặt hàng dùng', type: 'number', width: 120 },
-              { key: 'isActive', header: 'Đang dùng', type: 'check', width: 80 },
-              { key: 'source', header: 'Nguồn', width: 190, value: (u) => SOURCE[u.source] },
-              { key: 'note', header: 'Ghi chú', width: 260 },
-              { key: 'createdBy', header: 'Người tạo', width: 170 },
-              { key: 'createdAt', header: 'Ngày tạo', width: 150, value: (u) => dt(u.createdAt) },
-              { key: 'updatedBy', header: 'Người sửa', width: 150 },
-              { key: 'updatedAt', header: 'Sửa lúc', width: 150, value: (u) => dt(u.updatedAt) },
-            ] satisfies Column<UnitName>[]}
-          />
-        )}
-      </div>
+      <Card>
+                  <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>
+                    <Tabs style={{ margin: 0 }}>
+                                        {([['all', 'Tất cả'], ['used', 'Đang có mặt hàng dùng'], ['unused', 'Chưa dùng']] as const).map(([k, l]) => <Tab key={k} active={scope === k} onClick={() => setScope(k)}>{l}</Tab>)}
+                                      </Tabs>
+                    <span className="muted">{rows.length} đơn vị tính</span>
+                  </div>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => {
+                      if (!sel) return;
+                      if (sel.products) { window.alert(`"${sel.name}" đang dùng ở ${sel.products} mặt hàng — không xoá được. Mở ra, bấm Sửa, bỏ tích "Đang dùng" để ẩn khỏi gợi ý.`); return; }
+                      if (window.confirm(`Xoá đơn vị tính "${sel.name}"?`)) del.mutate(sel.id);
+                    }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="dm15"
+                      exportName="don-vi-tinh"
+                      exportRef={exportRef}
+                      rows={rows}
+                      rowKey={(u) => u.id}
+                      onSelect={setSel}
+                      onRowDoubleClick={(u) => setEditing(u)}
+                      rowClassName={(u) => (u.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      columns={[
+                        { key: 'name', header: 'Đơn vị tính', width: 160, bold: true },
+                        { key: 'products', header: 'Số mặt hàng dùng', type: 'number', width: 120 },
+                        { key: 'isActive', header: 'Đang dùng', type: 'check', width: 80 },
+                        { key: 'source', header: 'Nguồn', width: 190, value: (u) => SOURCE[u.source] },
+                        { key: 'note', header: 'Ghi chú', width: 260 },
+                        { key: 'createdBy', header: 'Người tạo', width: 170 },
+                        { key: 'createdAt', header: 'Ngày tạo', width: 150, value: (u) => dt(u.createdAt) },
+                        { key: 'updatedBy', header: 'Người sửa', width: 150 },
+                        { key: 'updatedAt', header: 'Sửa lúc', width: 150, value: (u) => dt(u.updatedAt) },
+                      ] satisfies Column<UnitName>[]}
+                    />
+                  )}
+                </Card>
       {editing && <UnitNameForm value={editing} canWrite={canWrite} onClose={() => setEditing(null)} />}
     </>
   );
@@ -107,7 +107,7 @@ function UnitNameForm({ value, canWrite, onClose }: { value: Partial<UnitName> &
   });
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} title={value.isNew ? 'Thêm đơn vị tính' : `Đơn vị tính ${value.name}`} onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || Boolean(bad) || !canWrite} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || Boolean(bad) || !canWrite} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <Field label="Tên đơn vị tính (*)" hint={used ? `Đang dùng ở ${value.products} mặt hàng — không đổi tên được (phiếu đã ghi theo tên này)` : bad || 'Ví dụ: Hộp, Lốc, Lốc_4, Thùng_24 — chỉ là tên, tỉ lệ khai ở mặt hàng'}>
         <input className="input" value={v.name ?? ''} maxLength={40} disabled={used} onChange={(e) => set({ name: e.target.value })} autoFocus={value.isNew} />
       </Field>
@@ -120,7 +120,7 @@ function UnitNameForm({ value, canWrite, onClose }: { value: Partial<UnitName> &
           Nguồn: <b>{SOURCE[value.source!]}</b> · tạo bởi {value.createdBy || '—'} lúc {dt(value.createdAt!)} · sửa lần cuối {value.updatedBy || '—'} lúc {dt(value.updatedAt!)}
         </div>
       )}
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

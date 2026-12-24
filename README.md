@@ -15,7 +15,7 @@ docker compose up -d --build
 
 | Địa chỉ | Nội dung |
 |---|---|
-| http://localhost:8088 | Giao diện (đơn vị `demo`, `admin@ketoan.local` / `Admin@123` — đổi ngay) |
+| http://localhost:8088 | Giao diện (đơn vị `demo`, `admin@ketoan.local`; mật khẩu là `SEED_ADMIN_PASSWORD` trong `.env`, để trống thì xem ở `docker compose logs db-migrate` — đổi ngay sau khi đăng nhập) |
 | http://localhost:8088/api/docs | Tài liệu API (OpenAPI) |
 | http://localhost:8088/api/v1/system/health | Kiểm tra sống |
 

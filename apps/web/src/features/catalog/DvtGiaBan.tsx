@@ -12,6 +12,7 @@ import { chainText, refOf, sortUnits, suggestPrice, unitProblems } from '@ketoan
 import { UnitNameInput } from './UnitNameInput';
 import { useUnitNames } from './UnitNamesPage';
 import './dvt-gia-ban.css';
+import { Button } from '@/components/ui';
 
 export interface UnitRow { unit: string; ratio: number; isDefault: boolean; isPurchaseDefault?: boolean; weightKg: number | null; note: string }
 export interface PriceRow { priceListCode: string; unit: string; price: number | null; isDefaultUnit: boolean; note: string }
@@ -75,7 +76,7 @@ export function DvtQuyDoi({ units, onUnit, onAdd, onRemove }: Pick<Props, 'units
                 <td className="c"><label className={`dvt-pill ${u.isDefault ? 'on' : ''}`}><input type="radio" name="dvt-chinh" checked={u.isDefault} onChange={() => onUnit(i, { isDefault: true })} />Bán</label></td>
                 <td className="c"><label className={`dvt-pill ${u.isPurchaseDefault ? 'on' : ''}`}><input type="radio" name="dvt-mua" checked={Boolean(u.isPurchaseDefault)} onChange={() => onUnit(i, { isPurchaseDefault: true })} />Mua</label></td>
                 <td><input className="input num" value={u.weightKg ?? ''} onChange={(e) => onUnit(i, { weightKg: num(e.target.value) })} /></td>
-                <td>{units.length > 1 && !isBase && <button type="button" className="btn btn-xs" title="Bỏ ĐVT này (giá của ĐVT bỏ theo)" onClick={() => { setRefs({}); onRemove(i); }}>×</button>}</td>
+                <td>{units.length > 1 && !isBase && <Button type="button" size="xs" title="Bỏ ĐVT này (giá của ĐVT bỏ theo)" onClick={() => { setRefs({}); onRemove(i); }}>×</Button>}</td>
               </tr>
             );
           })}
@@ -85,8 +86,8 @@ export function DvtQuyDoi({ units, onUnit, onAdd, onRemove }: Pick<Props, 'units
         {prob.general.map((g) => <div key={g} className="mh-bad" style={{ fontSize: 12 }}>{g}</div>)}
         <div className="dvt-add">
           <span className="muted">Thêm ĐVT:</span>
-          {quick.map((q) => <button key={q} type="button" className="btn btn-xs dvt-chip" onClick={() => onAdd({ unit: q, ratio: 0, isDefault: false, weightKg: null, note: '' })}>+ {q}</button>)}
-          <button type="button" className="btn btn-xs" onClick={() => onAdd({ unit: '', ratio: base ? 0 : 1, isDefault: !units.length, weightKg: null, note: '' })}>+ ĐVT khác…</button>
+          {quick.map((q) => <Button key={q} type="button" size="xs" className="dvt-chip" onClick={() => onAdd({ unit: q, ratio: 0, isDefault: false, weightKg: null, note: '' })}>+ {q}</Button>)}
+          <Button type="button" size="xs" onClick={() => onAdd({ unit: '', ratio: base ? 0 : 1, isDefault: !units.length, weightKg: null, note: '' })}>+ ĐVT khác…</Button>
           {largest && largest !== base && <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>ĐVT mới mặc định quy đổi theo {largest.unit}</span>}
         </div>
       </section>
@@ -147,10 +148,10 @@ export function GiaBan({ units, prices, lists, shown, setShown, setPrice }: Pick
                         );
                       })}
                       <td className="dvt-act">
-                        {nSug > 1 && <button type="button" className="btn btn-xs" onClick={() => sorted.forEach((u, col) => sug[col] !== undefined && setPrice(code, u.unit, sug[col]!))}>Lấy cả {nSug} giá gợi ý</button>}
+                        {nSug > 1 && <Button type="button" size="xs" onClick={() => sorted.forEach((u, col) => sug[col] !== undefined && setPrice(code, u.unit, sug[col]!))}>Lấy cả {nSug} giá gợi ý</Button>}
                         {!l?.isCompany && <>
-                          <button type="button" className="btn btn-xs" title="Điền các ô trống bằng giá công ty" onClick={() => sorted.forEach((u) => { const cp = company ? priceOf(company.code, u.unit) : undefined; if ((priceOf(code, u.unit) === null || priceOf(code, u.unit) === undefined) && cp) setPrice(code, u.unit, cp); })}>Lấy giá công ty</button>
-                          <button type="button" className="btn btn-xs" title="Ẩn dòng (giá đã khai vẫn giữ; xoá giá thì xoá số trong ô)" onClick={() => setShown((x) => x.filter((c) => c !== code))}>Ẩn</button>
+                          <Button type="button" size="xs" title="Điền các ô trống bằng giá công ty" onClick={() => sorted.forEach((u) => { const cp = company ? priceOf(company.code, u.unit) : undefined; if ((priceOf(code, u.unit) === null || priceOf(code, u.unit) === undefined) && cp) setPrice(code, u.unit, cp); })}>Lấy giá công ty</Button>
+                          <Button type="button" size="xs" title="Ẩn dòng (giá đã khai vẫn giữ; xoá giá thì xoá số trong ô)" onClick={() => setShown((x) => x.filter((c) => c !== code))}>Ẩn</Button>
                         </>}
                       </td>
                     </tr>

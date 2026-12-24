@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Tab, Tabs } from '@/components/ui';
 import { PrintButton } from '@/components/print';
 import { buyTemplates } from '../mauIn/baoCaoMua';
 import { KIND_LABEL, P, useNames } from '../du-lieu';
@@ -50,13 +50,13 @@ export function TongHopTheoNhom({ from, to }: { from: string; to: string }) {
     { key: 'value', header: 'Giá trị thuần', type: 'money', width: 130, sum: true, bold: true },
     ...(groupBy === 'sku' ? [{ key: 'unitCost', header: 'Giá vốn TT / ĐVT', type: 'money', width: 120 } as Column<Row>] : []),
     { key: 'openDebt', header: 'Còn nợ NCC', type: 'money', width: 120, sum: true },
-    { key: 'documents', header: 'Số phiếu', type: 'number', width: 70, render: (r) => <button type="button" className="btn btn-xs" title="Xem các phiếu của dòng này" onClick={() => setSel(r)}>{r.documents}</button> },
+    { key: 'documents', header: 'Số phiếu', type: 'number', width: 70, render: (r) => <Button type="button" size="xs" title="Xem các phiếu của dòng này" onClick={() => setSel(r)}>{r.documents}</Button> },
   ];
   return (
     <>
-        <div className="tabs" style={{ marginBottom: 0 }}>{GROUPS.map(([k, l]) => <button key={k} className={`tab ${groupBy === k ? 'active' : ''}`} onClick={() => setGroupBy(k)}>Theo {l.toLowerCase()}</button>)}</div>
+        <Tabs style={{ marginBottom: 0 }}>{GROUPS.map(([k, l]) => <Tab key={k} active={groupBy === k} onClick={() => setGroupBy(k)}>Theo {l.toLowerCase()}</Tab>)}</Tabs>
         <div className="filters">
-          <button className="btn btn-sm" onClick={() => exportRef.current?.()}>Xuất Excel</button>
+          <Button size="sm" onClick={() => exportRef.current?.()}>Xuất Excel</Button>
           <PrintButton small screen="MH11" templates={buyTemplates(groupBy)} disabled={!q.data}
             getDocs={() => (q.data ? [{ from, to, groupBy, groupLabel: GROUPS.find((g) => g[0] === groupBy)![1], rows: q.data.rows.map((r) => ({ ...r, label: label(r) })) }] : [])} />
           <span className="muted" style={{ fontSize: 12 }}>Chỉ phiếu đã duyệt (đã vào sổ), kỳ theo Từ ngày / Đến ngày bên trái (bộ lọc NCC, chi nhánh, trạng thái không áp cho kiểu này). Tiền trước thuế.</span>
@@ -69,7 +69,7 @@ export function TongHopTheoNhom({ from, to }: { from: string; to: string }) {
           <div className="mh-panel" style={{ margin: 12 }}>
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <h4 style={{ margin: 0 }}>Phiếu của: {label(sel)} — {sel.docList.length} phiếu</h4>
-              <button className="btn btn-sm" onClick={() => setSel(null)}>Đóng</button>
+              <Button size="sm" onClick={() => setSel(null)}>Đóng</Button>
             </div>
             <table className="mh-mini" style={{ marginTop: 6 }}><thead><tr><th>Ngày</th><th>Số phiếu</th><th>Loại</th></tr></thead><tbody>
               {sel.docList.map((d) => <tr key={d.id}><td>{dmy(d.docDate)}</td><td className="mono"><Link to={`/mua-hang/chung-tu?mo=${encodeURIComponent(d.id)}`} title="Mở phiếu">{d.docNo}</Link></td><td>{KIND_LABEL[d.kind as keyof typeof KIND_LABEL] ?? d.kind}</td></tr>)}

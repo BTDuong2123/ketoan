@@ -12,7 +12,7 @@ import { DOC_TYPE_LABELS, type DocType } from '@ketoan/contracts';
 import { api, errorText, ALL_ROWS } from '@/lib/api';
 import { defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
-import { Empty, ErrorBox, Loading } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Badge, Card } from '@/components/ui';
 import { AccountPicker, ItemPicker } from '@/components/pickers';
 import { BranchCheckList, ReportSideLayout, SideActions, SideField, branchesPicked } from '@/components/ReportPanel';
 import { EntryOpen } from '../../../features/ledger/EntriesPage';
@@ -80,39 +80,39 @@ export function JournalPage() {
       <PageHeader title="Sổ nhật ký chung" code="ACC89" subtitle="Toàn bộ định khoản trong kỳ theo ngày và số chứng từ" helpKey="nhat-ky-chung" />
       <ReportSideLayout panel={panel}>
         <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <div className="card"><Empty text="Không có định khoản nào trong khoảng này" /></div> : (
-          <div className="card">
-            <DataGrid
-              storageKey="acc89-v5"
-              rows={d.rows}
-              rowKey={(r, i) => (detail ? r.id : `${r.entryId}-${r.accountCode}-${r.counterAccounts}-${i}`)}
-              onRowClick={(r) => setEntryId(r.entryId)}
-              groupable
-              exportRef={exportRef}
-              exportName={`so-nhat-ky-chung-${f.from}-${f.to}`}
-              note={`${d.totals.entries.toLocaleString('vi-VN')} chứng từ`}
-              columns={[
-                { key: 'docNo', header: 'Số chứng từ', type: 'code', render: (r) => <>{r.docNo}{r.isReversal ? <span className="badge badge-warn" style={{ marginLeft: 6 }}>Ghi số âm</span> : r.entryStatus && r.entryStatus !== 'posted' ? <span className="badge badge-gray" style={{ marginLeft: 6 }}>Đã đảo</span> : null}</> },
-                { key: 'postingDate', header: 'Ngày, tháng ghi sổ', type: 'date' },
-                { key: 'accountCode', header: 'Tài khoản', type: 'code' },
-                { key: 'counterAccounts', header: 'Tài khoản đối ứng', type: 'code' },
-                // Mã hàng ngay sau tài khoản: xem định khoản theo mã không phải kéo sang phải.
-                { key: 'productSku', header: 'Mã hàng', type: 'code' },
-                { key: 'productName', header: 'Tên hàng' },
-                { key: 'description', header: 'Ghi chú' },
-                { key: 'debit', header: 'Số tiền Nợ', type: 'money', sum: true },
-                { key: 'credit', header: 'Số tiền Có', type: 'money', sum: true },
-                { key: 'reasonCode', header: 'Mã lý do', type: 'code' },
-                { key: 'docType', header: 'Loại phiếu', value: (r) => (r.sourceType === 'export_adjust' ? 'Phiếu xuất điều chỉnh' : DOC_TYPE_LABELS[r.docType] ?? r.docType) },
-                { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
-                { key: 'docDate', header: 'Ngày chứng từ', type: 'date', hidden: true },
-                { key: 'entryNo', header: 'Số bút toán', type: 'code', hidden: true },
-                { key: 'invoiceNo', header: 'Số hoá đơn', type: 'code' },
-                { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
-                { key: 'partnerName', header: 'Tên đối tượng', hidden: true },
-              ] satisfies Column<Row>[]}
-            />
-          </div>
+        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Card><Empty text="Không có định khoản nào trong khoảng này" /></Card> : (
+          <Card>
+                              <DataGrid
+                                storageKey="acc89-v5"
+                                rows={d.rows}
+                                rowKey={(r, i) => (detail ? r.id : `${r.entryId}-${r.accountCode}-${r.counterAccounts}-${i}`)}
+                                onRowClick={(r) => setEntryId(r.entryId)}
+                                groupable
+                                exportRef={exportRef}
+                                exportName={`so-nhat-ky-chung-${f.from}-${f.to}`}
+                                note={`${d.totals.entries.toLocaleString('vi-VN')} chứng từ`}
+                                columns={[
+                                  { key: 'docNo', header: 'Số chứng từ', type: 'code', render: (r) => <>{r.docNo}{r.isReversal ? <Badge tone="warn" style={{ marginLeft: 6 }}>Ghi số âm</Badge> : r.entryStatus && r.entryStatus !== 'posted' ? <Badge style={{ marginLeft: 6 }}>Đã đảo</Badge> : null}</> },
+                                  { key: 'postingDate', header: 'Ngày, tháng ghi sổ', type: 'date' },
+                                  { key: 'accountCode', header: 'Tài khoản', type: 'code' },
+                                  { key: 'counterAccounts', header: 'Tài khoản đối ứng', type: 'code' },
+                                  // Mã hàng ngay sau tài khoản: xem định khoản theo mã không phải kéo sang phải.
+                                  { key: 'productSku', header: 'Mã hàng', type: 'code' },
+                                  { key: 'productName', header: 'Tên hàng' },
+                                  { key: 'description', header: 'Ghi chú' },
+                                  { key: 'debit', header: 'Số tiền Nợ', type: 'money', sum: true },
+                                  { key: 'credit', header: 'Số tiền Có', type: 'money', sum: true },
+                                  { key: 'reasonCode', header: 'Mã lý do', type: 'code' },
+                                  { key: 'docType', header: 'Loại phiếu', value: (r) => (r.sourceType === 'export_adjust' ? 'Phiếu xuất điều chỉnh' : DOC_TYPE_LABELS[r.docType] ?? r.docType) },
+                                  { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
+                                  { key: 'docDate', header: 'Ngày chứng từ', type: 'date', hidden: true },
+                                  { key: 'entryNo', header: 'Số bút toán', type: 'code', hidden: true },
+                                  { key: 'invoiceNo', header: 'Số hoá đơn', type: 'code' },
+                                  { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
+                                  { key: 'partnerName', header: 'Tên đối tượng', hidden: true },
+                                ] satisfies Column<Row>[]}
+                              />
+                            </Card>
         )}
       </ReportSideLayout>
       {entryId && <EntryOpen id={entryId} onClose={() => setEntryId(null)} />}

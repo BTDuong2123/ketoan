@@ -1,10 +1,16 @@
 /**
  * Màn hình của phân hệ Tài sản. Đường dẫn là duy nhất trong cả phần mềm: menu phân hệ khác trỏ tới cũng mở đúng màn này.
- * Thêm màn: import + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
+ * Thêm màn: một dòng lazyPage + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
  */
 import { Route } from 'react-router-dom';
-import { AssetCategoriesPage, AssetEventsPage, AssetRegisterPage, AssetsPage, DepreciationPage } from './assets/AssetPages';
-import { AssetPlanPage } from './assets/AssetPosting';
+import { lazyPage } from '@/lib/lazyPage';
+
+const AssetCategoriesPage = lazyPage(() => import('./assets/AssetPages'), 'AssetCategoriesPage');
+const AssetEventsPage = lazyPage(() => import('./assets/AssetPages'), 'AssetEventsPage');
+const AssetRegisterPage = lazyPage(() => import('./assets/AssetPages'), 'AssetRegisterPage');
+const AssetsPage = lazyPage(() => import('./assets/AssetPages'), 'AssetsPage');
+const DepreciationPage = lazyPage(() => import('./assets/AssetPages'), 'DepreciationPage');
+const AssetPlanPage = lazyPage(() => import('./assets/AssetPosting'), 'AssetPlanPage');
 
 export const taiSanRoutes = (
   <>

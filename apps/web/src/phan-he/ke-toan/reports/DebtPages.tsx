@@ -12,7 +12,7 @@ import { defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Card, Kpi, Kpis, Field } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ListPicker, PartnerPicker } from '@/components/pickers';
 import { PrintButton } from '@/components/print';
@@ -67,52 +67,51 @@ export function DebtByEmployeePage() {
             employee: f.employee === '*' ? '' : pick.find((p) => p.code === f.employee)?.name ?? f.employee, rows: rows.filter((r) => r.kind === 'data') }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account: account || '131' })} placeholder="131" /></div>
+            <Field label="Tài khoản"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account: account || '131' })} placeholder="131" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-            <div className="field">
-              <label>Nhân viên</label>
-              <ListPicker className="input w-md" items={pick} value={f.employee === '*' ? '' : f.employee} onChange={(v) => set({ employee: v || '*' })} placeholder="Tất cả nhân viên" />
-            </div>
+            <Field label="Nhân viên">
+                              <ListPicker className="input w-md" items={pick} value={f.employee === '*' ? '' : f.employee} onChange={(v) => set({ employee: v || '*' })} placeholder="Tất cả nhân viên" />
+                            </Field>
             <div className="field"><label className="checkbox"><input type="checkbox" checked={byPartner} onChange={(e) => setByPartner(e.target.checked)} /> Chi tiết từng đối tượng</label></div>
           </>
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Dư Nợ cuối kỳ</div><div className="value"><Money value={d.totals.closingDebit} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Dư Có cuối kỳ</div><div className="value"><Money value={d.totals.closingCredit} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Số nhân viên</div><div className="value">{d.employees.filter((e) => e.employeeCode).length.toLocaleString('vi-VN')}</div></div>
-          </div>
+          <Kpis>
+                              <Kpi label="Dư Nợ cuối kỳ" value={<Money value={d.totals.closingDebit} blankZero={false} />} />
+                              <Kpi label="Dư Có cuối kỳ" value={<Money value={d.totals.closingCredit} blankZero={false} />} />
+                              <Kpi label="Số nhân viên" value={d.employees.filter((e) => e.employeeCode).length.toLocaleString('vi-VN')} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
-            <DataGrid
-              storageKey="acc48"
-              rows={rows}
-              rowKey={(r, i) => `${r.kind}-${r.employeeCode}-${r.partnerCode}-${i}`}
-              rowKind={(r) => r.kind}
-              onRowClick={(r) => openLedger(f, r.partnerCode)}
-              columns={[
-                { key: 'employeeCode', header: 'Mã nhân viên', type: 'code' },
-                { key: 'employeeName', header: 'Tên nhân viên' },
-                { key: 'partnerCode', header: 'Mã đối tượng', type: 'code', hidden: !byPartner },
-                { key: 'partnerName', header: byPartner ? 'Tên đối tượng' : 'Số đối tượng' },
-                { key: 'openingDebit', header: 'Nợ', band: 'Số dư đầu kỳ', type: 'money', sum: true },
-                { key: 'openingCredit', header: 'Có', band: 'Số dư đầu kỳ', type: 'money', sum: true },
-                { key: 'debit', header: 'Nợ', band: 'Phát sinh trong kỳ', type: 'money', sum: true },
-                { key: 'credit', header: 'Có', band: 'Phát sinh trong kỳ', type: 'money', sum: true },
-                { key: 'closingDebit', header: 'Nợ', band: 'Số dư cuối kỳ', type: 'money', sum: true, bold: true },
-                { key: 'closingCredit', header: 'Có', band: 'Số dư cuối kỳ', type: 'money', sum: true, bold: true },
-              ] satisfies Column<EmpGrid>[]}
-            />
-          )}
-          <p className="muted" style={{ margin: 12 }}>
-            Nhân viên của chứng từ bán hàng là người lập phiếu trên hệ thống bán hàng; phiếu thu, chi, phiếu kế toán nhập tay thì chọn nhân viên ở từng dòng
-            (bấm "Chiều phân tích" trên phiếu). Dòng sổ không có nhân viên gom vào "(chưa gắn nhân viên)".
-          </p>
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey="acc48"
+                            rows={rows}
+                            rowKey={(r, i) => `${r.kind}-${r.employeeCode}-${r.partnerCode}-${i}`}
+                            rowKind={(r) => r.kind}
+                            onRowClick={(r) => openLedger(f, r.partnerCode)}
+                            columns={[
+                              { key: 'employeeCode', header: 'Mã nhân viên', type: 'code' },
+                              { key: 'employeeName', header: 'Tên nhân viên' },
+                              { key: 'partnerCode', header: 'Mã đối tượng', type: 'code', hidden: !byPartner },
+                              { key: 'partnerName', header: byPartner ? 'Tên đối tượng' : 'Số đối tượng' },
+                              { key: 'openingDebit', header: 'Nợ', band: 'Số dư đầu kỳ', type: 'money', sum: true },
+                              { key: 'openingCredit', header: 'Có', band: 'Số dư đầu kỳ', type: 'money', sum: true },
+                              { key: 'debit', header: 'Nợ', band: 'Phát sinh trong kỳ', type: 'money', sum: true },
+                              { key: 'credit', header: 'Có', band: 'Phát sinh trong kỳ', type: 'money', sum: true },
+                              { key: 'closingDebit', header: 'Nợ', band: 'Số dư cuối kỳ', type: 'money', sum: true, bold: true },
+                              { key: 'closingCredit', header: 'Có', band: 'Số dư cuối kỳ', type: 'money', sum: true, bold: true },
+                            ] satisfies Column<EmpGrid>[]}
+                          />
+                        )}
+                        <p className="muted" style={{ margin: 12 }}>
+                          Nhân viên của chứng từ bán hàng là người lập phiếu trên hệ thống bán hàng; phiếu thu, chi, phiếu kế toán nhập tay thì chọn nhân viên ở từng dòng
+                          (bấm "Chiều phân tích" trên phiếu). Dòng sổ không có nhân viên gom vào "(chưa gắn nhân viên)".
+                        </p>
+                      </Card>
       </FilterLayout>
     </>
   );
@@ -169,56 +168,55 @@ export function DebtByItemPage() {
             partnerName: f.partnerCode ? d.rows.find((r) => r.partnerCode === f.partnerCode)?.partnerName ?? f.partnerCode : undefined, rows: rows.filter((r) => r.kind === 'data') }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account: account || '131' })} placeholder="131" /></div>
+            <Field label="Tài khoản"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account: account || '131' })} placeholder="131" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-            <div className="field"><label>Đối tượng</label><PartnerPicker className="input w-md" value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></div>
-            <div className="field">
-              <label>Xem</label>
-              <select className="select input" value={view} onChange={(e) => setView(e.target.value as 'partner' | 'item')}>
-                <option value="partner">Theo đối tượng, chi tiết mặt hàng</option>
-                <option value="item">Cộng theo mặt hàng</option>
-              </select>
-            </div>
+            <Field label="Đối tượng"><PartnerPicker className="input w-md" value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></Field>
+            <Field label="Xem">
+                              <select className="select input" value={view} onChange={(e) => setView(e.target.value as 'partner' | 'item')}>
+                                <option value="partner">Theo đối tượng, chi tiết mặt hàng</option>
+                                <option value="item">Cộng theo mặt hàng</option>
+                              </select>
+                            </Field>
             <div className="field"><label className="checkbox"><input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} /> Ẩn dòng không còn nợ, không phát sinh</label></div>
           </>
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">{payable ? 'Còn phải trả đầu kỳ' : 'Còn phải thu đầu kỳ'}</div><div className="value"><Money value={d.totals.opening} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">{payable ? 'Mua chịu trong kỳ' : 'Bán chịu trong kỳ'}</div><div className="value"><Money value={d.totals.increase} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">{payable ? 'Đã trả trong kỳ' : 'Đã thu trong kỳ'}</div><div className="value"><Money value={d.totals.decrease} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">{payable ? 'Còn phải trả cuối kỳ' : 'Còn phải thu cuối kỳ'}</div><div className="value"><Money value={d.totals.closing} blankZero={false} /></div></div>
-          </div>
+          <Kpis>
+                              <Kpi label={payable ? 'Còn phải trả đầu kỳ' : 'Còn phải thu đầu kỳ'} value={<Money value={d.totals.opening} blankZero={false} />} />
+                              <Kpi label={payable ? 'Mua chịu trong kỳ' : 'Bán chịu trong kỳ'} value={<Money value={d.totals.increase} blankZero={false} />} />
+                              <Kpi label={payable ? 'Đã trả trong kỳ' : 'Đã thu trong kỳ'} value={<Money value={d.totals.decrease} blankZero={false} />} />
+                              <Kpi label={payable ? 'Còn phải trả cuối kỳ' : 'Còn phải thu cuối kỳ'} value={<Money value={d.totals.closing} blankZero={false} />} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
-            <DataGrid
-              storageKey="acc68"
-              rows={rows}
-              rowKey={(r, i) => `${r.kind}-${r.partnerCode}-${r.sku}-${r.itemName}-${i}`}
-              rowKind={(r) => r.kind}
-              onRowClick={(r) => openLedger(f, r.partnerCode)}
-              columns={[
-                { key: 'partnerCode', header: 'Mã đối tượng', type: 'code', hidden: view === 'item' },
-                { key: 'partnerName', header: 'Tên đối tượng', hidden: view === 'item' },
-                { key: 'sku', header: 'Mã hàng', type: 'code' },
-                { key: 'itemName', header: 'Tên hàng' },
-                { key: 'unit', header: 'ĐVT' },
-                { key: 'opening', header: 'Còn nợ đầu kỳ', type: 'money', sum: true },
-                { key: 'increase', header: payable ? 'Mua chịu' : 'Bán chịu', type: 'money', sum: true },
-                { key: 'decrease', header: payable ? 'Đã trả' : 'Đã thu', type: 'money', sum: true },
-                { key: 'closing', header: 'Còn nợ cuối kỳ', type: 'money', sum: true, bold: true },
-              ] satisfies Column<ItemGrid>[]}
-            />
-          )}
-          <p className="muted" style={{ margin: 12 }}>
-            Mỗi khoản {payable ? 'mua' : 'bán'} chịu được chia về các mặt hàng theo tiền hàng (gồm thuế) của chứng từ. Khoản {payable ? 'trả' : 'thu'} nợ trừ vào khoản nợ cũ nhất trước,
-            và trừ về từng mặt hàng theo phần còn nợ. Số âm ở dòng "{payable ? 'Trả trước cho người bán' : 'Khách trả trước, trả thừa'}" là tiền đã {payable ? 'trả' : 'thu'} chưa trừ vào khoản nợ nào.
-          </p>
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey="acc68"
+                            rows={rows}
+                            rowKey={(r, i) => `${r.kind}-${r.partnerCode}-${r.sku}-${r.itemName}-${i}`}
+                            rowKind={(r) => r.kind}
+                            onRowClick={(r) => openLedger(f, r.partnerCode)}
+                            columns={[
+                              { key: 'partnerCode', header: 'Mã đối tượng', type: 'code', hidden: view === 'item' },
+                              { key: 'partnerName', header: 'Tên đối tượng', hidden: view === 'item' },
+                              { key: 'sku', header: 'Mã hàng', type: 'code' },
+                              { key: 'itemName', header: 'Tên hàng' },
+                              { key: 'unit', header: 'ĐVT' },
+                              { key: 'opening', header: 'Còn nợ đầu kỳ', type: 'money', sum: true },
+                              { key: 'increase', header: payable ? 'Mua chịu' : 'Bán chịu', type: 'money', sum: true },
+                              { key: 'decrease', header: payable ? 'Đã trả' : 'Đã thu', type: 'money', sum: true },
+                              { key: 'closing', header: 'Còn nợ cuối kỳ', type: 'money', sum: true, bold: true },
+                            ] satisfies Column<ItemGrid>[]}
+                          />
+                        )}
+                        <p className="muted" style={{ margin: 12 }}>
+                          Mỗi khoản {payable ? 'mua' : 'bán'} chịu được chia về các mặt hàng theo tiền hàng (gồm thuế) của chứng từ. Khoản {payable ? 'trả' : 'thu'} nợ trừ vào khoản nợ cũ nhất trước,
+                          và trừ về từng mặt hàng theo phần còn nợ. Số âm ở dòng "{payable ? 'Trả trước cho người bán' : 'Khách trả trước, trả thừa'}" là tiền đã {payable ? 'trả' : 'thu'} chưa trừ vào khoản nợ nào.
+                        </p>
+                      </Card>
       </FilterLayout>
     </>
   );

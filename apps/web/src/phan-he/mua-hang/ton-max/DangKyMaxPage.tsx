@@ -12,7 +12,7 @@ import { FileDown, FileUp, Plus } from 'lucide-react';
 import { MAX_REQUEST_STATUS, type MaxRequestItem, type MaxRequestKind, type MaxRequestStatus } from '@ketoan/contracts/mua-hang';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Loading, Modal, Alert, Button, Card } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { monthStart, today } from '../du-lieu';
 import { ChonMatHang } from '../thanh-phan/ChonMatHang';
@@ -48,26 +48,26 @@ export function DangKyMaxPage() {
   return (
     <>
       <PageHeader title="Phiếu đăng ký tồn max" code="MH17" helpKey="mua-hang-dang-ky-max" subtitle="Shop đăng ký lại max (2 lần / tháng, gợi ý từ tốc độ bán); chi nhánh đăng ký max cho hàng mới chưa có mã. Duyệt = ghi tồn max" />
-      <div className="card">
-        <ChuaPhanCap branches={h.data?.branches} />
-        <div className="tm-bar">
-          <ChonChiNhanhCha value={parent} onChange={setParent} />
-          <label className="tm-parent"><span>Từ</span><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="tm-parent"><span>Đến</span><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-          <span className="grow" />
-          <button className="btn btn-sm" disabled={!parent} onClick={() => setOpen({ kind: 'new_item', branchCode: parent })}><Plus size={14} /> Phiếu hàng mới</button>
-          <button className="btn btn-primary" disabled={!parent} onClick={() => setOpen({ kind: 'existing' })}><Plus size={14} /> Phiếu shop đăng ký max</button>
-        </div>
-        <div className="tm-stats">
-          <KhoiSo label="Tất cả" value={all.length} active={!status} onClick={() => setStatus('')} />
-          <KhoiSo label="Chờ duyệt" value={all.filter((r) => r.status === 'submitted').length} tone="orange" active={status === 'submitted'} onClick={() => setStatus('submitted')} />
-          <KhoiSo label="Nháp" value={all.filter((r) => r.status === 'draft').length} tone="grey" active={status === 'draft'} onClick={() => setStatus('draft')} />
-          <KhoiSo label="Đã duyệt" value={all.filter((r) => r.status === 'approved').length} tone="green" active={status === 'approved'} onClick={() => setStatus('approved')} />
-          <KhoiSo label="Hàng mới chờ gắn mã" value={all.filter((r) => r.unlinked > 0).length} tone="red" active={status === 'unlinked'} onClick={() => setStatus('unlinked')} />
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : <DataGrid rows={rows} columns={cols} rowKey={(r) => r.id} storageKey="dang-ky-max" onRowClick={(r) => setOpen({ id: r.id, kind: r.kind })} exportName={`phieu-dang-ky-max-${parent}`} emptyText="Chưa có phiếu nào trong khoảng ngày này." />}
-      </div>
+      <Card>
+                  <ChuaPhanCap branches={h.data?.branches} />
+                  <div className="tm-bar">
+                    <ChonChiNhanhCha value={parent} onChange={setParent} />
+                    <label className="tm-parent"><span>Từ</span><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+                    <label className="tm-parent"><span>Đến</span><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+                    <span className="grow" />
+                    <Button size="sm" disabled={!parent} onClick={() => setOpen({ kind: 'new_item', branchCode: parent })}><Plus size={14} /> Phiếu hàng mới</Button>
+                    <Button variant="primary" disabled={!parent} onClick={() => setOpen({ kind: 'existing' })}><Plus size={14} /> Phiếu shop đăng ký max</Button>
+                  </div>
+                  <div className="tm-stats">
+                    <KhoiSo label="Tất cả" value={all.length} active={!status} onClick={() => setStatus('')} />
+                    <KhoiSo label="Chờ duyệt" value={all.filter((r) => r.status === 'submitted').length} tone="orange" active={status === 'submitted'} onClick={() => setStatus('submitted')} />
+                    <KhoiSo label="Nháp" value={all.filter((r) => r.status === 'draft').length} tone="grey" active={status === 'draft'} onClick={() => setStatus('draft')} />
+                    <KhoiSo label="Đã duyệt" value={all.filter((r) => r.status === 'approved').length} tone="green" active={status === 'approved'} onClick={() => setStatus('approved')} />
+                    <KhoiSo label="Hàng mới chờ gắn mã" value={all.filter((r) => r.unlinked > 0).length} tone="red" active={status === 'unlinked'} onClick={() => setStatus('unlinked')} />
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading /> : <DataGrid rows={rows} columns={cols} rowKey={(r) => r.id} storageKey="dang-ky-max" onRowClick={(r) => setOpen({ id: r.id, kind: r.kind })} exportName={`phieu-dang-ky-max-${parent}`} emptyText="Chưa có phiếu nào trong khoảng ngày này." />}
+                </Card>
       {open && parent && <PhieuDangKy key={open.id ?? open.kind} parent={parent} init={open} branches={h.data?.branches ?? []} onClose={() => setOpen(null)} />}
     </>
   );
@@ -130,17 +130,17 @@ function PhieuDangKy({ parent, init, branches, onClose }: { parent: string; init
   return (
     <Modal wide title={req ? `${req.code} · ${kind === 'new_item' ? 'Đăng ký max hàng mới' : 'Shop đăng ký tồn max'} — ${MAX_REQUEST_STATUS[req.status]}` : kind === 'new_item' ? 'Phiếu đăng ký max hàng mới (mặt hàng × shop)' : 'Phiếu shop đăng ký tồn max'} onClose={onClose}
       footer={<>
-        {req && req.status !== 'cancelled' && !(req.status === 'approved' && kind === 'existing') && <button className="btn btn-danger" style={{ marginRight: 'auto' }} onClick={() => void cancel()}>Huỷ phiếu</button>}
-        <button className="btn" onClick={() => void (kind === 'new_item' ? template() : exportExisting())}><FileDown size={14} /> Xuất Excel</button>
+        {req && req.status !== 'cancelled' && !(req.status === 'approved' && kind === 'existing') && <Button variant="danger" style={{ marginRight: 'auto' }} onClick={() => void cancel()}>Huỷ phiếu</Button>}
+        <Button onClick={() => void (kind === 'new_item' ? template() : exportExisting())}><FileDown size={14} /> Xuất Excel</Button>
         {!locked && <>
-          {(!req || req.status === 'draft') && <button className="btn" disabled={busy} onClick={() => void save({})}>Lưu nháp</button>}
-          {(!req || req.status === 'draft') && <button className="btn" disabled={busy} onClick={() => void save({ submit: true })}>Gửi duyệt</button>}
-          {req?.status === 'approved' && kind === 'new_item' && <button className="btn btn-primary" disabled={busy} onClick={() => void save({})}>Lưu (gắn mã → ghi max)</button>}
-          {req?.status === 'submitted' && <button className="btn" disabled={busy} onClick={() => void save({ submit: true })}>Lưu sửa</button>}
-          {req?.status === 'submitted' ? <button className="btn btn-primary" disabled={busy} onClick={() => void approve()}>Duyệt (ghi max)</button>
-            : req?.status !== 'approved' && <button className="btn btn-primary" disabled={busy} onClick={() => void save({ approve: true })}>Lưu & duyệt</button>}
+          {(!req || req.status === 'draft') && <Button disabled={busy} onClick={() => void save({})}>Lưu nháp</Button>}
+          {(!req || req.status === 'draft') && <Button disabled={busy} onClick={() => void save({ submit: true })}>Gửi duyệt</Button>}
+          {req?.status === 'approved' && kind === 'new_item' && <Button variant="primary" disabled={busy} onClick={() => void save({})}>Lưu (gắn mã → ghi max)</Button>}
+          {req?.status === 'submitted' && <Button disabled={busy} onClick={() => void save({ submit: true })}>Lưu sửa</Button>}
+          {req?.status === 'submitted' ? <Button variant="primary" disabled={busy} onClick={() => void approve()}>Duyệt (ghi max)</Button>
+            : req?.status !== 'approved' && <Button variant="primary" disabled={busy} onClick={() => void save({ approve: true })}>Lưu & duyệt</Button>}
         </>}
-        <button className="btn" onClick={onClose}>Đóng</button>
+        <Button onClick={onClose}>Đóng</Button>
       </>}>
       {init.id && cur.isLoading ? <Loading /> : <>
         <div className="full row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -152,10 +152,10 @@ function PhieuDangKy({ parent, init, branches, onClose }: { parent: string; init
           <input className="input" style={{ flex: 1, minWidth: 200 }} placeholder="Tiêu đề (vd Đăng ký max kỳ 2 tháng 10)" value={title ?? req?.title ?? ''} disabled={locked} onChange={(e) => setTitle(e.target.value)} />
           <input className="input" type="search" placeholder="Tìm mã / tên…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 180 }} />
           {kind === 'existing' && <label className="checkbox"><input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} /> Chỉ mã đổi max</label>}
-          {!locked && kind === 'existing' && br && <button className="btn btn-sm" onClick={() => setAdd(true)}><Plus size={13} /> Thêm mã</button>}
+          {!locked && kind === 'existing' && br && <Button size="sm" onClick={() => setAdd(true)}><Plus size={13} /> Thêm mã</Button>}
           {!locked && kind === 'new_item' && <>
-            <button className="btn btn-sm" onClick={() => setItems([...rows, { key: `n${Date.now().toString(36)}`, sku: '', name: '', maxByShop: {} }])}><Plus size={13} /> Thêm dòng</button>
-            <button className="btn btn-sm" onClick={() => setImp(true)}><FileUp size={13} /> Nhập Excel (mẫu NCC / shop điền)</button>
+            <Button size="sm" onClick={() => setItems([...rows, { key: `n${Date.now().toString(36)}`, sku: '', name: '', maxByShop: {} }])}><Plus size={13} /> Thêm dòng</Button>
+            <Button size="sm" onClick={() => setImp(true)}><FileUp size={13} /> Nhập Excel (mẫu NCC / shop điền)</Button>
           </>}
         </div>
         {req && <div className="full muted" style={{ fontSize: 12 }}>Lập bởi {req.createdBy} lúc {new Date(req.createdAt).toLocaleString('vi-VN')} (nguồn {req.source.toUpperCase()}){req.approvedBy ? ` · duyệt bởi ${req.approvedBy}` : ''}{req.pendingApply ? ` · còn ${req.pendingApply} dòng chờ gắn mã mới ghi max` : ''}</div>}
@@ -189,13 +189,13 @@ function PhieuDangKy({ parent, init, branches, onClose }: { parent: string; init
               <td><input className="tm-input" style={{ width: 54 }} disabled={locked} value={r.pack ?? ''} onChange={(e) => set(r.key, { pack: num(e.target.value) || undefined })} /></td>
               <td className="num"><b>{qtyFmt(Object.values(r.maxByShop ?? {}).reduce((s, x) => s + x, 0))}</b></td>
               {shops.map((s) => <td key={s.code}><input className="tm-input" style={{ width: 54 }} disabled={req?.status === 'cancelled' || (req?.status === 'approved' && Boolean(r.sku))} value={r.maxByShop?.[s.code] ?? ''} onChange={(e) => set(r.key, { maxByShop: { ...(r.maxByShop ?? {}), [s.code]: num(e.target.value) } })} /></td>)}
-              <td>{!locked && <button className="btn btn-xs" onClick={() => setItems(rows.filter((x) => x.key !== r.key))}>✕</button>}</td>
+              <td>{!locked && <Button size="xs" onClick={() => setItems(rows.filter((x) => x.key !== r.key))}>✕</Button>}</td>
             </tr>)}
             {!shown.length && <tr><td colSpan={7 + shops.length} className="muted">Bấm "Thêm dòng" hoặc "Nhập Excel" (tệp NCC gửi / shop đã điền theo mẫu — nút Xuất Excel tải mẫu có sẵn cột từng shop).</td></tr>}
           </tbody></table></div>
         )}
         <textarea className="input full" rows={2} placeholder="Ghi chú phiếu" disabled={locked} value={note ?? req?.note ?? ''} onChange={(e) => setNote(e.target.value)} />
-        {err && <div className="full alert alert-bad">{err}</div>}
+        {err && <Alert tone="bad" className="full">{err}</Alert>}
       </>}
       {add && <ChonMatHang existing={new Map(rows.map((r) => [r.sku, '✓ đã có']))} onClose={() => setAdd(false)} onPick={(p) => setItems([...rows, { key: p.sku, sku: p.sku, name: p.name, unit: p.unit, currentMax: 0, proposedMax: 0 }])} />}
       {imp && <NhapExcelChung<string, MaxRequestItem> onClose={() => setImp(false)} onAdd={(l) => { setImp(false); setItems([...rows, ...l]); }} s={{

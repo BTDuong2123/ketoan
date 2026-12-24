@@ -1,0 +1,25 @@
+/* Trang Tổng quan (lưới phân hệ) và trang chủ từng phân hệ (features/launcher). Màu phân hệ: biến --mod đặt ở từng thẻ. */
+.launcher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.launcher-app { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-content: start; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.launcher-app:hover { border-color: var(--mod); box-shadow: 0 4px 16px rgba(16, 32, 36, .08); }
+.launcher-icon { display: grid; place-items: center; grid-row: span 3; width: 48px; height: 48px; border-radius: 12px; background: color-mix(in srgb, var(--mod) 13%, white); color: var(--mod); }
+.launcher-icon.small { width: 40px; height: 40px; }
+.launcher-name { font-size: 16px; font-weight: 650; }
+.launcher-desc { color: var(--ink-500); font-size: 13px; }
+.launcher-count { margin-top: 6px; color: var(--ink-400); font-size: 12.5px; }
+.launcher-links { margin-top: 18px; }
+.launcher-link { display: inline-flex; align-items: center; gap: 6px; }
+.module-home-head { display: flex; align-items: flex-start; gap: 12px; }
+.module-home-tabs { margin-bottom: 12px; padding: 0; }
+.module-home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; align-items: start; }
+.module-home-grid > .card { margin: 0; }
+.module-home-card-head { padding: 13px 16px 4px; font-size: 15px; font-weight: 650; }
+.module-home-card-body { padding: 4px 8px 10px; }
+.module-home-section { padding: 10px 8px 2px; color: var(--ink-400); font-size: 12px; font-weight: 500; }
+.module-home-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 8px; border-radius: var(--radius-sm); color: var(--ink-900); font-size: 13.5px; }
+.module-home-item:hover { background: var(--brand-50); color: var(--brand-700); text-decoration: none; }
+.module-home-item small { color: var(--ink-400); font-family: var(--mono); font-size: 11.5px; }
+@media (max-width: 600px) {
+  .launcher-grid { gap: 8px; }
+  .launcher-app { padding: 14px; }
+}

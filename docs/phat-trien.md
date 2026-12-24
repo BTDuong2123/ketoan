@@ -123,7 +123,7 @@ Phiếu kế toán tự lập (thu, chi, báo nợ, báo có, phiếu kế toán
 | `lookups.ts` | Chiều phân tích |
 | `FormBlocks` (`GroupBox`, `InputField`, `Field`, `FormGrid`, `FormTabs`) | Bố cục form kiểu phần mềm để bàn (form bán hàng, form xem chứng từ) |
 
-**Phân hệ và menu**: `layout/menu.ts` — `MODULES` khai các phân hệ trên thanh trên cùng (Kế toán, Bán hàng, Mua hàng, Kho, Hệ thống), mỗi phân hệ là danh sách key nhóm menu. Màn mới: thêm vào nhóm của phân hệ mình phụ trách.
+**Phân hệ và menu**: `layout/menu.ts` — `MODULES` khai các phân hệ trên cột trái ngoài cùng (`ModuleRail`) (Kế toán, Bán hàng, Mua hàng, Kho, Hệ thống), mỗi phân hệ là danh sách key nhóm menu. Màn mới: thêm vào nhóm của phân hệ mình phụ trách.
 
 **Trạm ACC14**: mọi chứng từ có cấu trúc đi qua `postDocumentIn`; chứng từ kéo qua kết nối luôn chờ (`hold`), chứng từ đẩy vào cổng chờ theo chế độ của loại chứng từ, mặc định *Chờ định khoản* (`tenants.settings.postingModes`): chỉ lưu (status `pending`, ghi `posting_log` 'receive'); xem trước bằng `GET /api/v1/documents/:id/preview` (chạy định khoản trong giao dịch rồi huỷ); định khoản theo lô bằng `POST /api/v1/documents/post {ids, repost}`. Phiên bản mới của chứng từ đã định khoản: lại `pending`, bút toán cũ giữ tới khi định khoản lại (đảo bằng ghi số âm, `ledger_links`). Không sửa / xoá bút toán, không sửa `posting_log`. Màn mới bám màn tương ứng mà kế toán đang quen dùng (tên ô, thứ tự cột, lời báo), không tự đặt bố cục khác.
 
@@ -133,9 +133,47 @@ Màn **Yêu cầu nghiệp vụ → Tài chính – Kế toán** liệt kê từ
 
 Làm xong hoặc làm thêm một phần yêu cầu nào thì **sửa mục đó trong cùng lần thay đổi mã**: trạng thái từng tính năng, ghi chú phần còn thiếu, cách đáp ứng, mã màn, tài liệu hướng dẫn, ngày cập nhật. Chi tiết: [huong-dan/yeu-cau-nghiep-vu.md](huong-dan/yeu-cau-nghiep-vu.md).
 
+## 5c. Tách file
+
+Mục tiêu: mở một file là đọc hết được. **File quá khoảng 300 dòng thì tách**, trừ file chỉ có dữ liệu (yêu cầu nghiệp vụ, kiểu bảng CSDL).
+
+| Loại file | Cách tách |
+|---|---|
+| Form, màn lớn (giao diện) | `use<Tên>.tsx`: trạng thái, tính toán, gọi API (hook). Mỗi khối giao diện (đầu phiếu, bảng dòng, tổng) một component nhận dữ liệu qua props. File chính chỉ ghép lại. Mẫu: `features/vouchers/CashVoucherForm.tsx` |
+| Service (máy chủ) | Tách theo việc: đọc, ghi, tính (hàm thuần), chạy kỳ. `<tên>.service.ts` giữ đối tượng service gom các phần nên nơi gọi không đổi. Mẫu: `modules/documents/`, `modules/closing/` |
+| Routes | Mỗi nhóm đường dẫn một `<nhóm>.routes.ts`, routes chính gọi các nhóm |
+| Kiểu, hằng số nhiều file cùng dùng | `<tên>-common.ts` / `<tên>-types.ts` |
+
+File con không import ngược file chính (tránh import vòng): phần dùng chung đưa ra file `-common`.
+
+## 5d. Bảo mật khi viết code
+
+Kiểm thử hồi quy ở `apps/api/test/bao-mat.test.ts`. Khi thêm chức năng:
+
+- Route mới luôn có `preHandler: requirePermission(…)` và lọc theo `tenant_id`.
+- Gọi ra địa chỉ do người dùng nhập: đi qua `core/security/outbound.ts` (chặn địa chỉ nội bộ nhạy cảm).
+- Đổi địa chỉ của một kết nối thì phải nhập lại khoá, không giữ khoá cũ.
+- Tệp tải lên: trả về theo `core/security/mime.ts`, không cho trình duyệt mở HTML / SVG trực tiếp.
+- Liên kết từ dữ liệu ngoài: kiểm bằng hàm ở `packages/contracts/src/url.ts` (chỉ http, https). Xuất CSV: dùng `csv.ts` (chặn công thức).
+- Header bảo mật (CSP…) khai ở `docker/security-headers.conf`. Không dùng script nội tuyến.
+
 ## 6. Giao diện
 
-- Màu và thành phần: `apps/web/src/styles/theme.css` (đổi màu thương hiệu ở các biến `--brand-*`).
+- Kiểu dáng: `apps/web/src/styles/theme.css` chỉ gom các file con. Màu, cỡ, bo góc là biến ở `styles/tokens.css` (đổi màu thương hiệu ở `--brand-*`); nút, nhãn, thẻ, bảng, form, hộp thoại, in mỗi thứ một file; kiểu riêng của một chức năng ở `styles/chuc-nang/` hoặc cạnh màn đó. **Không viết mã màu (#…) trong màn hình**, chỉ dùng biến.
+- Thành phần cơ bản lấy từ `@/components/ui`, không viết lại bằng thẻ HTML và lớp CSS:
+
+| Thành phần | Dùng cho |
+|---|---|
+| `Button` (`variant` default / primary / danger / ghost / help, `size` md / sm / xs, `block`) | Mọi nút bấm. Trong form, nút không phải để ghi thì thêm `type="button"` |
+| `Badge`, `StatusBadge` | Nhãn trạng thái (`tone` ok / warn / bad / info / gray) |
+| `Alert`, `ErrorBox` | Hộp thông báo, lỗi từ API |
+| `Card`, `Kpis`, `Kpi` | Khung nội dung, thẻ số tổng |
+| `Field` | Nhãn + ô nhập |
+| `Tabs`, `Tab` | Thẻ con trong màn |
+| `Modal`, `Drawer` | Hộp thoại, khung trượt bên phải |
+| `Loading`, `Empty`, `Pager`, `Money` | Đang tải, không có dữ liệu, phân trang, số tiền |
+
+- Màn mới khai bằng `lazyPage(() => import('./…'), 'TênPage')` trong `pages.tsx` hoặc `phan-he/<tên>/routes.tsx`: màn chỉ tải khi mở lần đầu. Màn bị lỗi do `ErrorBoundary` chặn, không làm trắng cả phần mềm.
 - Số tiền dùng `<Money>`; ô số dùng lớp `num`; số âm tự đỏ.
 - Thông báo lỗi lấy từ API (`errorText`), không tự đặt câu chữ khác.
 
@@ -153,7 +191,7 @@ Làm xong hoặc làm thêm một phần yêu cầu nào thì **sửa mục đó
 
 ### 6b. Bảng và cột
 
-- Bảng thường dùng một trong các lớp `mh-mini`, `mh-lines`, `grid-table`, `voucher-lines`, `table.grid` → tự có kẻ cột, nền tiêu đề, dòng xen màu, vạch kéo cột (theme.css, mục "GIAO DIỆN DỄ NHÌN"). Không tự viết bảng trắng không kẻ.
+- Bảng thường dùng một trong các lớp `mh-mini`, `mh-lines`, `grid-table`, `voucher-lines`, `table.grid` → tự có kẻ cột, nền tiêu đề, dòng xen màu, vạch kéo cột (`styles/bang.css`). Không tự viết bảng trắng không kẻ.
 - Form dài: nhóm ô trong `fieldset.fgroup` hoặc khối `.blk` — thân hộp thoại nền xám nhạt, mỗi nhóm là khối trắng viền màu.
 
 - Mọi `<table>` một hàng tiêu đề **tự kéo giãn cột** được và nhớ độ rộng theo màn (`lib/colResize.ts`, cài một lần ở `main.tsx`). Bảng nào không muốn thì gắn `data-no-resize`.
@@ -165,7 +203,7 @@ Làm xong hoặc làm thêm một phần yêu cầu nào thì **sửa mục đó
 - Tên ĐVT nằm ở `unit_names` (DM15). Tỉ lệ nằm ở `product_units`, đúng một dòng tỉ lệ 1 = ĐVT nhỏ nhất = ĐVT tồn kho.
 - Phiếu giữ ĐVT người dùng chọn. **So sánh, cộng dồn, ghi kho đều quy về ĐVT nhỏ nhất.** Dùng các hàm chung: `ratioOf`, `priceFor`, `defaultUnitFor` (`packages/contracts/src/mua-hang/gia-mua.ts`); `orderProgress(…, units)`, `ratioIn` (`dat-hang.ts`).
 - Khai / hiển thị theo ĐVT trung gian ("1 Thùng = 12 Lốc"), chuỗi quy đổi, giá gợi ý, kiểm bộ ĐVT: `refOf`, `chainText`, `suggestPrice`, `unitProblems` (`packages/contracts/src/dvt.ts`). Ô chọn tên ĐVT dùng `UnitNameInput`; thẻ Đơn vị tính là `DvtQuyDoi`, thẻ Giá bán là `GiaBan` (`features/catalog/DvtGiaBan.tsx`). Giá mua không đặt ở thẻ ĐVT: giá mua riêng của sản phẩm (`supplier_products` NCC trống) và giá theo từng NCC nằm ở thẻ Mua hàng.
-- Form dài chia thành **khối màu** dùng chung `.blk blk-blue | blk-green | blk-purple | blk-orange` (theme.css).
+- Form dài chia thành **khối màu** dùng chung `.blk blk-blue | blk-green | blk-purple | blk-orange` (`styles/form-phieu.css`).
 - Không viết lại phép quy đổi ở chỗ khác.
 - Tên ĐVT mới khai ở mặt hàng được trigger tự thêm vào danh mục. Đừng chèn tay vào `unit_names`.
 

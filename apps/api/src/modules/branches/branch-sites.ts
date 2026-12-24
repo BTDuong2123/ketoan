@@ -4,6 +4,7 @@
  * cùng địa chỉ cổng chờ, đổi đuôi /pending → /sites, cùng khoá. Bên kia trả mỗi website (blog_id, tên, địa chỉ, mã kho
  * đại diện) và chi nhánh website đang nối. Giữ kết quả 60 giây để màn danh mục mở nhanh.
  */
+import { safeFetch } from '../../core/security/outbound.js';
 import { connectionSchema, type Connection } from '@ketoan/contracts';
 import { db } from '../../db/client.js';
 
@@ -42,7 +43,7 @@ export async function branchSites(tenantId: string, refresh = false): Promise<Br
     value = { connection: null, sites: [], error: 'Chưa có kết nối chính tới hệ thống bán hàng (Định khoản tự động → Kết nối: đánh dấu cột Chính)' };
   } else {
     try {
-      const res = await fetch(sitesUrl(c), { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(15_000) });
+      const res = await safeFetch(sitesUrl(c), { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(15_000) });
       if (!res.ok) throw new Error(res.status === 404 ? 'Hệ thống bán hàng chưa có đầu danh sách website (cập nhật cổng kế toán)' : `Hệ thống bán hàng trả lỗi ${res.status}`);
       const body = (await res.json()) as { sites?: SourceSite[] };
       value = { connection: { code: c.code, name: c.name }, sites: Array.isArray(body.sites) ? body.sites : [], fetchedAt: new Date().toISOString() };

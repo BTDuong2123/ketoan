@@ -16,7 +16,7 @@ import type { VoucherInput } from '@ketoan/contracts';
 import { api, errorText } from '@/lib/api';
 import { date, money, today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
-import { Field } from '@/components/ui';
+import { Field, Button, Alert, Card } from '@/components/ui';
 import { useBranches, BranchPicker } from '@/components/filters';
 import { PartnerPicker } from '@/components/pickers';
 import { PrintButton } from '@/components/print';
@@ -114,7 +114,7 @@ function BalanceTable({ data, picked, side, onPick }: { data?: Balances; picked:
             <tr key={a.accountCode} style={picked === a.accountCode ? { background: 'var(--brand-50)' } : undefined}>
               <td className="mono">{a.accountCode}</td><td>{a.accountName}</td>
               <td className="num">{a.balance > 0 ? money(a.balance) : ''}</td><td className="num">{a.balance < 0 ? money(-a.balance) : ''}</td>
-              <td>{usable && <button className="btn btn-sm" onClick={() => onPick(a.accountCode, Math.abs(a.balance))}>{picked === a.accountCode ? 'Đã chọn' : side === 'debit' ? 'Ghi Nợ TK này' : 'Ghi Có TK này'}</button>}</td>
+              <td>{usable && <Button size="sm" onClick={() => onPick(a.accountCode, Math.abs(a.balance))}>{picked === a.accountCode ? 'Đã chọn' : side === 'debit' ? 'Ghi Nợ TK này' : 'Ghi Có TK này'}</Button>}</td>
             </tr>
           );
         })}
@@ -212,67 +212,65 @@ export function OffsetPage() {
     <>
       <PageHeader title="Cấn trừ công nợ" code="BT03" subtitle="Bù trừ phải thu – phải trả của cùng một đối tượng, hoặc chuyển nợ giữa hai đối tượng" helpKey="can-tru-cong-no" />
       {done && (
-        <div className="alert alert-ok row" style={{ marginBottom: 14, justifyContent: 'space-between' }}>
-          <span>{done}</span>
-          {saved && <PrintButton screen="BT03" templates={OFFSET_TEMPLATES} label={`In phiếu ${saved.docNo}`} getDocs={async () => [await withParties(saved)]} />}
-        </div>
+        <Alert tone="ok" className="row" style={{ marginBottom: 14, justifyContent: 'space-between' }}>
+                        <span>{done}</span>
+                        {saved && <PrintButton screen="BT03" templates={OFFSET_TEMPLATES} label={`In phiếu ${saved.docNo}`} getDocs={async () => [await withParties(saved)]} />}
+                      </Alert>
       )}
-      <div className="card">
-        <div className="filters">
-          <div className="field">
-            <label>Kiểu cấn trừ</label>
-            <select className="select input" value={mode} onChange={(e) => { setMode(e.target.value as 'same' | 'two'); set({ debitAccount: '', creditAccount: '', amount: '' }); setAvail({ debit: 0, credit: 0 }); }}>
-              <option value="same">Cùng một đối tượng (vừa phải thu vừa phải trả)</option>
-              <option value="two">Giữa hai đối tượng</option>
-            </select>
-          </div>
-          <div className="field"><label>Ngày cấn trừ</label><input type="date" className="input" value={f.docDate} onChange={(e) => set({ docDate: e.target.value })} /></div>
-          <div className="field">
-            <label>Chi nhánh</label>
-            <BranchPicker activeOnly value={branchCode} onChange={(c) => set({ branchCode: c })} />
-          </div>
-        </div>
+      <Card>
+                  <div className="filters">
+                    <Field label="Kiểu cấn trừ">
+                                        <select className="select input" value={mode} onChange={(e) => { setMode(e.target.value as 'same' | 'two'); set({ debitAccount: '', creditAccount: '', amount: '' }); setAvail({ debit: 0, credit: 0 }); }}>
+                                          <option value="same">Cùng một đối tượng (vừa phải thu vừa phải trả)</option>
+                                          <option value="two">Giữa hai đối tượng</option>
+                                        </select>
+                                      </Field>
+                    <Field label="Ngày cấn trừ"><input type="date" className="input" value={f.docDate} onChange={(e) => set({ docDate: e.target.value })} /></Field>
+                    <Field label="Chi nhánh">
+                                        <BranchPicker activeOnly value={branchCode} onChange={(c) => set({ branchCode: c })} />
+                                      </Field>
+                  </div>
 
-        <div style={{ padding: '4px 16px 16px' }}>
-        <div className="form-grid">
-          <Field label={mode === 'same' ? 'Đối tượng' : 'Đối tượng A (ghi Có — giảm nợ phải thu / tăng phải trả)'} full>
-            <PartnerPicker activeOnly value={f.partnerA} onChange={(partnerA) => { set({ partnerA, debitAccount: mode === 'same' ? '' : f.debitAccount, creditAccount: '' }); setAvail({ debit: mode === 'same' ? 0 : avail.debit, credit: 0 }); }} placeholder="Gõ mã, tên hoặc mã số thuế" />
-          </Field>
-        </div>
-        {mode === 'same' ? (
-          <>
-            <BalanceTable data={a.data} picked={f.creditAccount} side="credit" onPick={(creditAccount, v) => { set({ creditAccount }); suggest({ ...avail, credit: v }); }} />
-            <BalanceTable data={a.data} picked={f.debitAccount} side="debit" onPick={(debitAccount, v) => { set({ debitAccount }); suggest({ ...avail, debit: v }); }} />
-          </>
-        ) : (
-          <>
-            <BalanceTable data={a.data} picked={f.creditAccount} side="credit" onPick={(creditAccount, v) => { set({ creditAccount }); suggest({ ...avail, credit: v }); }} />
-            <div className="form-grid" style={{ marginTop: 10 }}>
-              <Field label="Đối tượng B (ghi Nợ — giảm nợ phải trả / nhận nợ phải thu)" full>
-                <PartnerPicker activeOnly value={f.partnerB} onChange={(partnerB) => { set({ partnerB, debitAccount: '' }); setAvail({ ...avail, debit: 0 }); }} placeholder="Gõ mã, tên hoặc mã số thuế" />
-              </Field>
-            </div>
-            <BalanceTable data={b.data} picked={f.debitAccount} side="debit" onPick={(debitAccount, v) => { set({ debitAccount }); suggest({ ...avail, debit: v }); }} />
-          </>
-        )}
-        <OpenItems partner={f.partnerA} account={f.creditAccount} side="debit" title={`Khoản phải thu được cấn trừ (TK ${f.creditAccount}, ${a.data?.name ?? f.partnerA})`} picks={creditPicks} onChange={(p) => onPicks('credit', p)} />
-        <OpenItems partner={debitPartner} account={f.debitAccount} side="credit" title={`Khoản phải trả được cấn trừ (TK ${f.debitAccount}, ${debitData?.name ?? debitPartner})`} picks={debitPicks} onChange={(p) => onPicks('debit', p)} />
-        {(a.error || b.error) && <div className="alert alert-bad">{errorText(a.error ?? b.error)}</div>}
+                  <div style={{ padding: '4px 16px 16px' }}>
+                  <div className="form-grid">
+                    <Field label={mode === 'same' ? 'Đối tượng' : 'Đối tượng A (ghi Có — giảm nợ phải thu / tăng phải trả)'} full>
+                      <PartnerPicker activeOnly value={f.partnerA} onChange={(partnerA) => { set({ partnerA, debitAccount: mode === 'same' ? '' : f.debitAccount, creditAccount: '' }); setAvail({ debit: mode === 'same' ? 0 : avail.debit, credit: 0 }); }} placeholder="Gõ mã, tên hoặc mã số thuế" />
+                    </Field>
+                  </div>
+                  {mode === 'same' ? (
+                    <>
+                      <BalanceTable data={a.data} picked={f.creditAccount} side="credit" onPick={(creditAccount, v) => { set({ creditAccount }); suggest({ ...avail, credit: v }); }} />
+                      <BalanceTable data={a.data} picked={f.debitAccount} side="debit" onPick={(debitAccount, v) => { set({ debitAccount }); suggest({ ...avail, debit: v }); }} />
+                    </>
+                  ) : (
+                    <>
+                      <BalanceTable data={a.data} picked={f.creditAccount} side="credit" onPick={(creditAccount, v) => { set({ creditAccount }); suggest({ ...avail, credit: v }); }} />
+                      <div className="form-grid" style={{ marginTop: 10 }}>
+                        <Field label="Đối tượng B (ghi Nợ — giảm nợ phải trả / nhận nợ phải thu)" full>
+                          <PartnerPicker activeOnly value={f.partnerB} onChange={(partnerB) => { set({ partnerB, debitAccount: '' }); setAvail({ ...avail, debit: 0 }); }} placeholder="Gõ mã, tên hoặc mã số thuế" />
+                        </Field>
+                      </div>
+                      <BalanceTable data={b.data} picked={f.debitAccount} side="debit" onPick={(debitAccount, v) => { set({ debitAccount }); suggest({ ...avail, debit: v }); }} />
+                    </>
+                  )}
+                  <OpenItems partner={f.partnerA} account={f.creditAccount} side="debit" title={`Khoản phải thu được cấn trừ (TK ${f.creditAccount}, ${a.data?.name ?? f.partnerA})`} picks={creditPicks} onChange={(p) => onPicks('credit', p)} />
+                  <OpenItems partner={debitPartner} account={f.debitAccount} side="credit" title={`Khoản phải trả được cấn trừ (TK ${f.debitAccount}, ${debitData?.name ?? debitPartner})`} picks={debitPicks} onChange={(p) => onPicks('debit', p)} />
+                  {(a.error || b.error) && <Alert tone="bad">{errorText(a.error ?? b.error)}</Alert>}
 
-        <div className="form-grid" style={{ marginTop: 12 }}>
-          <Field label="TK ghi Nợ"><input className="input mono" value={f.debitAccount} onChange={(e) => set({ debitAccount: e.target.value.trim() })} placeholder="Chọn ở bảng số dư hoặc gõ" /></Field>
-          <Field label="TK ghi Có"><input className="input mono" value={f.creditAccount} onChange={(e) => set({ creditAccount: e.target.value.trim() })} placeholder="Chọn ở bảng số dư hoặc gõ" /></Field>
-          <Field label="Số tiền cấn trừ"><input className="input num" inputMode="numeric" value={f.amount} onChange={(e) => set({ amount: e.target.value })} onBlur={() => set({ amount: amount ? money(amount) : '' })} /></Field>
-          <Field label="Diễn giải" full><input className="input" value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder={description} /></Field>
-        </div>
-        {warn.map((w) => <div key={w} className="alert alert-warn" style={{ marginTop: 8 }}>{w}</div>)}
-        {save.error && <div className="alert alert-bad" style={{ marginTop: 8 }}>{errorText(save.error)}</div>}
-        <div className="row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
-          <PrintButton screen="BT03" templates={OFFSET_TEMPLATES} label="In bản nháp" disabled={!canSave} title="In biên bản theo nội dung đang lập (chưa ghi sổ, chưa có số phiếu) để các bên ký" getDocs={async () => [await withParties(buildSheet(''))]} />
-          <button className="btn btn-primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>Ghi sổ phiếu cấn trừ</button>
-        </div>
-        </div>
-      </div>
+                  <div className="form-grid" style={{ marginTop: 12 }}>
+                    <Field label="TK ghi Nợ"><input className="input mono" value={f.debitAccount} onChange={(e) => set({ debitAccount: e.target.value.trim() })} placeholder="Chọn ở bảng số dư hoặc gõ" /></Field>
+                    <Field label="TK ghi Có"><input className="input mono" value={f.creditAccount} onChange={(e) => set({ creditAccount: e.target.value.trim() })} placeholder="Chọn ở bảng số dư hoặc gõ" /></Field>
+                    <Field label="Số tiền cấn trừ"><input className="input num" inputMode="numeric" value={f.amount} onChange={(e) => set({ amount: e.target.value })} onBlur={() => set({ amount: amount ? money(amount) : '' })} /></Field>
+                    <Field label="Diễn giải" full><input className="input" value={f.description} onChange={(e) => set({ description: e.target.value })} placeholder={description} /></Field>
+                  </div>
+                  {warn.map((w) => <Alert key={w} tone="warn" style={{ marginTop: 8 }}>{w}</Alert>)}
+                  {save.error && <Alert tone="bad" style={{ marginTop: 8 }}>{errorText(save.error)}</Alert>}
+                  <div className="row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
+                    <PrintButton screen="BT03" templates={OFFSET_TEMPLATES} label="In bản nháp" disabled={!canSave} title="In biên bản theo nội dung đang lập (chưa ghi sổ, chưa có số phiếu) để các bên ký" getDocs={async () => [await withParties(buildSheet(''))]} />
+                    <Button variant="primary" disabled={!canSave || save.isPending} onClick={() => save.mutate()}>Ghi sổ phiếu cấn trừ</Button>
+                  </div>
+                  </div>
+                </Card>
     </>
   );
 }
