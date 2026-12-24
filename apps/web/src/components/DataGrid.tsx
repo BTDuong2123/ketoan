@@ -34,8 +34,8 @@ export function DataGrid<T>(p: DataGridProps<T>) {
   const {
     rootRef, active, dataRows, kindOf, setFilters, setSort, setPicks, setGroups, exportExcel, chooserRef, setChooser,
     chooser, hiddenSet, toggleCol, setSaved, dropping, setDropping, groups, setClosed, display, wrapRef, virtual, setScroll,
-    fitHeight, saved, cols, bands, bandCells, sort, picks, setPicker, picker, startResize, filters, tdClass, winStart, rowH,
-    shownRows, selected, setSelected, cell, winEnd, showFooter, footerCell, pickerCol,
+    fitHeight, cols, bands, bandCells, sort, picks, setPicker, picker, startResize, filters, tdClass, winStart, rowH,
+    shownRows, selected, setSelected, cell, winEnd, showFooter, footerCell, pickerCol, tableStyle, colWidth,
   } = useDataGrid(p);
 
   return (
@@ -72,8 +72,8 @@ export function DataGrid<T>(p: DataGridProps<T>) {
         onScroll={virtual ? (e) => { const t = e.currentTarget; setScroll({ top: t.scrollTop, height: t.clientHeight }); } : undefined}
         style={p.maxHeight ? { maxHeight: p.maxHeight } : fitHeight ? { maxHeight: fitHeight } : undefined}>
         {/* Đã kéo giãn cột: bố cục cố định theo độ rộng từng cột → thu hẹp được tới ~1 cm (chữ dài tự "…"), như Excel. */}
-        <table className="grid dgrid-table" style={Object.keys(saved.widths).length ? { tableLayout: 'fixed', width: cols.reduce((sum, c) => sum + (saved.widths[c.key] ?? c.width ?? (isNumeric(c.type) ? 110 : 140)), 0), minWidth: 0 } : undefined}>
-          <colgroup>{cols.map((c) => <col key={c.key} style={{ width: saved.widths[c.key] ?? c.width ?? (virtual || Object.keys(saved.widths).length ? (isNumeric(c.type) ? 110 : 140) : undefined) }} />)}</colgroup>
+        <table className="grid dgrid-table" style={tableStyle}>
+          <colgroup>{cols.map((c) => <col key={c.key} style={{ width: colWidth(c) }} />)}</colgroup>
           <DataGridHead bands={bands} bandCells={bandCells} cols={cols} sort={sort} p={p} setSort={setSort} picks={picks} setPicker={setPicker} picker={picker} startResize={startResize} filters={filters} setFilters={setFilters} />
           <tbody>
             {!active && p.topRows?.map((t) => (

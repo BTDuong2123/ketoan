@@ -1,17 +1,3 @@
-@media print {
-  .filters { padding: 0 0 6px; border: 0; gap: 4px 16px; }
-  .filters .input, .filters .select {
-    border: 0;
-    padding: 0;
-    height: auto;
-    width: auto !important;
-    background: none;
-    appearance: none;
-    font-weight: 600;
-  }
-  .filters .field { flex-direction: row; gap: 4px; align-items: baseline; }
-  .filters .checkbox, .filters input[type=date]::-webkit-calendar-picker-indicator { display: none; }
-}
 .multi { position: relative; }
 .multi-btn {
   display: flex;
@@ -297,4 +283,19 @@
   .rp-layout.m-closed .rp-panel { display: none; }
   .rp-panel { position: static !important; height: auto !important; margin-bottom: 8px; }
   .rp-panel .rp-branches-list { max-height: 220px; }
+}
+/* In: đặt cuối tệp để thắng các luật màn hình ở trên. */
+@media print {
+  .filters { padding: 0 0 6px; border: 0; gap: 4px 16px; }
+  .filters .input, .filters .select {
+    border: 0;
+    padding: 0;
+    height: auto;
+    width: auto !important;
+    background: none;
+    appearance: none;
+    font-weight: 600;
+  }
+  .filters .field { flex-direction: row; gap: 4px; align-items: baseline; }
+  .filters .checkbox, .filters input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 }
