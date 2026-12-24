@@ -52,12 +52,12 @@ docker/                Dockerfile, nginx
 
 | Tệp | Cho ai |
 |---|---|
-| [docs/kien-truc.md](docs/kien-truc.md) | Lập trình viên mới: các tầng, luồng một chứng từ, quy ước code |
-| [docs/co-so-du-lieu.md](docs/co-so-du-lieu.md) | Bảng, quan hệ, ràng buộc, cách thêm migration |
-| [docs/api-tich-hop.md](docs/api-tich-hop.md) | Hệ thống bên ngoài gửi chứng từ: khuôn dữ liệu, ví dụ, mã lỗi |
+| [docs/architecture.md](docs/architecture.md) | Lập trình viên mới: các tầng, luồng một chứng từ, quy ước code |
+| [docs/database.md](docs/database.md) | Bảng, quan hệ, ràng buộc, cách thêm migration |
+| [docs/api-integration.md](docs/api-integration.md) | Hệ thống bên ngoài gửi chứng từ: khuôn dữ liệu, ví dụ, mã lỗi |
 | [docs/add-in.md](docs/add-in.md) | Viết phần mở rộng |
-| [docs/phat-trien.md](docs/phat-trien.md) | Chạy máy dev, kiểm thử, thêm module, thêm màn hình |
-| [docs/huong-dan/](docs/huong-dan/) | Hướng dẫn sử dụng từng chức năng (cũng hiện trong giao diện, nút "Hướng dẫn") |
+| [docs/development.md](docs/development.md) | Chạy máy dev, kiểm thử, thêm module, thêm màn hình |
+| [docs/guides/](docs/guides/) | Hướng dẫn sử dụng từng chức năng (cũng hiện trong giao diện, nút "Hướng dẫn") |
 
 ## Chức năng hiện có
 

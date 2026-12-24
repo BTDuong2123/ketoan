@@ -1,8 +1,8 @@
 /**
  * Tài liệu nghiệp vụ cho người phát triển (màn "Kiến trúc & Nghiệp vụ").
- * Nguồn là các tệp docs/nghiep-vu/*.md — sửa ở đó là giao diện cập nhật theo; thứ tự theo tên tệp.
+ * Nguồn là các tệp docs/business/*.md — sửa ở đó là giao diện cập nhật theo; thứ tự theo tên tệp.
  */
-const files = import.meta.glob('../../../../docs/nghiep-vu/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const files = import.meta.glob('../../../../docs/business/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 export interface BusinessDoc {
   key: string;

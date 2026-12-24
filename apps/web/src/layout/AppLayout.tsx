@@ -1,17 +1,17 @@
 /**
  * Khung trang sau khi đăng nhập:
  *   [ModuleRail: phân hệ] [SideNav: chức năng của phân hệ] [thanh trên + vùng làm việc nhiều thẻ]
- * Kiểu dáng: styles/khung.css, menu.css, thanh-tren.css, the-lam-viec.css.
+ * Kiểu dáng: styles/layout.css, menu.css, topbar.css, workspace-tabs.css.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, PanelLeftOpen } from 'lucide-react';
-import { NutChiNhanh } from '@/components/ChiNhanhLamViec';
+import { WorkBranchButton } from '@/components/WorkBranch';
 import { useAuth, inFrame } from '@/lib/auth';
 import { workBranch } from '@/lib/workBranch';
-import { AssistantBubble, TroLyDock } from '../addins/tro-ly/AssistantBubble';
+import { AssistantBubble, AssistantDock } from '../addins/assistant/AssistantBubble';
 import { useTenant } from '../features/system/TenantPage';
-import { DangOnline } from './DangOnline';
+import { OnlineUsers } from './OnlineUsers';
 import { useFitTables } from './fitTables';
 import { MenuSearch } from './MenuSearch';
 import { MobileNav } from './MobileNav';
@@ -37,7 +37,7 @@ export function AppLayout() {
   const menu = useAppMenu();
   const mod = useActiveModule(menu);
   const { data: tenant } = useTenant();
-  const hasAssistant = useAddIns().some((a) => a.id === 'tro-ly');
+  const hasAssistant = useAddIns().some((a) => a.id === 'assistant');
   const { envLabel, taxBook } = useEnvLabel();
   useFitTables();
   useParentSearch();
@@ -61,15 +61,15 @@ export function AppLayout() {
           : <span />}
         <div className="shell-main">
           <header className="topbar">
-            <button type="button" className="icon-btn mnav-btn" onClick={() => setMobileNav(true)} aria-label="Mở menu"><Menu size={20} /></button>
+            <button type="button" className="icon-btn mobile-nav-btn" onClick={() => setMobileNav(true)} aria-label="Mở menu"><Menu size={20} /></button>
             {hasNav && nav.collapsed && <button type="button" className="icon-btn nav-open" onClick={() => nav.collapse(false)} aria-label="Mở menu chức năng" title="Mở menu chức năng"><PanelLeftOpen size={18} /></button>}
             <MenuSearch items={menu} />
             <PinBar menu={menu} />
             <div className="topbar-right">
               {taxBook && <Badge tone="bad">SỔ THUẾ</Badge>}
-              {hasAssistant && <TroLyDock />}
-              <DangOnline menu={menu} />
-              <NutChiNhanh />
+              {hasAssistant && <AssistantDock />}
+              <OnlineUsers menu={menu} />
+              <WorkBranchButton />
               <UserMenu />
             </div>
           </header>

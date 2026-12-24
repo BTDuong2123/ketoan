@@ -51,11 +51,11 @@ const syncItem = z.object({
 });
 
 /** Bỏ dấu tiếng Việt + chữ thường (phía máy chủ JS và phía SQL giống nhau) — tìm mặt hàng không phân biệt dấu. */
-const VI_FROM = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+const DIACRITIC_FROM = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
 
-const VI_TO = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
-export const plainVi = (s: string) => [...s.toLowerCase()].map((c) => { const k = VI_FROM.indexOf(c); return k >= 0 ? VI_TO[k] : c; }).join('').trim();
-const PLAIN = (col: 'sku' | 'name' | 'note') => sql`translate(lower(${sql.ref(col)}), ${VI_FROM}, ${VI_TO})`;
+const DIACRITIC_TO = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+export const stripDiacritics = (s: string) => [...s.toLowerCase()].map((c) => { const k = DIACRITIC_FROM.indexOf(c); return k >= 0 ? DIACRITIC_TO[k] : c; }).join('').trim();
+const PLAIN = (col: 'sku' | 'name' | 'note') => sql`translate(lower(${sql.ref(col)}), ${DIACRITIC_FROM}, ${DIACRITIC_TO})`;
 
 export async function productRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
@@ -79,7 +79,7 @@ export async function productRoutes(app: FastifyInstance) {
       let q = db.selectFrom('products').where('tenant_id', '=', auth.tenantId);
       if (f.search) {
         // Không phân biệt dấu, nhiều từ: "sua tuoi 110" khớp "Sữa tươi TH 110ml" (mỗi từ phải có trong mã / tên / ghi chú).
-        for (const w of plainVi(f.search).split(/\s+/).filter(Boolean).slice(0, 6)) {
+        for (const w of stripDiacritics(f.search).split(/\s+/).filter(Boolean).slice(0, 6)) {
           const s = `%${w}%`;
           q = q.where((eb) => eb.or([eb(sql`${PLAIN('sku')}`, 'like', s), eb(sql`${PLAIN('name')}`, 'like', s), eb(sql`${PLAIN('note')}`, 'like', s)]));
         }

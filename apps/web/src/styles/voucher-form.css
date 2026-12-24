@@ -1,0 +1,226 @@
+.picker { position: relative; display: inline-block; }
+.picker > .input { padding-right: 8px; }
+/* Trong ô bảng và trong form, ô chọn rộng bằng ô chứa nó (tên mờ nằm trong ô, không đè ra ngoài). */
+td .picker, .modal-body .picker, .field.full .picker, .purchase-head .picker { display: block; }
+td .picker > .input, .modal-body .picker > .input, .purchase-head .picker > .input { width: 100%; }
+.picker-name {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ink-400);
+  pointer-events: none;
+}
+.picker-drop {
+  position: fixed;
+  z-index: 1000;
+  max-height: 320px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+  padding: 4px 0;
+  font-size: 13px;
+}
+.picker-opt { display: flex; align-items: baseline; gap: 8px; padding: 5px 8px; cursor: pointer; }
+.picker-opt.active { background: var(--brand-50); }
+.picker-opt.strong .picker-code, .picker-opt.strong .picker-label { font-weight: 600; }
+.picker-code { flex: 0 0 auto; min-width: 56px; color: var(--brand-700); }
+.picker-label { flex: 1 1 auto; color: var(--ink-900); }
+.picker-hint { flex: 0 0 auto; font-size: 11px; color: var(--ink-400); }
+.picker-empty { padding: 8px 10px; color: var(--ink-500); }
+.picker-foot {
+  position: sticky;
+  bottom: -4px;
+  padding: 5px 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--ink-400);
+}
+@media print {
+  .picker-name, .picker-drop { display: none; }
+}
+.picker > .input.w-md { width: 220px; }
+.field-title { display: block; font-size: 12px; color: var(--ink-500); font-weight: 600; margin-top: 4px; }
+/* Lưới ô nhập ngoài hộp thoại (màn thông tin người nộp thuế…): giống .modal-body. */
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; max-width: 1100px; }
+.form-grid .full { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+.fgroup .full { grid-column: 1 / -1; }
+.fgroup > .field { min-width: 0; }
+.fgroup .checks { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.form-block-group { border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px 8px; margin: 0; min-width: 0; background: var(--surface); }
+.form-block-group > legend { padding: 0 4px; font-weight: 600; font-size: 12px; }
+.form-block-field { display: grid; align-items: center; gap: 4px; }
+.form-block-field > label { font-size: 12px; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.form-block-field > .form-block-value {
+  height: 22px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+.form-block-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); }
+.form-block-tabs button {
+  padding: 3px 12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-500);
+  border-bottom: 2px solid transparent;
+}
+.form-block-tabs button.active { color: var(--brand-700); border-bottom-color: var(--brand-600); font-weight: 600; }
+.drawer-body:has(.form-block-group) { padding: 10px 14px; }
+.modal.voucher-form { width: min(1400px, 98vw); max-height: 94vh; }
+.voucher-form-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 14px; }
+.voucher-form-toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 8px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.voucher-form-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  background: none;
+  padding: 3px 8px;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--ink-900);
+}
+.voucher-form-toolbar button:hover:not(:disabled) { background: var(--brand-50); border-color: var(--brand-100); }
+.voucher-form-toolbar button:disabled { opacity: 0.45; cursor: default; }
+.voucher-form-toolbar.voucher-form-sub { border-top: 1px solid var(--line); margin-top: 8px; }
+.voucher-form-body { padding: 8px 12px 10px; overflow: auto; display: flex; flex-direction: column; min-height: 0; }
+.voucher-form-head-grid {
+  display: grid;
+  grid-template-columns: 96px 230px 82px 210px 80px 240px;
+  grid-auto-rows: 24px;
+  gap: 3px 6px;
+  align-items: center;
+  background: var(--surface-2);
+  padding: 8px 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+.voucher-form-head-grid > label { font-size: 12px; text-align: right; white-space: nowrap; color: var(--ink-700); padding-left: 6px; }
+.voucher-form-head-grid > label.req::after { content: ' *'; color: var(--bad); }
+.voucher-form-head-grid .input, .voucher-form-head-grid .select { height: 24px; padding: 0 6px; font-size: 13px; width: 100%; }
+.voucher-form-head-grid .picker { display: block; }
+.voucher-form-head-grid .picker > .input { width: 100%; }
+.voucher-form-cell { min-width: 0; }
+.voucher-form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; min-width: 0; }
+.voucher-form-pair .btn-sm { height: 24px; font-size: 12px; padding: 0 6px; justify-content: center; }
+.voucher-form-grid-wrap { overflow: auto; max-height: 46vh; min-height: 160px; border: 1px solid var(--line); border-top: 0; }
+.voucher-form-grid { border-collapse: collapse; font-size: 13px; width: max-content; min-width: 100%; }
+.voucher-form-grid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.voucher-form-grid td { border: 1px solid var(--line-soft); padding: 0; height: 26px; }
+.voucher-form-grid td.ro { padding: 0 6px; color: var(--ink-700); white-space: nowrap; }
+.voucher-form-grid td .input, .voucher-form-grid td .select {
+  height: 25px;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  padding: 0 5px;
+  background: transparent;
+  font-size: 13px;
+}
+.voucher-form-grid td .input:disabled { background: transparent; }
+.voucher-form-grid td .picker { display: block; }
+.voucher-form-grid tr.active td { background: var(--brand-50); }
+.voucher-form-grid tfoot td { position: sticky; bottom: 0; background: var(--surface-2); font-weight: 700; padding: 0 6px; border-top: 1px solid var(--line); }
+.voucher-form-grid .voucher-form-act { width: 26px; min-width: 26px; text-align: center; }
+.voucher-form-grid .voucher-form-act button { border: 0; background: none; padding: 2px; cursor: pointer; display: inline-flex; }
+.voucher-form-grid .voucher-form-act button:disabled { opacity: 0.35; cursor: default; }
+/* Ô nhập trong khối form (InputField): cùng cỡ ô xem */
+.form-block-input > label.req::after { content: ' *'; color: var(--bad); }
+.form-block-input-cell { min-width: 0; display: flex; gap: 4px; align-items: center; }
+.form-block-input-cell > .input, .form-block-input-cell > .select, .form-block-input-cell .picker > .input { height: 24px; font-size: 12px; padding: 0 6px; width: 100%; }
+.form-block-input-cell > .picker { flex: 1; min-width: 0; display: block; }
+.form-block-input-cell > .checkbox { font-size: 12px; white-space: nowrap; }
+.form-block-input-cell > .btn { height: 24px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .modal, .modal.wide, .modal.voucher-form { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
+  .form-block-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  /* Khối xếp nhiều cột viết thẳng trong cửa sổ chi tiết (form phiếu): xếp dọc. */
+  .drawer-body [style*="grid-template-columns"]:not(.form-block-grid), .modal [style*="grid-template-columns"]:not(.form-block-grid) {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 480px) {
+  .form-block-grid { grid-template-columns: 1fr !important; }
+  .form-block-field { grid-template-columns: 96px minmax(0, 1fr) !important; }
+}
+.block { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.block > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--blk-bg);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 9px 0 0;
+}
+.block > header b { color: var(--blk-c); font-size: 14px; margin-right: 10px; }
+.block > header span { font-size: 12px; color: var(--ink-700); }
+.block > .block-body { padding: 10px 14px; }
+.block-blue { --blk-c: var(--info); --blk-bg: var(--info-bg); }
+.block-green { --blk-c: #2f855a; --blk-bg: #eef8f1; }
+.block-purple { --blk-c: #6b46c1; --blk-bg: #f4f0fc; }
+.block-orange { --blk-c: #b45309; --blk-bg: #fdf5ea; }
+.block-stack { display: flex; flex-direction: column; gap: 14px; }
+.fgroup {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid var(--tbl-line);
+  border-radius: 8px;
+  padding: 10px 14px 12px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  background: var(--surface);
+}
+.fgroup > legend { padding: 0 6px; margin-left: -6px; color: var(--ink-900); font-size: 13.5px; font-weight: 600; }
+.purchase-head {
+  background: var(--surface);
+  border: 1px solid var(--tbl-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.purchase-main { background: var(--form-bg); }
+.purchase-panel { border-color: var(--tbl-line); }
+.purchase-panel h4 { color: var(--ink-900); }
+/* Ô tích kèm dòng giải thích ý nghĩa (không chỉ hiện khi rê chuột) */
+.chk-explain { display: inline-flex; align-items: flex-start; gap: 6px; }
+.chk-explain input { margin-top: 3px; }
+.chk-explain > span { display: flex; flex-direction: column; line-height: 1.25; }
+.chk-explain small { color: var(--ink-500); font-size: 11.5px; font-weight: 400; }

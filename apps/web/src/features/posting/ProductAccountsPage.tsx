@@ -38,7 +38,7 @@ export function ProductAccountsPage() {
   const [tab, setTab] = useState<'items' | 'groups'>('items');
   return (
     <>
-      <PageHeader title="Mặt hàng – tài khoản" code="ACC17" subtitle="Tài khoản kho, giá vốn, doanh thu, chiết khấu, hàng bán trả lại và loại thuế của từng mặt hàng" helpKey="nhom-hach-toan" />
+      <PageHeader title="Mặt hàng – tài khoản" code="ACC17" subtitle="Tài khoản kho, giá vốn, doanh thu, chiết khấu, hàng bán trả lại và loại thuế của từng mặt hàng" helpKey="item-classes" />
       <Tabs style={{ marginBottom: 8 }}>
                   <Tab active={tab === 'items'} onClick={() => setTab('items')}>Mặt hàng – tài khoản</Tab>
                   <Tab active={tab === 'groups'} onClick={() => setTab('groups')}>Nhóm hạch toán</Tab>
@@ -155,13 +155,13 @@ function ItemsPanel() {
   ];
 
   return (
-    <div className="acc17">
+    <div className="product-account">
       <datalist id="acc17-accounts">{accountList.map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
-      <Card className="acc17-tree">
-                  <div className="acc17-tree-head">Nhóm hàng</div>
+      <Card className="product-account-tree">
+                  <div className="product-account-tree-head">Nhóm hàng</div>
                   {classes.isLoading ? <Loading /> : <GroupTree classes={classes.data ?? []} value={group} onChange={(g) => { setGroup(g); setEditing(null); }} />}
                 </Card>
-      <Card className="acc17-main">
+      <Card className="product-account-main">
                   <div className="catalog-toolbar">
                     <Button size="sm" disabled={!canWrite || !dirty || save.isPending} onClick={() => save.mutate(changes)} title="Lưu các ô đã sửa"><Save size={14} /> Ghi{dirty ? ` (${dirty})` : ''}</Button>
                     <Button size="sm" disabled={!dirty} onClick={() => { if (window.confirm('Bỏ mọi ô đã sửa chưa ghi?')) setChanges({}); }}><Undo2 size={14} /> Huỷ thay đổi</Button>

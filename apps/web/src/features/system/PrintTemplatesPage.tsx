@@ -99,18 +99,18 @@ export function PrintTemplatesPage() {
       <ErrorBox error={save.error ? errorText(save.error) : reset.error ? errorText(reset.error) : rowsQ.error ? errorText(rowsQ.error) : null} />
       {!ready ? <Card className="muted" style={{ padding: 16 }}>{view === 'branch' ? 'Chọn chi nhánh để xem / đặt cấu hình riêng của chi nhánh.' : 'Chọn người dùng.'}</Card>
         : rowsQ.isLoading ? <Loading /> : (
-          <div className="pt-list">
+          <div className="print-template-list">
             {screens.map((s) => {
               const def = s.templates.find((x) => rows.get(templateCode(s.code, x.id))?.isDefault);
               const inhDef = scope !== 'tenant' ? s.templates.find((x) => inherited.get(templateCode(s.code, x.id))?.isDefault) : undefined;
               return (
-                <Card key={s.code} className="pt-screen">
-                                    <div className="pt-head">
+                <Card key={s.code} className="print-template-screen">
+                                    <div className="print-template-head">
                                       <span className="code">{s.code}</span> <b>{s.title}</b>
                                       <span className="muted"> · {s.templates.length} mẫu{def ? ` · mặc định: ${def.name}` : inhDef ? ` · mặc định theo đơn vị: ${inhDef.name}` : ''}</span>
                                       {def && <Button size="xs" style={{ marginLeft: 8 }} disabled={save.isPending} onClick={() => put(templateCode(s.code, def.id), { isDefault: false })} title="Bỏ mẫu mặc định ở phạm vi này (theo phạm vi chung hơn / lựa chọn trên máy)">Bỏ mặc định</Button>}
                                     </div>
-                                    <table className="grid-table pt-table">
+                                    <table className="grid-table print-template-table">
                                       <thead><tr><th style={{ width: '38%' }}>Mẫu</th><th style={{ width: 64 }}>Dùng</th><th style={{ width: 76 }}>Mặc định</th><th>Chỉnh nội dung</th><th style={{ width: 230 }} /></tr></thead>
                                       <tbody>
                                         {s.templates.map((x) => {

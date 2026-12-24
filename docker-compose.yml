@@ -117,7 +117,7 @@ services:
 
 volumes:
   # Dữ liệu PostgreSQL (khoá chính id bigint tự tăng, từ 10/2026).
-  # Ổ dbdata cũ (bản khoá chính UUID) không còn dùng — xem docs/trien-khai.md mục 4b.
+  # Ổ dbdata cũ (bản khoá chính UUID) không còn dùng — xem docs/deployment.md mục 4b.
   pgdata:
-  # Tệp dữ liệu của API (trợ lý: <tenant>.jsonl + ảnh). Sao lưu cùng scripts/sao-luu.sh.
+  # Tệp dữ liệu của API (trợ lý: <tenant>.jsonl + ảnh). Sao lưu cùng scripts/backup.sh.
   appdata:

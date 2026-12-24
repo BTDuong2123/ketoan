@@ -3,7 +3,7 @@
  *
  * Thêm một module mới:
  *   1. Tạo thư mục src/modules/<ten>/ với <ten>.schemas.ts, .repository.ts, .service.ts, .routes.ts
- *   2. Khai routes vào lõi hoặc phân hệ tương ứng ở src/phan-he/.
+ *   2. Khai routes vào lõi hoặc phân hệ tương ứng ở src/domains/.
  */
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
@@ -17,7 +17,7 @@ import { registerErrorHandler, zodValidator } from './core/http.js';
 import { selectEnabled } from './core/addins.js';
 import { BUILTIN_ADDINS } from './addins/index.js';
 
-import { enabledModules, routesFor } from './phan-he/index.js';
+import { enabledModules, routesFor } from './domains/index.js';
 import { isCatalogWrite, notifyCatalogChanged } from './modules/catalog/catalog-notify.js';
 
 
@@ -72,9 +72,9 @@ export async function buildApp(): Promise<FastifyInstance> {
     if (req.auth && isCatalogWrite(req.method, req.url, reply.statusCode)) notifyCatalogChanged(req.auth.tenantId, app.log);
   });
 
-  // Lõi + các phân hệ bật (ENABLED_MODULES) — xem src/phan-he/.
+  // Lõi + các phân hệ bật (ENABLED_MODULES) — xem src/domains/.
   // Hệ thống (người dùng, kết nối…) thuộc lõi — luôn báo là bật.
-  app.decorate('enabledModules', [...new Set([...enabledModules(env.ENABLED_MODULES).map((m) => m.key), 'he-thong'])]);
+  app.decorate('enabledModules', [...new Set([...enabledModules(env.ENABLED_MODULES).map((m) => m.key), 'system'])]);
   for (const routes of routesFor(env.ENABLED_MODULES)) {
     await app.register(routes);
   }

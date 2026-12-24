@@ -27,7 +27,7 @@ describe('câu tiếng Việt cho lỗi của zod', () => {
     ['sai định dạng', z.object({ d: z.string().regex(/^\d+$/) }), { d: 'x' }, ['d: không hợp lệ']],
     ['câu viết riêng trong khuôn', z.object({ d: z.string().regex(/^\d+$/, 'Chỉ nhập số') }), { d: 'x' }, ['d: Chỉ nhập số']],
     ['sai kiểu thì không báo thêm độ dài', z.object({ code: z.string().min(1) }), { code: [] }, ['Mã: sai kiểu (cần string)']],
-  ])('%s', (_ten, schema, value, expected) => {
+  ])('%s', (_name, schema, value, expected) => {
     expect(texts(schema, value)).toEqual(expected);
   });
 });
@@ -51,9 +51,9 @@ describe('qua API', () => {
   });
 
   it('khoá lạ ở tài khoản ngầm định: báo tên khoá', async () => {
-    const r = await call(t, 'PUT', '/api/v1/posting/defaults', { khoaLa: '111' });
+    const r = await call(t, 'PUT', '/api/v1/posting/defaults', { unknownKey: '111' });
     expect(r.status).toBe(400);
-    expect(r.body.error.details[0]).toMatch(/^khoaLa: phải là một trong: cash, /);
+    expect(r.body.error.details[0]).toMatch(/^unknownKey: phải là một trong: cash, /);
   });
 
   it('sửa tên tài khoản không làm mất các dấu theo dõi', async () => {

@@ -210,7 +210,7 @@ export function OffsetPage() {
 
   return (
     <>
-      <PageHeader title="Cấn trừ công nợ" code="BT03" subtitle="Bù trừ phải thu – phải trả của cùng một đối tượng, hoặc chuyển nợ giữa hai đối tượng" helpKey="can-tru-cong-no" />
+      <PageHeader title="Cấn trừ công nợ" code="BT03" subtitle="Bù trừ phải thu – phải trả của cùng một đối tượng, hoặc chuyển nợ giữa hai đối tượng" helpKey="debt-offset" />
       {done && (
         <Alert tone="ok" className="row" style={{ marginBottom: 14, justifyContent: 'space-between' }}>
                         <span>{done}</span>

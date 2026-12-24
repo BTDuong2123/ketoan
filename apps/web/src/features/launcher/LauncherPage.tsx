@@ -3,7 +3,7 @@
  * mô tả, số chức năng. Bấm vào → trang chủ phân hệ (/app/<key>) với menu chức năng riêng của phân hệ đó.
  * Chỉ hiện phân hệ người dùng có ít nhất một chức năng (theo quyền). Danh sách phân hệ: src/modules.
  *
- * Trang chủ phân hệ (/app/<key>): phân hệ có lưu đồ (phan-he/flows.tsx) mở thẻ "Quy trình" — sơ đồ nghiệp vụ + việc cần
+ * Trang chủ phân hệ (/app/<key>): phân hệ có lưu đồ (domains/flows.tsx) mở thẻ "Quy trình" — sơ đồ nghiệp vụ + việc cần
  * làm; thẻ "Tất cả chức năng" là các nhóm chức năng dạng thẻ, bấm chức năng để mở màn.
  */
 import type { CSSProperties } from 'react';
@@ -14,9 +14,9 @@ import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
 import { MODULES, isSection, moduleMenu } from '../../layout/menu';
 import { useAppMenu, useEnabledModules } from '../../layout/useAppMenu';
-import { ModuleIcon } from '../../phan-he/icons';
-import { MODULE_FLOWS } from '../../phan-he/flows';
-import '@/components/quy-trinh/quy-trinh.css';
+import { ModuleIcon } from '../../domains/icons';
+import { MODULE_FLOWS } from '../../domains/flows';
+import '@/components/process/process-flow.css';
 import { Card, Tab, Tabs } from '@/components/ui';
 
 /** Số chức năng đã có (có đường dẫn) trong các nhóm của phân hệ. */
@@ -30,7 +30,7 @@ export function LauncherPage() {
   const apps = MODULES.filter((m) => !enabled || enabled.has(m.key)).map((m) => ({ m, n: countOf(moduleMenu(menu, m.key)) })).filter((x) => x.n > 0);
   return (
     <>
-      <PageHeader title={`Xin chào${user?.fullName ? `, ${user.fullName}` : ''}`} subtitle={user?.tenant.name ? `${user.tenant.name} — chọn phân hệ để làm việc` : 'Chọn phân hệ để làm việc'} helpKey="trang-chu" />
+      <PageHeader title={`Xin chào${user?.fullName ? `, ${user.fullName}` : ''}`} subtitle={user?.tenant.name ? `${user.tenant.name} — chọn phân hệ để làm việc` : 'Chọn phân hệ để làm việc'} helpKey="home" />
       <div className="launcher-grid">
         {apps.map(({ m, n }) => (
           <button key={m.key} type="button" className="launcher-app" style={{ '--mod': m.color } as CSSProperties} onClick={() => navigate(`/app/${m.key}`)}>
@@ -42,7 +42,7 @@ export function LauncherPage() {
         ))}
       </div>
       <div className="launcher-links">
-        <Link to="/bang-dieu-khien" className="launcher-link"><BarChart3 size={16} /> Bảng điều khiển số liệu (doanh thu, thuế, tiền thu, chứng từ lỗi)</Link>
+        <Link to="/dashboard" className="launcher-link"><BarChart3 size={16} /> Bảng điều khiển số liệu (doanh thu, thuế, tiền thu, chứng từ lỗi)</Link>
       </div>
     </>
   );
@@ -54,7 +54,7 @@ export function ModuleHomePage() {
   const [sp, setSp] = useSearchParams();
   const mod = MODULES.find((m) => m.key === key);
   const Flow = MODULE_FLOWS[key];
-  const view = Flow && sp.get('xem') !== 'chuc-nang' ? 'flow' : 'all';
+  const view = Flow && sp.get('view') !== 'features' ? 'flow' : 'all';
   if (!mod) return <Card pad>Không có phân hệ "{key}". <Link to="/">Về trang Tổng quan</Link></Card>;
   const own = moduleMenu(menu, mod.key).filter((g) => g.children?.some((c) => c.path) || g.path);
   // Phân hệ chỉ một nhóm có các mục con (vd Danh mục: Tài khoản · Đối tượng · Mặt hàng…): mỗi mục con một thẻ cho dễ nhìn.
@@ -66,13 +66,13 @@ export function ModuleHomePage() {
       <div className="module-home-head">
         <span className="launcher-icon small" style={{ '--mod': mod.color } as CSSProperties}><ModuleIcon name={mod.icon} size={21} /></span>
         <div style={{ flex: 1 }}>
-          <PageHeader title={mod.label} subtitle={mod.description} helpKey={Flow ? `${mod.key}-quy-trinh` : 'trang-chu'} />
+          <PageHeader title={mod.label} subtitle={mod.description} helpKey={Flow ? `${mod.key}-quy-trinh` : 'home'} />
         </div>
       </div>
       {Flow && (
         <Tabs className="module-home-tabs">
                         <Tab active={view === 'flow'} onClick={() => setSp({}, { replace: true })}><Workflow size={14} style={{ verticalAlign: -2 }} /> Quy trình</Tab>
-                        <Tab active={view === 'all'} onClick={() => setSp({ xem: 'chuc-nang' }, { replace: true })}><LayoutGrid size={14} style={{ verticalAlign: -2 }} /> Tất cả chức năng</Tab>
+                        <Tab active={view === 'all'} onClick={() => setSp({ xem: 'features' }, { replace: true })}><LayoutGrid size={14} style={{ verticalAlign: -2 }} /> Tất cả chức năng</Tab>
                       </Tabs>
       )}
       {view === 'flow' && Flow ? <Flow /> : <>

@@ -28,11 +28,11 @@ export function ManualVoucherLines({ rows, activeKey, setActiveKey, dis, removeR
   totalDebit: number;
 }) {
   return (
-    <div className="vf-grid-wrap" style={{ maxHeight: '30vh', minHeight: 120 }}>
-            <table className="vf-grid">
+    <div className="voucher-form-grid-wrap" style={{ maxHeight: '30vh', minHeight: 120 }}>
+            <table className="voucher-form-grid">
               <thead>
                 <tr>
-                  <th className="vf-act" /><th style={{ minWidth: 90 }}>Tài khoản</th><th className="vf-act" />
+                  <th className="voucher-form-act" /><th style={{ minWidth: 90 }}>Tài khoản</th><th className="voucher-form-act" />
                   <th style={{ minWidth: 110 }}>PS Có</th><th style={{ minWidth: 110 }}>PS Nợ</th><th style={{ minWidth: 110 }}>Đối tượng</th>
                   <th style={{ minWidth: 80 }}>Loại thuế</th><th style={{ minWidth: 100 }}>Mã số thuế</th><th style={{ minWidth: 100 }}>Tiền Thuế</th><th style={{ minWidth: 120 }}>Ngày Hóa Đơn</th>
                   <th style={{ minWidth: 110 }}>Tk đối ứng</th><th style={{ minWidth: 100 }}>Số Hóa Đơn</th><th style={{ minWidth: 90 }}>Số seri</th><th style={{ minWidth: 90 }}>Mẫu hóa đơn</th>
@@ -43,9 +43,9 @@ export function ManualVoucherLines({ rows, activeKey, setActiveKey, dis, removeR
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.key} className={activeKey === r.key ? 'active' : undefined} onFocus={() => setActiveKey(r.key)} onClick={() => setActiveKey(r.key)}>
-                    <td className="vf-act"><button disabled={dis} title="Xóa" onClick={() => removeRow(r.key)}><Trash2 size={14} className="text-bad" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Xóa" onClick={() => removeRow(r.key)}><Trash2 size={14} className="text-bad" /></button></td>
                     <td><AccountPicker postingOnly hideName className="input mono" value={r.account} disabled={dis} onChange={(v) => setRow(r.key, { account: v })} /></td>
-                    <td className="vf-act"><button disabled={dis} title="Thêm" onClick={addRow}><Plus size={14} className="text-ok" /></button></td>
+                    <td className="voucher-form-act"><button disabled={dis} title="Thêm" onClick={addRow}><Plus size={14} className="text-ok" /></button></td>
                     <td>{money2(r, 'credit')}</td>
                     <td>{money2(r, 'debit')}</td>
                     <td><PartnerPicker activeOnly={!existing} hideName value={r.partner} disabled={dis} onChange={(v) => setRow(r.key, { partner: v })} /></td>
@@ -73,7 +73,7 @@ export function ManualVoucherLines({ rows, activeKey, setActiveKey, dis, removeR
               </tbody>
               <tfoot>
                 <tr>
-                  <td className="vf-act" /><td className="num">{rows.length}</td><td className="vf-act" />
+                  <td className="voucher-form-act" /><td className="num">{rows.length}</td><td className="voucher-form-act" />
                   <td className="num">{money(totalCredit, { blankZero: false })}</td><td className="num">{money(totalDebit, { blankZero: false })}</td>
                   <td colSpan={2} /><td /><td className="num">{rows.some((r) => parseAmount(r.taxAmount)) ? money(rows.reduce((s, r) => s + parseAmount(r.taxAmount), 0)) : ''}</td>
                   <td colSpan={11} />

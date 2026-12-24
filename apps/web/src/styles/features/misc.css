@@ -1,0 +1,73 @@
+.vat-form td { vertical-align: middle; }
+.vat-form .input.num { height: 28px; }
+.notes-b09 h3 { font-size: 15px; margin: 18px 0 8px; }
+.notes-b09 h4 { font-size: 14px; margin: 12px 0 6px; }
+.notes-b09 ul { margin: 0 0 8px 18px; padding: 0; }
+.notes-b09 li { margin: 3px 0; }
+.notes-b09 li[contenteditable]:focus { outline: 1px dashed var(--brand-500); background: var(--brand-50); }
+.notes-b09 .grid { max-width: 100%; }
+.defaults-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 8px 28px; max-width: 1100px; }
+.defaults-row { display: grid; grid-template-columns: 280px 1fr; align-items: center; gap: 10px; }
+.defaults-row > label { font-size: 13px; color: var(--ink-700); }
+.account-seg { display: inline-flex; margin-left: 12px; }
+.account-seg .btn { border-radius: 0; }
+.account-seg .btn:first-child { border-radius: 6px 0 0 6px; }
+.account-seg .btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.account-seg .btn.active { background: var(--brand-700); color: #fff; border-color: var(--brand-700); }
+.account-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line-soft); }
+.account-filters .select { width: auto; }
+.account-tree { display: inline-flex; align-items: center; gap: 2px; }
+.account-caret {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-500);
+}
+.account-caret:disabled { cursor: default; }
+.account-caret-gap { display: inline-block; width: 18px; }
+tr.account-path td { color: var(--ink-500); }
+/* Chọn vai trò đối tượng: Nhà cung cấp / Khách hàng (tích một hoặc cả hai), mỗi ô có dòng giải thích */
+.role-chk {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.role-chk.on { border-color: var(--brand-600); background: var(--brand-50); }
+.role-chk input { margin-top: 3px; }
+.role-chk > span { display: flex; flex-direction: column; line-height: 1.2; }
+.role-chk small { color: var(--ink-500); font-size: 11.5px; }
+.role-note { font-size: 12px; color: #1f6f43; background: #eaf7ef; border-radius: 6px; padding: 3px 8px; }
+/* Màn Mẫu in (HT05). */
+.print-template-list { display: flex; flex-direction: column; gap: 8px; }
+.print-template-screen { padding: 8px 10px; }
+.print-template-head { margin-bottom: 6px; }
+.print-template-table { width: 100%; table-layout: fixed; }
+.print-template-table td, .print-template-table th { vertical-align: middle; }
+.print-template-table td.c { text-align: center; }
+/* Thanh tiến độ báo cáo nặng (components/LoadProgress.tsx): chạy liên tục + đếm giây + Huỷ. */
+.load-progress { padding: 10px 12px; font-size: 13px; }
+.load-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--ink-500); }
+.load-progress-bar { position: relative; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
+.load-progress-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 35%;
+  border-radius: 2px;
+  background: var(--brand-600);
+  animation: load-progress-run 1.2s ease-in-out infinite;
+}
+@keyframes load-progress-run { 0% { left: -35%; } 100% { left: 100%; } }
+.load-progress-hint { color: var(--ink-500); }
+.load-progress-done { color: #15803d; font-size: 12px; padding: 6px 12px; }

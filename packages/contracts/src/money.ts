@@ -25,7 +25,7 @@ export function sumMoney(values: readonly number[]): number {
 }
 
 /** Làm tròn về đồng (dùng cho thuế, tiền hàng ghi sổ). */
-export function roundDong(amount: number): number {
+export function roundVnd(amount: number): number {
   return Math.round(amount);
 }
 

@@ -94,20 +94,20 @@ export function ReportSideLayout({ panel, children }: { panel: ReactNode; childr
   };
 
   return (
-    <div className={`rp-layout${collapsed ? ' collapsed' : ''}${mOpen ? '' : ' m-closed'}`} style={{ gridTemplateColumns: `${width}px 12px minmax(0, 1fr)` }}>
-      <button type="button" className="rp-mtoggle" onClick={() => setMOpen((x) => !x)}>{mOpen ? '▾' : '▸'} Bộ lọc</button>
-      <aside className="rp-panel" ref={panelRef} style={{ height: maxH }}>{panel}</aside>
-      <div className="rp-split" onMouseDown={startDrag} onDoubleClick={toggle} title="Kéo để đổi bề rộng bảng lọc; kéo hết sang trái hoặc bấm nút để thu gọn">
-        <button type="button" className="rp-toggle" onClick={toggle} title={collapsed ? 'Mở bảng lọc' : 'Thu gọn bảng lọc'}>{collapsed ? '›' : '‹'}</button>
+    <div className={`report-layout${collapsed ? ' collapsed' : ''}${mOpen ? '' : ' m-closed'}`} style={{ gridTemplateColumns: `${width}px 12px minmax(0, 1fr)` }}>
+      <button type="button" className="report-mtoggle" onClick={() => setMOpen((x) => !x)}>{mOpen ? '▾' : '▸'} Bộ lọc</button>
+      <aside className="report-panel" ref={panelRef} style={{ height: maxH }}>{panel}</aside>
+      <div className="report-split" onMouseDown={startDrag} onDoubleClick={toggle} title="Kéo để đổi bề rộng bảng lọc; kéo hết sang trái hoặc bấm nút để thu gọn">
+        <button type="button" className="report-toggle" onClick={toggle} title={collapsed ? 'Mở bảng lọc' : 'Thu gọn bảng lọc'}>{collapsed ? '›' : '‹'}</button>
       </div>
-      <div className="rp-main">{children}</div>
+      <div className="report-main">{children}</div>
     </div>
   );
 }
 
 export function SideField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="rp-field">
+    <label className="report-field">
       <span>{label}</span>
       {children}
     </label>
@@ -120,9 +120,9 @@ export function SideActions({ onSearch, onExport, busy, print }: { onSearch: () 
   // Tìm kiếm luôn lấy số liệu MỚI từ máy chủ (chứng từ đẩy vào tức thời), kể cả khi điều kiện lọc không đổi.
   const search = () => { onSearch(); void qc.invalidateQueries({ type: 'active' }); };
   return (
-    <div className="rp-actions">
+    <div className="report-actions">
       <Button type="button" variant="primary" onClick={search} disabled={busy}><Search size={14} /> Tìm kiếm</Button>
-      <div className="rp-actions-row">
+      <div className="report-actions-row">
         <Button type="button" onClick={onExport} disabled={!onExport}><FileSpreadsheet size={14} /> Xuất</Button>
         {print ?? <Button type="button" onClick={() => window.print()}><Printer size={14} /> In</Button>}
       </div>
@@ -153,8 +153,8 @@ export function FilterLayout({ filters, children, onSearch, print }: { filters: 
       <ReportSideLayout
         panel={
           <>
-            <div className="rp-filters" ref={box}>{filters}</div>
-            <div className="rp-actions">
+            <div className="report-filters" ref={box}>{filters}</div>
+            <div className="report-actions">
               <Button type="button" variant="primary" onClick={search}><Search size={14} /> Tìm kiếm</Button>
               {print ?? <Button type="button" onClick={() => window.print()}><Printer size={14} /> In</Button>}
             </div>

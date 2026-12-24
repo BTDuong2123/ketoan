@@ -17,7 +17,7 @@ afterAll(async () => {
 
 describe('Chứng từ nguồn', () => {
   it('nhận hàng loạt, tự thêm đối tượng, không ghi sổ; gửi lại thì cập nhật', async () => {
-    const r = await call(ctx, 'PUT', '/api/v1/reference-documents', { source: 'mua-hang', documents: [receipt, { kind: 'purchase_order', docKey: 'mua:DH-009', docNo: 'DH-009', docDate: '2026-10-01', total: 9000000 }] });
+    const r = await call(ctx, 'PUT', '/api/v1/reference-documents', { source: 'purchasing', documents: [receipt, { kind: 'purchase_order', docKey: 'mua:DH-009', docNo: 'DH-009', docDate: '2026-10-01', total: 9000000 }] });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     expect((await call(ctx, 'PUT', '/api/v1/reference-documents', { documents: [{ ...receipt, total: 4500000 }] })).status).toBe(200);
     const rows = await list('kind=goods_receipt');
@@ -33,7 +33,7 @@ describe('Chứng từ nguồn', () => {
     expect(await list('status=open')).toEqual([expect.objectContaining({ docNo: 'DH-009' })]);
     await call(ctx, 'PUT', '/api/v1/reference-documents', { documents: [{ ...receipt, status: 'open' }] });
     expect(await list('status=used')).toEqual([expect.objectContaining({ docNo: 'PN-001', usedDocNo: v.body.data.docNo })]);
-    const bad = await call(ctx, 'POST', '/api/v1/vouchers', { docType: 'manual', branchCode: 'CN01', docDate: '2026-10-06', description: 'x', partnerCode: 'NCC-N', sourceDocKey: 'khong-co', lines: [{ debitAccount: '64211', creditAccount: '33111', amount: 1 }] });
+    const bad = await call(ctx, 'POST', '/api/v1/vouchers', { docType: 'manual', branchCode: 'CN01', docDate: '2026-10-06', description: 'x', partnerCode: 'NCC-N', sourceDocKey: 'none', lines: [{ debitAccount: '64211', creditAccount: '33111', amount: 1 }] });
     expect(bad.status).toBe(400);
   });
 

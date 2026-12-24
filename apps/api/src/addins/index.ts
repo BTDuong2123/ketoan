@@ -5,6 +5,6 @@
 import type { ApiAddIn } from '../core/addins.js';
 import excelExport from './excel-export/index.js';
 import spreadsheetAi from './spreadsheet-ai/index.js';
-import troLy from './tro-ly/index.js';
+import assistant from './assistant/index.js';
 
-export const BUILTIN_ADDINS: ApiAddIn[] = [excelExport, spreadsheetAi, troLy];
+export const BUILTIN_ADDINS: ApiAddIn[] = [excelExport, spreadsheetAi, assistant];

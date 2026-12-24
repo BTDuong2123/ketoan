@@ -80,7 +80,7 @@ interface SeedReason { code: string; name: string; kind: string; counter_account
 
 export async function restoreReasons(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<SeedReason>('ly-do.jsonl').rows;
+  const rows = readSeed<SeedReason>('posting-reasons.jsonl').rows;
   const accounts = new Set((await trx.selectFrom('accounts').select('code').where('tenant_id', '=', tenantId).execute()).map((a) => a.code));
   const have = new Map((await trx.selectFrom('posting_reasons').selectAll().where('tenant_id', '=', tenantId).execute()).map((r) => [r.code, r]));
   const missing = new Set<string>();
@@ -117,7 +117,7 @@ export async function restoreReasons(trx: Db, tenantId: string): Promise<Restore
 /* ------------------------------------------------------------------ tài khoản ngầm định, theo dõi chiều của tài khoản */
 export async function restoreDefaults(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<{ key: string; account_code: string }>('tai-khoan-ngam-dinh.jsonl').rows;
+  const rows = readSeed<{ key: string; account_code: string }>('default-accounts.jsonl').rows;
   const have = new Map((await trx.selectFrom('posting_defaults').selectAll().where('tenant_id', '=', tenantId).execute()).map((d) => [d.key, d.account_code]));
   for (const r of rows) {
     if (!have.has(r.key)) { await trx.insertInto('posting_defaults').values({ tenant_id: tenantId, key: r.key, account_code: r.account_code }).execute(); res.added++; }
@@ -133,7 +133,7 @@ export async function restoreDefaults(trx: Db, tenantId: string): Promise<Restor
  */
 export async function restoreAccountTracking(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const text = readFileSync(path.join(SEEDS_DIR, 'tai-khoan.csv'), 'utf8');
+  const text = readFileSync(path.join(SEEDS_DIR, 'accounts.csv'), 'utf8');
   const [header, ...lines] = text.split(/\r?\n/).filter(Boolean).map(splitCsv);
   const col = (r: string[], name: string) => r[header!.indexOf(name)] ?? '';
   const have = new Map((await trx.selectFrom('accounts').selectAll().where('tenant_id', '=', tenantId).execute()).map((a) => [a.code, a]));

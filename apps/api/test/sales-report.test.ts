@@ -78,8 +78,8 @@ describe('Báo cáo bán hàng chi tiết', () => {
 describe('Tổng hợp bán hàng', () => {
   it('theo mặt hàng: bán, trả lại, doanh thu thuần', async () => {
     const res = await call(ctx, 'GET', `/api/v1/reports/sales-summary?${RANGE}&groupBy=product`);
-    const sua01 = res.body.data.rows.find((r: any) => r.key === 'SUA01');
-    expect(sua01).toMatchObject({ saleQty: 1, saleAmount: 185185, returnQty: 0.5, returnAmount: 92593, netAmount: 92592 });
+    const milkRow = res.body.data.rows.find((r: any) => r.key === 'SUA01');
+    expect(milkRow).toMatchObject({ saleQty: 1, saleAmount: 185185, returnQty: 0.5, returnAmount: 92593, netAmount: 92592 });
     expect(res.body.data.totals).toMatchObject({ saleDocs: 2, returnDocs: 1, saleAmount: 285185, returnAmount: 92593, netAmount: 192592 });
   });
 

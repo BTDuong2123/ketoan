@@ -3,9 +3,9 @@
  * Chạy dev theo PHÂN HỆ (máy Windows / Mac / Linux, không cần cài thêm gói):
  *
  *   npm run dev                         đủ mọi phân hệ: API (cổng 4100) + giao diện (http://localhost:4180)
- *   npm run dev:mua-hang                API chỉ bật Mua hàng (+ lõi) + giao diện chỉ hiện Mua hàng
- *   npm run dev -- kho,ban-hang         nhiều phân hệ
- *   npm run dev -- mua-hang --api=https://ketoan-dev.ten-mien
+ *   npm run dev:purchasing                API chỉ bật Mua hàng (+ lõi) + giao diện chỉ hiện Mua hàng
+ *   npm run dev -- inventory,sales         nhiều phân hệ
+ *   npm run dev -- purchasing --api=https://ketoan-dev.ten-mien
  *                                       CHỈ giao diện, gọi API dev dùng chung (không cần cơ sở dữ liệu trên máy)
  *
  * Tuỳ chọn: --api=<địa chỉ>   (chỉ chạy giao diện, chuyển /api sang địa chỉ này)

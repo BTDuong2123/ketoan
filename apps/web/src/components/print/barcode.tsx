@@ -31,7 +31,7 @@ export function Barcode({ value, height = 10, moduleWidth = 0.33, width, showTex
   }, [v]);
   if (!v) return null;
   return (
-    <div className={`pd-barcode${className ? ` ${className}` : ''}`} style={{ width: width ?? `${total * moduleWidth}mm`, maxWidth: '100%', margin: '0 auto', textAlign: 'center', lineHeight: 1 }}>
+    <div className={`sheet-barcode${className ? ` ${className}` : ''}`} style={{ width: width ?? `${total * moduleWidth}mm`, maxWidth: '100%', margin: '0 auto', textAlign: 'center', lineHeight: 1 }}>
       <svg viewBox={`0 0 ${total} 1`} preserveAspectRatio="none" width="100%" style={{ height: `${height}mm`, display: 'block' }} shapeRendering="crispEdges" aria-label={v}>
         <path d={d} fill="#000" />
       </svg>

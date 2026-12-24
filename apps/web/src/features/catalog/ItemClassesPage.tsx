@@ -78,7 +78,7 @@ export function ItemClassesPage() {
   const e = editing;
   return (
     <>
-      <PageHeader title="Phân loại hàng hoá" code="DM11" subtitle="Nhóm hàng (cây cha – con), ngành hàng, nhãn hàng, loại hàng gắn trên mặt hàng để báo cáo phân tích theo nhóm hàng" helpKey="mat-hang" />
+      <PageHeader title="Phân loại hàng hoá" code="DM11" subtitle="Nhóm hàng (cây cha – con), ngành hàng, nhãn hàng, loại hàng gắn trên mặt hàng để báo cáo phân tích theo nhóm hàng" helpKey="products" />
       <Tabs style={{ marginBottom: 8 }}>{KINDS.map(([k, l]) => <Tab key={k} active={kind === k} onClick={() => { setKind(k); setSel(null); }}>{l}</Tab>)}</Tabs>
       <Card>
                   <CatalogToolbar

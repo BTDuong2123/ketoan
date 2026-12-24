@@ -58,7 +58,7 @@ function ListSheet({ d, ctx }: { d: QuoteDoc; ctx: PrintCtx }) {
         { h: 'Đơn giá (đã gồm VAT)', w: 96, num: true, v: (r) => mb(r.price) },
         { h: 'Ghi chú', w: 100, v: () => '' },
       ]} />
-      <div className="pd-note">
+      <div className="sheet-note">
         <div>- Đơn giá tính bằng đồng Việt Nam, đã bao gồm thuế GTGT.</div>
         <div>- Giá có thể thay đổi theo thời điểm; vui lòng liên hệ để có giá mới nhất trước khi đặt hàng.</div>
         {d.note && <div>- {d.note}</div>}
@@ -75,14 +75,14 @@ function CardSheet({ d, ctx }: { d: QuoteDoc; ctx: PrintCtx }) {
     <>
       <OrgHead ctx={ctx} extra={phone(ctx)} />
       <Title title="BẢNG BÁO GIÁ" sub={d.name} date={d.date} />
-      <div className="pd-note pd-center">Đơn giá tính bằng đồng Việt Nam, đã bao gồm thuế GTGT.</div>
-      <div className="qc-grid">
+      <div className="sheet-note sheet-center">Đơn giá tính bằng đồng Việt Nam, đã bao gồm thuế GTGT.</div>
+      <div className="price-card-grid">
         {d.rows.map((r, i) => (
-          <div key={i} className="qc-card">
-            <div className="qc-name">{r.name}</div>
-            <div className="qc-sku">Mã: {r.sku}</div>
+          <div key={i} className="price-card">
+            <div className="price-card-name">{r.name}</div>
+            <div className="price-card-sku">Mã: {r.sku}</div>
             <Barcode value={r.sku} height={8} moduleWidth={0.25} />
-            <div className="qc-price">{mb(r.price)}<small> đ / {r.unit}</small></div>
+            <div className="price-card-price">{mb(r.price)}<small> đ / {r.unit}</small></div>
           </div>
         ))}
       </div>
@@ -109,7 +109,7 @@ function QuoteSheet({ d, ctx }: { d: QuoteDoc; ctx: PrintCtx }) {
         { h: 'Thuế GTGT', w: 50, center: true, v: (r) => rateText(r.taxCode) },
         { h: 'Đơn giá gồm thuế', w: 84, num: true, v: (r) => mb(r.price) },
       ]} />
-      <div className="pd-note">
+      <div className="sheet-note">
         <div>- Báo giá có hiệu lực ........ ngày kể từ {dayText(d.date).toLowerCase()}.</div>
         <div>- Thời gian, địa điểm giao hàng: ....................................................................................</div>
         <div>- Phương thức thanh toán: ...........................................................................................</div>

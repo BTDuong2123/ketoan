@@ -10,38 +10,38 @@ import { setPrintCatalog, uniqTemplates, type CatalogScreen } from './components
 import type { PrintTemplate } from './components/print';
 import { VOUCHER_SCREEN, VOUCHER_TEMPLATES } from './features/vouchers/VoucherPrint';
 import { OFFSET_TEMPLATES } from './features/vouchers/OffsetPrint';
-import { TRADE_TEMPLATES } from './components/phieu-hang/printTemplates';
+import { TRADE_TEMPLATES } from './components/goods-document/printTemplates';
 import { EXPORT_ADJUST_TEMPLATES } from './features/documents/ExportAdjustPrint';
 import { CASH_TRANSFER_TEMPLATES } from './features/documents/CashTransferPrint';
 import { PRODUCT_LABEL_TEMPLATES } from './features/catalog/productPrint';
 import { PRICE_LIST_TEMPLATES } from './features/catalog/priceListPrint';
-import { MAU_IN, mauInCua } from './phan-he/mua-hang/chung-tu/mauIn';
-import { LOG_TEMPLATES, buyTemplates } from './phan-he/mua-hang/mauIn/baoCaoMua';
-import { PAYMENTS_TEMPLATES, RECEIPTS_TEMPLATES, SALES_DETAIL_TEMPLATES, summaryTemplates } from './phan-he/ban-hang/sales/mauIn/baoCaoBanHang';
-import { PAYMENT_REQUEST_TEMPLATES } from './phan-he/quy/debts/paymentRequestPrint';
-import { LIST_TEMPLATES as DEBT_VOUCHER_TEMPLATES } from './phan-he/ke-toan/debts/DebtVouchersPage';
-import { NKC_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/soNhatKyChung';
-import { ledgerTemplates, type LedgerKind } from './phan-he/ke-toan/reports/mauIn/soTaiKhoan';
-import { CASH_FLOW_TEMPLATES, CASH_JOURNAL_TEMPLATES, LISTING_TEMPLATES, PURCHASE_JOURNAL_TEMPLATES, SALES_JOURNAL_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/nhatKyBangKe';
-import { BALANCE_SHEET_TEMPLATES, INCOME_STATEMENT_TEMPLATES, TRIAL_BALANCE_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/baoCaoTaiChinh';
-import { CASH_BALANCE_TEMPLATES, POSTING_TEMPLATES, TAX_SUMMARY_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/baoCaoTongHop';
-import { CHECKS_TEMPLATES, EXPENSE_TEMPLATES, contractProfitTemplates } from './phan-he/ke-toan/reports/mauIn/kiemSoat';
-import { CASH_ITEM_TEMPLATES, DIMENSION_SUM_TEMPLATES, EXPENSE_DETAIL_TEMPLATES, ITEM_BRANCH_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/khoanMuc';
-import { partnerBalanceTemplates } from './phan-he/ke-toan/reports/mauIn/congNoTongHop';
-import { DEBT_TERM_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/congNoTheoHan';
-import { AGING_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/tuoiNo';
-import { DEBT_EMPLOYEE_TEMPLATES, DEBT_ITEM_TEMPLATES } from './phan-he/ke-toan/reports/mauIn/congNoNhanVienMatHang';
-import { taxInvoiceTemplates } from './phan-he/thue/mauIn/bangKeThue';
-import { LONG_TERM_TEMPLATES, NOTES_TEMPLATES, VAT_RETURN_TEMPLATES } from './phan-he/thue/mauIn/baoCaoThue';
-import { assetTemplates } from './phan-he/tai-san/assets/assetPrint';
-import { registerTemplates } from './phan-he/tai-san/assets/mauIn/soTaiSan';
-import { COST_TEMPLATES, ITEM_LEDGER_TEMPLATES, STOCK_TEMPLATES } from './phan-he/kho/inventory/mauIn/khoHang';
-import { PNL_TEMPLATES, PROFIT_TEMPLATES, TRANSFER_TEMPLATES } from './phan-he/kho/reports/mauIn/baoCaoHang';
+import { PURCHASE_PRINT_TEMPLATES, printTemplatesOf } from './domains/purchasing/documents/purchasePrint';
+import { LOG_TEMPLATES, buyTemplates } from './domains/purchasing/print-templates/purchaseReport';
+import { PAYMENTS_TEMPLATES, RECEIPTS_TEMPLATES, SALES_DETAIL_TEMPLATES, summaryTemplates } from './domains/sales/sales/print-templates/salesReport';
+import { PAYMENT_REQUEST_TEMPLATES } from './domains/cash/debts/paymentRequestPrint';
+import { LIST_TEMPLATES as DEBT_VOUCHER_TEMPLATES } from './domains/accounting/debts/DebtVouchersPage';
+import { JOURNAL_TEMPLATES } from './domains/accounting/reports/print-templates/generalJournal';
+import { ledgerTemplates, type LedgerKind } from './domains/accounting/reports/print-templates/accountLedger';
+import { CASH_FLOW_TEMPLATES, CASH_JOURNAL_TEMPLATES, LISTING_TEMPLATES, PURCHASE_JOURNAL_TEMPLATES, SALES_JOURNAL_TEMPLATES } from './domains/accounting/reports/print-templates/journalListing';
+import { BALANCE_SHEET_TEMPLATES, INCOME_STATEMENT_TEMPLATES, TRIAL_BALANCE_TEMPLATES } from './domains/accounting/reports/print-templates/financialReport';
+import { CASH_BALANCE_TEMPLATES, POSTING_TEMPLATES, TAX_SUMMARY_TEMPLATES } from './domains/accounting/reports/print-templates/summaryReport';
+import { CHECKS_TEMPLATES, EXPENSE_TEMPLATES, contractProfitTemplates } from './domains/accounting/reports/print-templates/control';
+import { CASH_ITEM_TEMPLATES, DIMENSION_SUM_TEMPLATES, EXPENSE_DETAIL_TEMPLATES, ITEM_BRANCH_TEMPLATES } from './domains/accounting/reports/print-templates/costItem';
+import { partnerBalanceTemplates } from './domains/accounting/reports/print-templates/debtSummary';
+import { DEBT_TERM_TEMPLATES } from './domains/accounting/reports/print-templates/debtByTerm';
+import { AGING_TEMPLATES } from './domains/accounting/reports/print-templates/debtAging';
+import { DEBT_EMPLOYEE_TEMPLATES, DEBT_ITEM_TEMPLATES } from './domains/accounting/reports/print-templates/debtByEmployeeItem';
+import { taxInvoiceTemplates } from './domains/tax/print-templates/taxListing';
+import { LONG_TERM_TEMPLATES, NOTES_TEMPLATES, VAT_RETURN_TEMPLATES } from './domains/tax/print-templates/taxReport';
+import { assetTemplates } from './domains/assets/assets/assetPrint';
+import { registerTemplates } from './domains/assets/assets/print-templates/assetRegister';
+import { COST_TEMPLATES, ITEM_LEDGER_TEMPLATES, STOCK_TEMPLATES } from './domains/inventory/inventory/print-templates/stock';
+import { PNL_TEMPLATES, PROFIT_TEMPLATES, TRANSFER_TEMPLATES } from './domains/inventory/reports/print-templates/goodsReport';
 
 type L = PrintTemplate<never>[];
 const t = (...lists: PrintTemplate<any>[][]) => uniqTemplates(...(lists as L[])); // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Sổ của một tài khoản: loại sổ theo mã màn (khớp preset ở phan-he/ke-toan/routes.tsx). */
+/** Sổ của một tài khoản: loại sổ theo mã màn (khớp preset ở domains/accounting/routes.tsx). */
 const LEDGER: [string, LedgerKind][] = [['ACC12', 'detail'], ['ACC88', 'ledger'], ['ACC76', 'detail'], ['ACC86', 'detail'], ['ACC55', 'cash'], ['ACC56', 'cash'], ['ACC40', 'partner'], ['ACC81', 'partner'], ['ACC62', 'partner'], ['ACC87', 'partner']];
 const BH02_GROUPS = ['document', 'day', 'month', 'branch', 'product', 'customer', 'taxCode', 'brand', 'industry', 'itemGroup', 'itemType', 'customerGroup'];
 const MH11_GROUPS = ['sku', 'group', 'industry', 'brand', 'partner', 'branch'];
@@ -59,13 +59,13 @@ const SCREENS: [string, CatalogScreen['templates']][] = [
   ['Q2', t(CASH_TRANSFER_TEMPLATES)],
   ['BH10', t(TRADE_TEMPLATES.sale ?? [])], ['BH11', t(TRADE_TEMPLATES.sale_return ?? [])], ['KHO01', t(TRADE_TEMPLATES.transfer ?? [])],
   ['BH06', t(EXPORT_ADJUST_TEMPLATES)],
-  ['MH03', t(...Object.values(MAU_IN), mauInCua({ kind: 'payment', method: 'bank' }))],
+  ['MH03', t(...Object.values(PURCHASE_PRINT_TEMPLATES), printTemplatesOf({ kind: 'payment', method: 'bank' }))],
   ['ACC28', t(assetTemplates('fixed_asset'), assetTemplates('fixed_asset', 'last'))],
   ['ACC30', t(assetTemplates('fixed_asset', 'first'))],
   ['ACC22', t(assetTemplates('tool'))], ['ACC23', t(assetTemplates('prepaid'))],
   ['DM10', t(PRODUCT_LABEL_TEMPLATES)], ['DM14', t(PRICE_LIST_TEMPLATES)],
   // Sổ kế toán, báo cáo tài chính
-  ['ACC89', t(NKC_TEMPLATES)],
+  ['ACC89', t(JOURNAL_TEMPLATES)],
   ...LEDGER.map(([code, kind]): [string, CatalogScreen['templates']] => [code, t(ledgerTemplates(kind, code))]),
   ['ACC72', t(CASH_JOURNAL_TEMPLATES)], ['ACC73', t(CASH_JOURNAL_TEMPLATES)],
   ['ACC84', t(SALES_JOURNAL_TEMPLATES)], ['ACC77', t(PURCHASE_JOURNAL_TEMPLATES)], ['ACC60', t(LISTING_TEMPLATES)], ['ACC13', t(CASH_FLOW_TEMPLATES)],

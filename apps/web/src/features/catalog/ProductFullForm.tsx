@@ -16,12 +16,12 @@ import { api, errorText } from '@/lib/api';
 import { ErrorBox, Field, Loading, Modal, useViewAgain, Button, Alert, Tabs, Tab } from '@/components/ui';
 import { ListPicker } from '@/components/pickers';
 import { HelpDrawer } from '@/components/HelpDrawer';
-import { PRODUCT_TABS } from '../../phan-he/product-tabs';
+import { PRODUCT_TABS } from '../../domains/product-tabs';
 import { useEnabledModules } from '../../layout/useAppMenu';
-import { DvtQuyDoi, GiaBan } from './DvtGiaBan';
-import { skuInfo, variantName } from '@ketoan/contracts/mua-hang';
+import { UnitConversions, UnitSalePrices } from './UnitPrices';
+import { skuInfo, variantName } from '@ketoan/contracts/purchasing';
 import type { SkuPreview } from './product-form-common';
-import { ChonDuoiMa } from './ProductCodeFields';
+import { SkuSuffixPicker } from './ProductCodeFields';
 import { type FullProduct, type ClassKind, type Unit, parseNum } from './product-full-common';
 import { ProductNameFields } from './ProductNameFields';
 
@@ -195,7 +195,7 @@ export function ProductFullForm({ sku, initial, initialSuffix = '', classes, gro
     </label>
   );
 
-  if (!isNew && loaded.isLoading) return <Modal key="dang-tai" wide title="Mặt hàng" onClose={onClose} footer={null}><Loading /></Modal>;
+  if (!isNew && loaded.isLoading) return <Modal key="posting" wide title="Mặt hàng" onClose={onClose} footer={null}><Loading /></Modal>;
 
   return (<>
     <Modal key="form" viewAgain={viewAgain} viewFirst={!isNew && !startEditing} wide title={isNew ? 'Thêm mặt hàng' : `Mặt hàng ${v.sku} — ${v.name}`} onClose={onClose}
@@ -208,18 +208,18 @@ export function ProductFullForm({ sku, initial, initialSuffix = '', classes, gro
                   <span className="spacer" style={{ flex: 1 }} />
                   <Button type="button" variant="help" size="sm" onClick={() => setHelp(true)} title="Cách khai mặt hàng, ĐVT, giá, sinh mã hàng">? Hướng dẫn</Button>
                 </Tabs>
-      {help && <HelpDrawer guideKey="mat-hang" onClose={() => setHelp(false)} />}
+      {help && <HelpDrawer guideKey="products" onClose={() => setHelp(false)} />}
 
       {tab === 'info' && (
         <ProductNameFields pick={pick} v={v} pickGroup={pickGroup} skuErr={skuErr} isNew={isNew} set={set} setSkuAuto={setSkuAuto} otherSuffix={otherSuffix} suffix={suffix} setOtherSuffix={setOtherSuffix} pickSuffix={pickSuffix} genSku={genSku} setHelp={setHelp} skuHint={skuHint} skuAuto={skuAuto} setImgBad={setImgBad} imgBad={imgBad} />
       )}
 
       {tab === 'units' && (
-        <DvtQuyDoi units={v.units} onUnit={setUnit}
+        <UnitConversions units={v.units} onUnit={setUnit}
           onAdd={(u) => set({ units: [...v.units, u] })}
           onRemove={(i) => setV((x) => ({ ...x, units: x.units.filter((_, j) => j !== i), prices: x.prices.filter((p) => p.unit !== x.units[i]!.unit) }))} />
       )}
-      {tab === 'prices' && <GiaBan units={v.units} prices={v.prices} lists={lists} shown={shownLists} setShown={setShownLists} setPrice={setPrice} />}
+      {tab === 'prices' && <UnitSalePrices units={v.units} prices={v.prices} lists={lists} shown={shownLists} setShown={setShownLists} setPrice={setPrice} />}
 
       {extraTabs.filter((t) => t.key === tab).map((t) => <t.Component key={t.key} sku={isNew ? '' : v.sku} name={v.name} units={v.units.map((u) => u.unit.trim()).filter(Boolean)} />)}
 
@@ -269,7 +269,7 @@ export function ProductFullForm({ sku, initial, initialSuffix = '', classes, gro
       )}
       {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
-    {chooseVariant && <ChonDuoiMa base={baseOf(v.sku)} name={v.name} onClose={() => setChooseVariant(false)} onPick={(sf) => { setChooseVariant(false); setVariant(sf); }} />}
+    {chooseVariant && <SkuSuffixPicker base={baseOf(v.sku)} name={v.name} onClose={() => setChooseVariant(false)} onPick={(sf) => { setChooseVariant(false); setVariant(sf); }} />}
     {/* Form mã biến thể đặt NGOÀI và SAU form đang xem: nằm trên, nhận phím; form xem khoá mọi ô / nút bên trong nó. */}
     {variant && <ProductFullForm sku={null} classes={classes} groupPath={groupPath} initialSuffix={variant} onClose={() => setVariant(null)}
       initial={{ ...v, sku: baseOf(v.sku) + variant, name: variantName(v.name, variant), barcode: '', prices: [] }} />}

@@ -35,7 +35,7 @@ export const CASH_SIGNS: Record<CashData['kind'], Sign[]> = {
 
 /** Góc Nợ / Có kèm số tiền như phiếu phần mềm cũ ("Nợ: 1111 231.000.000"). */
 export function AccSide({ debit, credit }: { debit: AccAmount[]; credit: AccAmount[] }) {
-  const row = (label: string, xs: AccAmount[]) => <div className="pd-acc"><span>{label}</span><span>{xs.length ? xs.map(([a, n]) => <div key={a}>{a}<i>{m(n)}</i></div>) : '..........'}</span></div>;
+  const row = (label: string, xs: AccAmount[]) => <div className="sheet-acc"><span>{label}</span><span>{xs.length ? xs.map(([a, n]) => <div key={a}>{a}<i>{m(n)}</i></div>) : '..........'}</span></div>;
   return <>{row('Nợ:', debit)}{row('Có:', credit)}</>;
 }
 
@@ -43,7 +43,7 @@ export function AccSide({ debit, credit }: { debit: AccAmount[]; credit: AccAmou
 export function CashForm({ c, ctx }: { c: CashData; ctx: PrintCtx }) {
   const rec = c.kind === 'receipt';
   return (
-    <div className={c.half ? 'pd-half' : undefined}>
+    <div className={c.half ? 'sheet-half' : undefined}>
       <OrgHead ctx={ctx} branchCode={c.branchCode} form={rec ? 'Mẫu số 01 - TT' : 'Mẫu số 02 - TT'} />
       <Title title={rec ? 'PHIẾU THU' : 'PHIẾU CHI'} date={c.date} copy={c.half} copies={c.half ? 2 : undefined} copyLabels={['Lưu', rec ? 'Giao người nộp tiền' : 'Giao người nhận tiền']}
         side={<><div>Quyển số: ..........</div><div>Số: <b>{c.docNo}</b></div><AccSide debit={c.debit} credit={c.credit} /></>} />
@@ -56,17 +56,17 @@ export function CashForm({ c, ctx }: { c: CashData; ctx: PrintCtx }) {
         ...(c.extraRows ?? []),
         ...(c.table ? [] : [['Kèm theo', <>{c.attach || '..........'} &nbsp;Chứng từ gốc</>] as Row]),
       ]} />
-      {c.table && <>{c.table}<div className="pd-words">Số tiền viết bằng chữ: <i>{words(c.amount)}</i></div><div className="pd-words">Kèm theo: {c.attach || '..........'} &nbsp;Chứng từ gốc</div></>}
+      {c.table && <>{c.table}<div className="sheet-words">Số tiền viết bằng chữ: <i>{words(c.amount)}</i></div><div className="sheet-words">Kèm theo: {c.attach || '..........'} &nbsp;Chứng từ gốc</div></>}
       <Signs date={c.date} items={c.signs} />
-      <div className="pd-words">Đã nhận đủ số tiền (viết bằng chữ): <Dots w="60%" /></div>
-      <div className="pd-note">+ Tỷ giá ngoại tệ (vàng bạc, đá quý): .................... + Số tiền quy đổi: ....................</div>
+      <div className="sheet-words">Đã nhận đủ số tiền (viết bằng chữ): <Dots w="60%" /></div>
+      <div className="sheet-note">+ Tỷ giá ngoại tệ (vàng bạc, đá quý): .................... + Số tiền quy đổi: ....................</div>
       {!c.half && <Foot ctx={ctx} text={c.footText} />}
     </div>
   );
 }
 
 /** Hai liên của một phiếu trên một tờ A4, ngăn bằng đường cắt. */
-export const TwoCopies = ({ render }: { render: (copy: number) => ReactNode }) => <>{render(1)}<div className="pd-cut" />{render(2)}</>;
+export const TwoCopies = ({ render }: { render: (copy: number) => ReactNode }) => <>{render(1)}<div className="sheet-cut" />{render(2)}</>;
 
 /* ------------------------------------------------------------------ Ủy nhiệm chi */
 
@@ -79,15 +79,15 @@ export function UncForm({ u }: { u: UncData }) {
   const bankText = (p: UncParty) => (p.bankName ? `${p.bankName}${p.bankBranch ? ` — ${p.bankBranch}` : ''}` : '');
   return (
     <>
-      <div className="pd-row">
+      <div className="sheet-row">
         <div><b>{u.payer.bankName || 'NGÂN HÀNG'}</b>{u.payer.bankBranch ? <div>Chi nhánh {u.payer.bankBranch}</div> : null}</div>
-        <div className="pd-right">Số / No: <b>{u.no || '..........'}</b><div>Lập ngày / Date: {u.date ? date(u.date) : '...../...../.........'}</div></div>
+        <div className="sheet-right">Số / No: <b>{u.no || '..........'}</b><div>Lập ngày / Date: {u.date ? date(u.date) : '...../...../.........'}</div></div>
       </div>
-      <Title title="ỦY NHIỆM CHI" sub={<span className="pd-note">PAYMENT ORDER — Chuyển khoản, chuyển tiền thư, điện</span>} />
-      <div className="pd-box">
+      <Title title="ỦY NHIỆM CHI" sub={<span className="sheet-note">PAYMENT ORDER — Chuyển khoản, chuyển tiền thư, điện</span>} />
+      <div className="sheet-box">
         <Fields rows={[['Tên đơn vị trả tiền (Payer)', <b>{u.payer.name}</b>], ['Số tài khoản (Account No.)', u.payer.accountNo ?? ''], ['Tại ngân hàng (At bank)', bankText(u.payer)]]} />
       </div>
-      <div className="pd-box" style={{ marginTop: 6 }}>
+      <div className="sheet-box" style={{ marginTop: 6 }}>
         <Fields rows={[
           ['Tên đơn vị nhận tiền (Payee)', u.payee.name ? <b>{u.payee.name}</b> : ''],
           ['Số tài khoản (Account No.)', u.payee.accountNo ?? ''],
@@ -95,13 +95,13 @@ export function UncForm({ u }: { u: UncData }) {
           ...(u.payee.address !== undefined ? [['Địa chỉ', u.payee.address] as Row] : []),
         ]} />
       </div>
-      <div className="pd-row" style={{ marginTop: 6 }}>
+      <div className="sheet-row" style={{ marginTop: 6 }}>
         <div style={{ flex: 1 }}><Fields rows={[['Số tiền bằng chữ (Amount in words)', <i>{words(u.amount)}</i>], ['Nội dung (Details of payment)', u.description]]} /></div>
-        <div className="pd-box pd-center" style={{ minWidth: 170 }}>SỐ TIỀN BẰNG SỐ<br /><span className="pd-note">(Amount in figures)</span><div style={{ fontSize: '1.3em' }}><b>{m(u.amount)}</b></div></div>
+        <div className="sheet-box sheet-center" style={{ minWidth: 170 }}>SỐ TIỀN BẰNG SỐ<br /><span className="sheet-note">(Amount in figures)</span><div style={{ fontSize: '1.3em' }}><b>{m(u.amount)}</b></div></div>
       </div>
-      <div className="pd-center" style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '2fr 1fr 1fr' }}><b>ĐƠN VỊ TRẢ TIỀN</b><b>NGÂN HÀNG A</b><b>NGÂN HÀNG B</b></div>
+      <div className="sheet-center" style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '2fr 1fr 1fr' }}><b>ĐƠN VỊ TRẢ TIỀN</b><b>NGÂN HÀNG A</b><b>NGÂN HÀNG B</b></div>
       <Signs keep items={[{ title: 'Kế toán', note: '(Accountant)' }, { title: 'Chủ tài khoản', note: '(Account holder)' }, { title: 'Ghi sổ ngày', note: '..........' }, { title: 'Ghi sổ ngày', note: '..........' }]} />
-      {u.note && <div className="pd-note">{u.note}</div>}
+      {u.note && <div className="sheet-note">{u.note}</div>}
     </>
   );
 }

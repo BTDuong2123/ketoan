@@ -41,7 +41,7 @@ export function VoucherTemplatesPage() {
   const rows = searchRows((q.data ?? []).filter((t) => !docType || t.docType === docType), search, (t) => `${t.code} ${t.name} ${t.voucher.description}`);
   return (
     <>
-      <PageHeader title="Bút toán mẫu" code="BT01" subtitle="Phiếu dựng sẵn để lập nhanh hoặc lặp định kỳ: thuê nhà, phân bổ, trích trước, lương…" helpKey="but-toan-mau"
+      <PageHeader title="Bút toán mẫu" code="BT01" subtitle="Phiếu dựng sẵn để lập nhanh hoặc lặp định kỳ: thuê nhà, phân bổ, trích trước, lương…" helpKey="entry-templates"
         actions={can('documents:write') && <Button variant="primary" onClick={() => setNewType('manual')}><Plus size={16} /> Thêm mẫu</Button>} />
       <Card>
                   <div className="filters">
@@ -104,7 +104,7 @@ export function VoucherRecurrencesPage() {
   const toggleAll = (on: boolean) => setPicked(on ? new Set(ready.map(key)) : new Set());
   return (
     <>
-      <PageHeader title="Bút toán lặp" code="BT02" subtitle="Sinh phiếu định kỳ từ bút toán mẫu; mỗi kỳ chỉ sinh một lần" helpKey="but-toan-mau"
+      <PageHeader title="Bút toán lặp" code="BT02" subtitle="Sinh phiếu định kỳ từ bút toán mẫu; mỗi kỳ chỉ sinh một lần" helpKey="entry-templates"
         actions={can('documents:write') && <Button variant="primary" onClick={() => setEditing({ frequency: 'monthly', dayOfMonth: 1, isActive: true })}><Plus size={16} /> Thêm lịch lặp</Button>} />
       <Card>
                   <h3 style={{ margin: '14px 16px 4px', fontSize: 14 }}>Kỳ đến hạn chưa sinh phiếu</h3>

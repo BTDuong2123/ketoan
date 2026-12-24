@@ -5,11 +5,11 @@ import { api } from '@/lib/api';
 import { money } from '@/lib/format';
 
 export const VOUCHER_META: Record<VoucherType, { title: string; code: string; path: string; helpKey: string; party: string; moneyLabel: string; counterLabel: string }> = {
-  receipt: { title: 'Phiếu thu', code: 'ACC51', path: '/nghiep-vu/phieu-thu', helpKey: 'phieu-thu-chi', party: 'Người nộp tiền', moneyLabel: 'Thu vào quỹ tiền mặt (TK Nợ)', counterLabel: 'TK ghi Có' },
-  payment: { title: 'Phiếu chi', code: 'ACC52', path: '/nghiep-vu/phieu-chi', helpKey: 'phieu-thu-chi', party: 'Người nhận tiền', moneyLabel: 'Chi từ quỹ tiền mặt (TK Có)', counterLabel: 'TK ghi Nợ' },
-  bank_payment: { title: 'Phiếu báo nợ', code: 'ACC53', path: '/nghiep-vu/phieu-bao-no', helpKey: 'phieu-bao-no-bao-co', party: 'Đơn vị nhận tiền', moneyLabel: 'Chi từ tài khoản ngân hàng (TK Có)', counterLabel: 'TK ghi Nợ' },
-  bank_receipt: { title: 'Phiếu báo có', code: 'ACC54', path: '/nghiep-vu/phieu-bao-co', helpKey: 'phieu-bao-no-bao-co', party: 'Đơn vị chuyển tiền', moneyLabel: 'Thu vào tài khoản ngân hàng (TK Nợ)', counterLabel: 'TK ghi Có' },
-  manual: { title: 'Phiếu kế toán', code: 'ACC16', path: '/nghiep-vu/phieu-ke-toan', helpKey: 'phieu-ke-toan', party: 'Người liên quan', moneyLabel: '', counterLabel: '' },
+  receipt: { title: 'Phiếu thu', code: 'ACC51', path: '/operations/cash-receipts', helpKey: 'cash-vouchers', party: 'Người nộp tiền', moneyLabel: 'Thu vào quỹ tiền mặt (TK Nợ)', counterLabel: 'TK ghi Có' },
+  payment: { title: 'Phiếu chi', code: 'ACC52', path: '/operations/cash-payments', helpKey: 'cash-vouchers', party: 'Người nhận tiền', moneyLabel: 'Chi từ quỹ tiền mặt (TK Có)', counterLabel: 'TK ghi Nợ' },
+  bank_payment: { title: 'Phiếu báo nợ', code: 'ACC53', path: '/operations/bank-payments', helpKey: 'bank-vouchers', party: 'Đơn vị nhận tiền', moneyLabel: 'Chi từ tài khoản ngân hàng (TK Có)', counterLabel: 'TK ghi Nợ' },
+  bank_receipt: { title: 'Phiếu báo có', code: 'ACC54', path: '/operations/bank-receipts', helpKey: 'bank-vouchers', party: 'Đơn vị chuyển tiền', moneyLabel: 'Thu vào tài khoản ngân hàng (TK Nợ)', counterLabel: 'TK ghi Có' },
+  manual: { title: 'Phiếu kế toán', code: 'ACC16', path: '/operations/manual-vouchers', helpKey: 'manual-vouchers', party: 'Người liên quan', moneyLabel: '', counterLabel: '' },
 };
 
 export interface Account { code: string; name: string; isPosting: boolean; trackPartner: boolean; isDebt?: boolean; normalSide: string; trackCostItem: boolean; trackDepartment: boolean; trackContract: boolean; trackEmployee: boolean; trackCase: boolean; trackProject: boolean; trackCapitalSource: boolean }

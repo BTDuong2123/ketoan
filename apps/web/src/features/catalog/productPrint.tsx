@@ -54,13 +54,13 @@ function LabelSheet({ items, cols, org }: { items: LabelItem[]; cols: number; or
   return (
     <>
       {chunk(expand(items), cols * g.rows).map((page, pi) => (
-        <div key={pi} className="lb-page" style={{ gridTemplateColumns: `repeat(${cols}, ${w}mm)`, gridAutoRows: `${h}mm`, fontSize: g.font }}>
+        <div key={pi} className="label-page" style={{ gridTemplateColumns: `repeat(${cols}, ${w}mm)`, gridAutoRows: `${h}mm`, fontSize: g.font }}>
           {page.map((x, i) => (
-            <div key={i} className="lb-cell">
-              <div className="lb-org">{org}</div>
-              <div className="lb-name">{x.name}</div>
-              <div className="lb-code"><Barcode value={x.barcode || x.sku} height={g.bar} width="100%" /></div>
-              <div className="lb-price">{priceText(x.price)}{x.unit && <small> / {x.unit}</small>}</div>
+            <div key={i} className="label-cell">
+              <div className="label-org">{org}</div>
+              <div className="label-name">{x.name}</div>
+              <div className="label-code"><Barcode value={x.barcode || x.sku} height={g.bar} width="100%" /></div>
+              <div className="label-price">{priceText(x.price)}{x.unit && <small> / {x.unit}</small>}</div>
             </div>
           ))}
         </div>
@@ -75,13 +75,13 @@ function ShelfSheet({ items, org }: { items: LabelItem[]; org: string }) {
   return (
     <>
       {chunk(expand(items), 8).map((page, pi) => (
-        <div key={pi} className="lb-page" style={{ gridTemplateColumns: 'repeat(2, 98mm)', gridAutoRows: '69mm', gap: '2mm 4mm' }}>
+        <div key={pi} className="label-page" style={{ gridTemplateColumns: 'repeat(2, 98mm)', gridAutoRows: '69mm', gap: '2mm 4mm' }}>
           {page.map((x, i) => (
-            <div key={i} className="sc-cell">
-              <div className="sc-org">{org}</div>
-              <div className="sc-name">{x.name}</div>
-              <div className="sc-price">{x.price === null ? '…………' : money(x.price, { blankZero: false })}<small> đ{x.unit ? ` / ${x.unit}` : ''}</small></div>
-              <div className="sc-bottom">
+            <div key={i} className="shelf-card-cell">
+              <div className="shelf-card-org">{org}</div>
+              <div className="shelf-card-name">{x.name}</div>
+              <div className="shelf-card-price">{x.price === null ? '…………' : money(x.price, { blankZero: false })}<small> đ{x.unit ? ` / ${x.unit}` : ''}</small></div>
+              <div className="shelf-card-bottom">
                 <Barcode value={x.barcode || x.sku} height={9} moduleWidth={0.3} />
                 <div style={{ textAlign: 'right' }}>Mã: {x.sku}<br />Ngày in: {today}</div>
               </div>
@@ -98,8 +98,8 @@ const one = () => null;
 /** Các mẫu in tem của DM10; mẫu đầu là mặc định. */
 export const PRODUCT_LABEL_TEMPLATES: T[] = [
   ...[3, 4, 5, 6, 7, 8].map((n): T => ({
-    id: `tem${n}`, name: `Tem mã vạch ${n} cột`, paper: 'label', many: true, source: `rptBarcode${n}ColsWithHeaderWithFooter.rpt`,
+    id: `label${n}`, name: `Tem mã vạch ${n} cột`, paper: 'label', many: true, source: `rptBarcode${n}ColsWithHeaderWithFooter.rpt`,
     render: one, renderAll: (docs, ctx) => <LabelSheet items={docs} cols={n} org={ctx.org.name} />,
   })),
-  { id: 'ke', name: 'Tem kệ hàng', paper: 'label', many: true, source: 'rptItemShelfCard.rpt', render: one, renderAll: (docs, ctx) => <ShelfSheet items={docs} org={ctx.org.name} /> },
+  { id: 'shelf', name: 'Tem kệ hàng', paper: 'label', many: true, source: 'rptItemShelfCard.rpt', render: one, renderAll: (docs, ctx) => <ShelfSheet items={docs} org={ctx.org.name} /> },
 ];

@@ -53,7 +53,7 @@ export function MenuSearch({ items }: { items: MenuItem[] }) {
         aria-label="Tìm chức năng theo mã hoặc tên"
         // Trình duyệt hay tự điền (tên đăng nhập đã lưu…) vào ô đầu trang lúc tải → tắt tự điền, và chỉ mở danh sách khi
         // người dùng đang đứng trong ô (chữ do trình duyệt điền lúc chưa bấm vào ô thì bỏ qua).
-        type="search" name="tim-chuc-nang" autoComplete="off" autoCorrect="off" spellCheck={false} data-lpignore="true" data-form-type="other"
+        type="search" name="feature-search" autoComplete="off" autoCorrect="off" spellCheck={false} data-lpignore="true" data-form-type="other"
         onChange={(e) => { if (document.activeElement !== e.currentTarget) { setText(''); return; } setText(e.target.value); setOpen(true); setIndex(0); }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}

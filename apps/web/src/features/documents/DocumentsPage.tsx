@@ -171,7 +171,7 @@ export function DocumentsPage() {
   return (
     <>
       <PageHeader
-        title="Định khoản tự động" code="ACC14" helpKey="chung-tu"
+        title="Định khoản tự động" code="ACC14" helpKey="documents"
         subtitle="Trạm điều khiển: chứng từ từ mọi nguồn lưu ở đây trước; lọc, tích chọn rồi định khoản vào sổ nhật ký chung theo lô"
         actions={<>
           <Button disabled={!canPost} onClick={() => setPullOpen(true)} title="Kéo các phiếu đang chờ đẩy sang từ hệ thống kết nối"><CloudDownload size={15} /> Kéo chứng từ</Button>
@@ -218,7 +218,7 @@ export function DocumentsPage() {
                           value={tab} onChange={changeTab}
                         />
                         {tab !== 'log' && (
-                          <div className="vf-toolbar" style={{ marginTop: 6 }}>
+                          <div className="voucher-form-toolbar" style={{ marginTop: 6 }}>
                             {tab !== 'posted' && tab !== 'auto' && (
                               <>
                                 <button disabled={!canPost || busy || !picked.length} onClick={() => doPost(picked, false)} title="Định khoản các chứng từ đã tích vào sổ nhật ký chung"><CheckCheck size={15} className="text-ok" /> Định khoản {picked.length ? `${picked.length} chứng từ đã chọn` : 'các chứng từ đã chọn'}</button>

@@ -247,7 +247,7 @@ export default defineAddIn({
         const rows: unknown[][] = data.rows.map((x) => [x.accountCode, x.branchCode, x.partnerCode, x.partnerName, x.taxCode, x.openingDebit, x.openingCredit, x.debit, x.credit, x.closingDebit, x.closingCredit]);
         for (const a of data.accounts) rows.push([`Cộng TK ${a.accountCode}`, '', '', a.accountName, '', a.openingDebit, a.openingCredit, a.debit, a.credit, a.closingDebit, a.closingCredit]);
         rows.push(['Tổng cộng', '', '', '', '', t.openingDebit, t.openingCredit, t.debit, t.credit, t.closingDebit, t.closingCredit]);
-        return send(reply, `cong-no-${req.query.account || 'tat-ca'}-${req.query.from}-${req.query.to}.csv`, toCsv(['Tài khoản', 'Chi nhánh', 'Mã đối tượng', 'Tên đối tượng', 'Mã số thuế', 'Dư Nợ đầu kỳ', 'Dư Có đầu kỳ', 'Phát sinh Nợ', 'Phát sinh Có', 'Dư Nợ cuối kỳ', 'Dư Có cuối kỳ'], rows));
+        return send(reply, `cong-no-${req.query.account || 'all'}-${req.query.from}-${req.query.to}.csv`, toCsv(['Tài khoản', 'Chi nhánh', 'Mã đối tượng', 'Tên đối tượng', 'Mã số thuế', 'Dư Nợ đầu kỳ', 'Dư Có đầu kỳ', 'Phát sinh Nợ', 'Phát sinh Có', 'Dư Nợ cuối kỳ', 'Dư Có cuối kỳ'], rows));
       },
     });
 

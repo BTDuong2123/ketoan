@@ -1,8 +1,8 @@
 /**
  * Căn cứ pháp lý (màn TI11): văn bản pháp luật phần mềm áp dụng và căn cứ của từng chức năng.
- * Nguồn là các tệp docs/can-cu/*.md — sửa ở đó là giao diện cập nhật theo; thứ tự theo tên tệp.
+ * Nguồn là các tệp docs/legal/*.md — sửa ở đó là giao diện cập nhật theo; thứ tự theo tên tệp.
  */
-const files = import.meta.glob('../../../../docs/can-cu/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const files = import.meta.glob('../../../../docs/legal/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 export interface LegalDoc {
   key: string;

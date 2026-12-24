@@ -9,25 +9,25 @@
  *
  * Add-in gắn thêm mục qua manifest.menu + menuParent (key nhóm bên dưới, mặc định "tien-ich").
  */
-import { WEB_MODULES, type WebModule } from '../phan-he';
+import { WEB_MODULES, type WebModule } from '../domains';
 import type { MenuItem } from '@ketoan/contracts';
-import { keToanMenu } from '../phan-he/ke-toan/menu';
-import { quyMenu } from '../phan-he/quy/menu';
-import { muaHangMenu } from '../phan-he/mua-hang/menu';
-import { banHangMenu } from '../phan-he/ban-hang/menu';
-import { khoMenu } from '../phan-he/kho/menu';
-import { taiSanMenu } from '../phan-he/tai-san/menu';
-import { thueMenu } from '../phan-he/thue/menu';
-import { heThongMenu } from '../phan-he/he-thong/menu';
-import { apiMenu } from '../phan-he/api/menu';
+import { accountingMenu } from '../domains/accounting/menu';
+import { cashMenu } from '../domains/cash/menu';
+import { purchasingMenu } from '../domains/purchasing/menu';
+import { salesMenu } from '../domains/sales/menu';
+import { inventoryMenu } from '../domains/inventory/menu';
+import { assetsMenu } from '../domains/assets/menu';
+import { taxMenu } from '../domains/tax/menu';
+import { systemMenu } from '../domains/system/menu';
+import { apiMenu } from '../domains/api/menu';
 
 export { SECTION_PREFIX, isSection } from './menu-helpers';
 
 /** Thứ tự nhóm trong menu chung (giữ như trước để ô tìm chức năng, tên thẻ không đổi). Nhóm mới không có ở đây thì đứng cuối. */
-const GROUP_ORDER = ['tong-quan', 'nghiep-vu', 'bao-cao-chung', 'cong-no', 'quy', 'thue', 'nghiep-vu-tscd', 'ke-hoach-tai-chinh', 'danh-muc', 'tien-ich', 'ban-hang-nghiep-vu', 'ban-hang', 'ban-hang-danh-muc', 'mua-hang-nghiep-vu', 'mua-hang-danh-muc', 'mua-hang-bao-cao', 'kho-nghiep-vu', 'kho-bao-cao', 'kho-danh-muc', 'quy-nghiep-vu', 'quy-bao-cao', 'tich-hop', 'he-thong'];
-const ALL_GROUPS: MenuItem[] = [...keToanMenu, ...quyMenu, ...muaHangMenu, ...banHangMenu, ...khoMenu, ...taiSanMenu, ...thueMenu, ...apiMenu, ...heThongMenu];
+const GROUP_ORDER = ['overview', 'operations', 'general-reports', 'debts', 'cash', 'tax', 'fixed-asset-operations', 'financial-planning', 'catalogs', 'utilities', 'sales-operations', 'sales', 'sales-catalogs', 'purchasing-operations', 'purchasing-catalogs', 'purchasing-reports', 'inventory-operations', 'inventory-reports', 'inventory-catalogs', 'cash-operations', 'cash-reports', 'integration', 'system'];
+const ALL_GROUPS: MenuItem[] = [...accountingMenu, ...cashMenu, ...purchasingMenu, ...salesMenu, ...inventoryMenu, ...assetsMenu, ...taxMenu, ...apiMenu, ...systemMenu];
 
-/** Menu chung: nhóm của mọi phân hệ (mỗi phân hệ khai ở src/phan-he/<key>/menu.ts). */
+/** Menu chung: nhóm của mọi phân hệ (mỗi phân hệ khai ở src/domains/<key>/menu.ts). */
 export const CORE_MENU: MenuItem[] = [...ALL_GROUPS].sort((a, b) => {
   const ia = GROUP_ORDER.indexOf(a.key), ib = GROUP_ORDER.indexOf(b.key);
   return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
@@ -47,7 +47,7 @@ export function moduleMenu(menu: MenuItem[], moduleKey: string): MenuItem[] {
   if (!mod) return [];
   const known = new Set(MODULES.flatMap((m) => m.groups));
   const own = mod.groups.map((g) => menu.find((m) => m.key === g)).filter((m): m is MenuItem => Boolean(m));
-  return mod.key === 'ke-toan' ? [...own, ...menu.filter((m) => !known.has(m.key))] : own;
+  return mod.key === 'accounting' ? [...own, ...menu.filter((m) => !known.has(m.key))] : own;
 }
 
 /** Phân hệ chứa đường dẫn; phân hệ đang chọn được ưu tiên nếu nó cũng chứa đường dẫn đó. */
@@ -80,7 +80,7 @@ export function mergeAddInMenu(core: MenuItem[], addins: AddInManifestDto[]): Me
   const menu = core.map((m) => ({ ...m, children: m.children ? [...m.children] : undefined }));
   for (const a of addins) {
     if (!a.menu?.length) continue;
-    const parent = menu.find((m) => m.key === (a.menuParent ?? 'tien-ich')) ?? menu.find((m) => m.key === 'tien-ich');
+    const parent = menu.find((m) => m.key === (a.menuParent ?? 'utilities')) ?? menu.find((m) => m.key === 'utilities');
     parent?.children?.splice(parent.children.length - 1, 0, ...a.menu);
   }
   return menu;

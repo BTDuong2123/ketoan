@@ -53,7 +53,7 @@ export function BranchesPage() {
 
   return (
     <>
-      <PageHeader title="Chi nhánh" code="DM02" subtitle="Cửa hàng, kho, văn phòng — mọi bút toán gắn một chi nhánh" helpKey="chi-nhanh" />
+      <PageHeader title="Chi nhánh" code="DM02" subtitle="Cửa hàng, kho, văn phòng — mọi bút toán gắn một chi nhánh" helpKey="branches" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

@@ -1,5 +1,6 @@
 /** Trạng thái của lưới (hook). */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { date as fmtDate } from '@/lib/format';
 import { Money } from './ui';
 import type { DataGridProps, RowKind, Column } from './data-grid-types';
@@ -14,6 +15,12 @@ const VIRTUAL_FROM = 400;
 
 /** Số dòng vẽ thêm trên / dưới phần đang thấy. */
 const OVERSCAN = 30;
+
+/** Bề ngang in được của A4 ngang (px) và mức thu nhỏ tối đa khi in bảng nhiều cột. */
+const PRINT_WIDTH = 1040;
+const PRINT_MIN_ZOOM = 0.5;
+/** Chữ khi in (10,5px) nhỏ hơn trên màn hình (13px) nên cột cũng cần ít chỗ hơn chừng ấy. */
+const PRINT_FONT_RATIO = 10.5 / 13;
 
 /* ------------------------------------------------------------------ bảng */
 
@@ -37,10 +44,14 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
   const [scroll, setScroll] = useState({ top: 0, height: 800 });
   const [rowH, setRowH] = useState(33);
   const prevRowH = useRef(0);
-  // Khi in thì vẽ đủ mọi dòng.
+  // Khi in thì vẽ đủ mọi dòng. Phải flushSync: trình duyệt chụp trang ngay sau beforeprint, vẽ trễ là bản in có trang trắng.
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
-    const on = () => setPrinting(true);
+    const on = () => {
+      // Bảng ở thẻ đang ẩn, hoặc đang in tờ chứng từ riêng: không có trong bản in, khỏi vẽ hết.
+      if (!wrapRef.current?.offsetParent || document.body.classList.contains('printing-doc')) return;
+      flushSync(() => setPrinting(true));
+    };
     const off = () => setPrinting(false);
     window.addEventListener('beforeprint', on);
     window.addEventListener('afterprint', off);
@@ -140,12 +151,21 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
     if (!virtual) return;
     // Chiều cao dòng = TRUNG BÌNH các dòng đang vẽ (dòng tiêu đề nhóm, dòng có ô nhập cao thấp khác nhau). Không nhận lại giá trị
     // vừa bỏ (đo A → B → A…): tránh vẽ lại không dừng làm trắng trang khi lăn bảng dài có dòng cao thấp khác nhau.
-    const trs = [...(wrapRef.current?.querySelectorAll<HTMLElement>('tbody tr.dgrid-row') ?? [])];
+    const trs = [...(wrapRef.current?.querySelectorAll<HTMLElement>('tbody tr.data-grid-row') ?? [])];
     const h = trs.length ? Math.round((trs.reduce((t, tr) => t + tr.getBoundingClientRect().height, 0) / trs.length) * 2) / 2 : 0;
     if (h && Math.abs(h - rowH) > 1 && Math.abs(h - prevRowH.current) > 1) { prevRowH.current = rowH; setRowH(h); }
     const w = wrapRef.current;
     if (w && w.clientHeight && Math.abs(w.clientHeight - scroll.height) > 1) setScroll({ top: w.scrollTop, height: w.clientHeight });
   });
+  // Bề rộng cột: trên màn hình theo px; khi in theo % và thu nhỏ cả bảng cho vừa khổ giấy, không cột nào bị cắt.
+  const widthOf = (c: Column<T>) => saved.widths[c.key] ?? c.width ?? (isNumeric(c.type) ? 110 : 140);
+  const resized = Object.keys(saved.widths).length > 0;
+  const totalWidth = cols.reduce((sum, c) => sum + widthOf(c), 0);
+  const tableStyle: CSSProperties | undefined = printing
+    ? { zoom: Math.max(PRINT_MIN_ZOOM, Math.min(1, PRINT_WIDTH / (totalWidth * PRINT_FONT_RATIO))) }
+    : resized ? { tableLayout: 'fixed', width: totalWidth, minWidth: 0 } : undefined;
+  const colWidth = (c: Column<T>) => (printing ? `${(widthOf(c) / totalWidth) * 100}%` : virtual || resized ? widthOf(c) : c.width);
+
   const showFooter = p.footerLabel !== false && cols.some((c) => c.sum || c.footer !== undefined || c.footerValue);
 
   const cell = (c: Column<T>, r: T): ReactNode => {
@@ -156,7 +176,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
       case 'number': return v === null || v === undefined || (v === 0 && !c.showZero) ? '' : Number(v).toLocaleString('vi-VN');
       case 'qty': return v || (v === 0 && c.showZero) ? qtyFmt.format(Number(v)) : '';
       case 'date': return fmtDate(v === null || v === undefined ? '' : String(v));
-      case 'check': return <input type="checkbox" className="dgrid-check" checked={Boolean(v)} readOnly tabIndex={-1} />;
+      case 'check': return <input type="checkbox" className="data-grid-check" checked={Boolean(v)} readOnly tabIndex={-1} />;
       default: return v === null || v === undefined ? '' : String(v);
     }
   };
@@ -225,7 +245,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
       }));
     }
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = cols.map((c) => ({ wch: Math.min(60, Math.max(8, Math.round((saved.widths[c.key] ?? c.width ?? (isNumeric(c.type) ? 110 : 140)) / 7))) }));
+    ws['!cols'] = cols.map((c) => ({ wch: Math.min(60, Math.max(8, Math.round(widthOf(c) / 7))) }));
     // Định dạng số kiểu Việt Nam cho cột tiền, số lượng.
     const start = title ? 3 : 1;
     cols.forEach((c, ci) => {
@@ -238,7 +258,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Bang');
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `${p.exportName ?? p.storageKey ?? 'bang'}-${stamp}.xlsx`);
+    XLSX.writeFile(wb, `${p.exportName ?? p.storageKey ?? 'table'}-${stamp}.xlsx`);
   };
 
   if (p.exportRef) p.exportRef.current = () => void exportExcel();
@@ -249,7 +269,7 @@ export function useDataGrid<T>(p: DataGridProps<T>) {
   return {
     rootRef, active, dataRows, kindOf, setFilters, setSort, setPicks, setGroups, exportExcel, chooserRef, setChooser,
     chooser, hiddenSet, toggleCol, setSaved, dropping, setDropping, groups, setClosed, display, wrapRef, virtual, setScroll,
-    fitHeight, saved, cols, bands, bandCells, sort, picks, setPicker, picker, startResize, filters, tdClass, winStart, rowH,
-    shownRows, selected, setSelected, cell, winEnd, showFooter, footerCell, pickerCol,
+    fitHeight, cols, bands, bandCells, sort, picks, setPicker, picker, startResize, filters, tdClass, winStart, rowH,
+    shownRows, selected, setSelected, cell, winEnd, showFooter, footerCell, pickerCol, tableStyle, colWidth,
   };
 }

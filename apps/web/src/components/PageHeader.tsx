@@ -1,7 +1,7 @@
 /**
  * Tiêu đề trang: tên, mã chức năng, mô tả ngắn, các nút, nút "In" (in màn đang xem theo khổ giấy,
  * đầu trang có tên đơn vị, cuối trang có ô chữ ký) và nút "Hướng dẫn"
- * mở tài liệu sử dụng của chính màn này (docs/huong-dan/<helpKey>.md). Màn danh mục có dữ liệu gốc thì thêm nút
+ * mở tài liệu sử dụng của chính màn này (docs/guides/<helpKey>.md). Màn danh mục có dữ liệu gốc thì thêm nút
  * "Quay về dữ liệu gốc" (DEFAULT_DATA_SCREENS).
  */
 import { useState, type ReactNode } from 'react';

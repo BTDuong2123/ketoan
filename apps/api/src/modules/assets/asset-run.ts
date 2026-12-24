@@ -294,7 +294,7 @@ async function postBranch(
   const docDate = lastDayOf(a.p);
   const version = (existing?.version ?? 0) + 1;
   const description = `Khấu hao TSCĐ, phân bổ CCDC và chi phí trả trước tháng ${mm}`;
-  const fields = { version, branch_id: a.branchId, doc_date: docDate, total, payload: JSON.stringify({ period: label, branchCode: a.branchCode, description, method: 'duong-thang' }) };
+  const fields = { version, branch_id: a.branchId, doc_date: docDate, total, payload: JSON.stringify({ period: label, branchCode: a.branchCode, description, method: 'straight-line' }) };
   let docId: string;
   if (existing) {
     docId = existing.id;

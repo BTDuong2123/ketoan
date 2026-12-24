@@ -54,12 +54,12 @@ export function VoucherModal({ title, existing, readOnly, saving, onSave, onSave
   const cancelled = existing?.status === 'cancelled';
   return (
     <div className="modal-mask" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal wide vf" role="dialog" aria-modal="true">
-        <div className="modal-head vf-head">
+      <div className="modal wide voucher-form" role="dialog" aria-modal="true">
+        <div className="modal-head voucher-form-head">
           <span>{title}{existing ? ` ${existing.docNo}` : ''}{cancelled ? ' (đã huỷ)' : ''}</span>
           <Button variant="ghost" size="sm" title="Đóng" onClick={onClose}><X size={16} /></Button>
         </div>
-        <div className="vf-toolbar">
+        <div className="voucher-form-toolbar">
           <button disabled={readOnly || saving} onClick={onSave}><Save size={15} /> Ghi</button>
           {onSaveNew && <button disabled={readOnly || saving} onClick={onSaveNew}><Save size={15} /> Ghi và thêm mới</button>}
           {printSlot ?? (onPrint && <button disabled={!existing} onClick={onPrint}><Printer size={15} /> In</button>)}
@@ -68,7 +68,7 @@ export function VoucherModal({ title, existing, readOnly, saving, onSave, onSave
           {extraButtons?.map((b) => <button key={b.key} disabled={b.disabled} title={b.title} onClick={b.onClick}>{b.icon}{b.label}</button>)}
           <button onClick={onClose}><LogOut size={15} /> Đóng</button>
         </div>
-        <div className="vf-body">
+        <div className="voucher-form-body">
           {children}
           {error && <Alert tone="bad" style={{ margin: '6px 0 0' }}>{error}</Alert>}
           {readOnlyText && !cancelled && <Alert tone="warn" style={{ margin: '6px 0 0' }}>{readOnlyText}</Alert>}
@@ -84,7 +84,7 @@ export function L({ c, r, req, children }: { c: number; r: number; req?: boolean
 }
 /** Ô đầu phiếu ở cột c, hàng r; pair: chia đôi; wide: kéo tới hết cột 3. */
 export function C({ c, r, pair, wide, children }: { c: number; r: number; pair?: boolean; wide?: boolean; children: ReactNode }) {
-  return <div className={pair ? 'vf-pair' : 'vf-cell'} style={{ gridColumn: wide ? `${c * 2} / 7` : c * 2, gridRow: r }}>{children}</div>;
+  return <div className={pair ? 'voucher-form-pair' : 'voucher-form-cell'} style={{ gridColumn: wide ? `${c * 2} / 7` : c * 2, gridRow: r }}>{children}</div>;
 }
 
 /**

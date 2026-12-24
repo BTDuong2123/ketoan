@@ -49,10 +49,10 @@ describe('Báo cáo theo khoản mục, bộ phận', () => {
   it('ACC75 nhật ký chi tiền theo khoản mục: gom về khoản mục gốc, gồm cả thuế của dòng chi phí', async () => {
     const d = (await call(ctx, 'GET', `/api/v1/reports/cash-payments-by-item?${R}`)).body.data;
     expect(d.columns).toEqual([{ code: 'KM-DV', name: 'Chi phí dịch vụ mua ngoài' }, { code: 'KM-VPP', name: 'Văn phòng phẩm' }]);
-    const dien = d.rows.find((r: { description: string }) => r.description.includes('điện'));
+    const electricity = d.rows.find((r: { description: string }) => r.description.includes('điện'));
     // Dòng thuế mang khoản mục của dòng chi phí: số chi cho khoản mục gồm cả thuế (tiền thực chi).
-    expect(dien).toMatchObject({ total: 1100000, other: 0, otherAccounts: '' });
-    expect(dien.byItem['KM-DV']).toBe(1100000);
+    expect(electricity).toMatchObject({ total: 1100000, other: 0, otherAccounts: '' });
+    expect(electricity.byItem['KM-DV']).toBe(1100000);
     expect(d.rows).toHaveLength(2);
   });
 

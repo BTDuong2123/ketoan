@@ -3,8 +3,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { call, setupTenant, type TestCtx } from './helpers.js';
-import { buildSupplement, filingDeadline, lateDays } from '../src/phan-he/thue/statements/vat-return.service.js';
-import { computeCit, suggestedRate } from '../src/phan-he/thue/statements/cit-return.service.js';
+import { buildSupplement, filingDeadline, lateDays } from '../src/domains/tax/statements/vat-return.service.js';
+import { computeCit, suggestedRate } from '../src/domains/tax/statements/cit-return.service.js';
 
 let ctx: TestCtx;
 const sale = (key: string, date: string, amount: number) => ({

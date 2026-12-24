@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Errors } from '../../core/errors.js';
 import { SEEDS_DIR } from '../../db/paths.js';
 
-interface Head { _bang: string; _mo_ta: string; _cot: string[] }
+interface Head { _table: string; _description: string; _columns: string[] }
 const cache = new Map<string, { mtime: number; head: Head; rows: Record<string, unknown>[] }>();
 
 /** Đọc một tệp JSONL dữ liệu gốc (có bộ nhớ đệm theo thời điểm sửa tệp). */
@@ -16,7 +16,7 @@ export function readSeed<T = Record<string, unknown>>(file: string): { head: Hea
   if (hit && hit.mtime === mtime) return hit as unknown as { head: Head; rows: T[] };
   const lines = readFileSync(full, 'utf8').split('\n').filter((l) => l.trim());
   const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
-  const head = (parsed[0]?._bang ? parsed.shift() : { _bang: file, _mo_ta: '', _cot: [] }) as unknown as Head;
+  const head = (parsed[0]?._table ? parsed.shift() : { _table: file, _description: '', _columns: [] }) as unknown as Head;
   const entry = { mtime, head, rows: parsed };
   cache.set(full, entry);
   return entry as unknown as { head: Head; rows: T[] };
@@ -25,7 +25,7 @@ export function readSeed<T = Record<string, unknown>>(file: string): { head: Hea
 /** Bộ tài khoản, loại thuế của mặt hàng theo tệp gốc (dùng khi mặt hàng chưa có trong phần mềm). */
 export function seedProduct(sku: string): { postingGroupCode: string | null; taxOutCode: string | null } | undefined {
   let rows: SeedItem[];
-  try { rows = readSeed<SeedItem>('mat-hang-tai-khoan.jsonl').rows; } catch { return undefined; }
+  try { rows = readSeed<SeedItem>('product-accounts.jsonl').rows; } catch { return undefined; }
   let idx = itemIndex.get(rows);
   if (!idx) { idx = new Map(rows.map((r) => [r.sku, r])); itemIndex.clear(); itemIndex.set(rows, idx); }
   const r = idx.get(sku);

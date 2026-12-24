@@ -221,15 +221,15 @@ export async function periodRoutes(app: FastifyInstance): Promise<void> {
       const list = (rows: { code: string }[]) => rows.map((r) => r.code).join(', ');
       const closing = await closingService.periodChecks(tenantId, label);
       return ok([
-        { key: 'errors', label: 'Chứng từ nhận lỗi, chưa ghi sổ', count: checks.errors.count, link: '/bao-cao/kiem-tra-chung-tu' },
-        { key: 'entryMismatch', label: 'Chứng từ lệch với bút toán (đã ghi mà không có bút toán, đã huỷ mà còn bút toán)', count: checks.entryMismatch.count, link: '/bao-cao/kiem-tra-chung-tu' },
-        { key: 'balanceMismatch', label: 'Số dư lưu sẵn lệch với sổ cái', count: checks.balanceMismatch.count, link: '/bao-cao/kiem-tra-chung-tu' },
-        { key: 'orphanReturns', label: 'Phiếu trả lại không nối được phiếu gốc', count: checks.orphanReturns.count, link: '/bao-cao/kiem-tra-chung-tu' },
-        { key: 'paymentRequests', label: 'Yêu cầu thanh toán chờ duyệt hoặc chưa chi', count: Number(pending.rows[0]?.n ?? 0), amount: toNumber(pending.rows[0]?.s ?? 0), link: '/cong-no/yeu-cau-thanh-toan' },
-        { key: 'cogs', label: 'Chi nhánh có bán hàng nhưng chưa tính giá vốn', count: noCogs.rows.length, detail: list(noCogs.rows), link: '/nghiep-vu/tinh-gia-von' },
-        { key: 'closing', label: 'Chi nhánh có phát sinh nhưng chưa kết chuyển lãi lỗ', count: notClosed.rows.length, detail: list(notClosed.rows), link: '/nghiep-vu/ket-chuyen' },
-        { key: 'closingStale', label: 'Chi nhánh có kết chuyển đã lỗi thời (số liệu hoặc quy tắc đổi sau khi kết chuyển)', count: closing.staleBranches.length, detail: closing.staleBranches.join(', '), link: '/nghiep-vu/ket-chuyen' },
-        { key: 'closingResidual', label: 'Chi nhánh đã kết chuyển mà doanh thu, chi phí, 911 còn số dư', count: closing.residuals.length, detail: closing.residuals.map((r) => `${r.branchCode}: ${r.accounts.join(', ')}`).join('; '), link: '/bao-cao/can-doi-phat-sinh' },
+        { key: 'errors', label: 'Chứng từ nhận lỗi, chưa ghi sổ', count: checks.errors.count, link: '/reports/document-checks' },
+        { key: 'entryMismatch', label: 'Chứng từ lệch với bút toán (đã ghi mà không có bút toán, đã huỷ mà còn bút toán)', count: checks.entryMismatch.count, link: '/reports/document-checks' },
+        { key: 'balanceMismatch', label: 'Số dư lưu sẵn lệch với sổ cái', count: checks.balanceMismatch.count, link: '/reports/document-checks' },
+        { key: 'orphanReturns', label: 'Phiếu trả lại không nối được phiếu gốc', count: checks.orphanReturns.count, link: '/reports/document-checks' },
+        { key: 'paymentRequests', label: 'Yêu cầu thanh toán chờ duyệt hoặc chưa chi', count: Number(pending.rows[0]?.n ?? 0), amount: toNumber(pending.rows[0]?.s ?? 0), link: '/debts/payment-requests' },
+        { key: 'cogs', label: 'Chi nhánh có bán hàng nhưng chưa tính giá vốn', count: noCogs.rows.length, detail: list(noCogs.rows), link: '/operations/costing' },
+        { key: 'closing', label: 'Chi nhánh có phát sinh nhưng chưa kết chuyển lãi lỗ', count: notClosed.rows.length, detail: list(notClosed.rows), link: '/operations/closing-entries' },
+        { key: 'closingStale', label: 'Chi nhánh có kết chuyển đã lỗi thời (số liệu hoặc quy tắc đổi sau khi kết chuyển)', count: closing.staleBranches.length, detail: closing.staleBranches.join(', '), link: '/operations/closing-entries' },
+        { key: 'closingResidual', label: 'Chi nhánh đã kết chuyển mà doanh thu, chi phí, 911 còn số dư', count: closing.residuals.length, detail: closing.residuals.map((r) => `${r.branchCode}: ${r.accounts.join(', ')}`).join('; '), link: '/reports/trial-balance' },
       ]);
     },
   });

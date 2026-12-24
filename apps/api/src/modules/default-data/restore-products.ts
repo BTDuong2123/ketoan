@@ -9,7 +9,7 @@ interface SeedGroup { code: string; name: string; inventory_account: string; cog
 
 export async function restoreGroups(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const groups = readSeed<SeedGroup>('nhom-hach-toan.jsonl').rows;
+  const groups = readSeed<SeedGroup>('item-classes.jsonl').rows;
   const have = new Set((await trx.selectFrom('product_posting_groups').select('code').where('tenant_id', '=', tenantId).execute()).map((g) => g.code));
   await trx.updateTable('product_posting_groups').set({ is_default: false }).where('tenant_id', '=', tenantId).execute();
   const accounts = new Set((await trx.selectFrom('accounts').select('code').where('tenant_id', '=', tenantId).execute()).map((a) => a.code));
@@ -21,7 +21,7 @@ export async function restoreGroups(trx: Db, tenantId: string): Promise<RestoreR
     else { await trx.insertInto('product_posting_groups').values({ tenant_id: tenantId, code: g.code, ...values }).execute(); res.added++; }
   }
   // Mặt hàng đã có trong phần mềm: nhóm hạch toán, loại thuế theo tệp. Ghi theo lô qua bảng tạm từ JSON.
-  const items = readSeed<SeedItem>('mat-hang-tai-khoan.jsonl').rows;
+  const items = readSeed<SeedItem>('product-accounts.jsonl').rows;
   const taxes = new Set((await trx.selectFrom('tax_codes').select('code').where('tenant_id', '=', tenantId).execute()).map((t) => t.code));
   let changed = 0;
   for (let i = 0; i < items.length; i += 2000) {
@@ -51,7 +51,7 @@ interface SeedClass { kind: string; code: string; name: string; parent_code: str
 
 export async function restoreItemClasses(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<SeedClass>('phan-loai-hang.jsonl').rows;
+  const rows = readSeed<SeedClass>('product-categories.jsonl').rows;
   const have = new Map((await trx.selectFrom('item_classes').select(['kind', 'code', 'name', 'parent_code', 'is_active']).where('tenant_id', '=', tenantId).execute()).map((c) => [`${c.kind}|${c.code}`, c]));
   for (let i = 0; i < rows.length; i += 1000) {
     const chunk = rows.slice(i, i + 1000);
@@ -83,7 +83,7 @@ export async function restoreItemClasses(trx: Db, tenantId: string): Promise<Res
 /** Danh mục mặt hàng: thêm / cập nhật mọi mặt hàng của tệp gốc (tên, đơn vị tính, nhóm hạch toán, thuế, phân loại). Không xoá mặt hàng khác. */
 export async function restoreProducts(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const items = readSeed<SeedItem & { group_code: string | null; industry_code: string | null; brand_code: string | null; note?: string; excise_rate?: number | null }>('mat-hang-tai-khoan.jsonl').rows;
+  const items = readSeed<SeedItem & { group_code: string | null; industry_code: string | null; brand_code: string | null; note?: string; excise_rate?: number | null }>('product-accounts.jsonl').rows;
   const groups = new Set((await trx.selectFrom('product_posting_groups').select('code').where('tenant_id', '=', tenantId).execute()).map((g) => g.code));
   const taxes = new Set((await trx.selectFrom('tax_codes').select('code').where('tenant_id', '=', tenantId).execute()).map((x) => x.code));
   let noGroup = 0;

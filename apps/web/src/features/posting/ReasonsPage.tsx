@@ -167,7 +167,7 @@ export function ReasonsPage() {
 
   return (
     <>
-      <PageHeader title="Lý do – tài khoản" code="ACC18" subtitle="Ưu tiên cao nhất khi chọn tài khoản cho bút toán" helpKey="ly-do" />
+      <PageHeader title="Lý do – tài khoản" code="ACC18" subtitle="Ưu tiên cao nhất khi chọn tài khoản cho bút toán" helpKey="posting-reasons" />
       <Card>
                   <datalist id="acc18-accounts">{accounts.filter((a) => a.isPosting && a.isActive !== false).map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
                   <div className="catalog-toolbar">

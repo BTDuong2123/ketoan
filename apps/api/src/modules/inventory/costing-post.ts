@@ -126,7 +126,7 @@ export async function postBranch(
   const docNo = `GV ${String(p.month).padStart(2, '0')}/${p.year} ${a.branchCode}`;
   const version = (existing?.version ?? 0) + 1;
   const description = `Giá vốn hàng xuất tháng ${String(p.month).padStart(2, '0')}/${p.year}`;
-  const fields = { version, branch_id: a.branchId, doc_date: lastDay(p), total, payload: JSON.stringify({ period: label(p), branchCode: a.branchCode, description, method: 'binh-quan-thang' }) };
+  const fields = { version, branch_id: a.branchId, doc_date: lastDay(p), total, payload: JSON.stringify({ period: label(p), branchCode: a.branchCode, description, method: 'monthly-average' }) };
   let docId: string;
   if (existing) {
     docId = existing.id;

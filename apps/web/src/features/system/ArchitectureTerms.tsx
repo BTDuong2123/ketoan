@@ -38,7 +38,7 @@ const TERMS: { term: string; plain: string; dev: string; tables: string[]; code:
 export function TermsTab({ onTable }: { onTable: (n: string) => void }) {
   return (
     <div className="card-body">
-      <p className="kt-lead">
+      <p className="arch-lead">
         Ba chữ dễ lẫn nhất: <b>định khoản</b> là <i>quyết định</i> ghi vào đâu (như viết hàm); <b>bút toán</b> là <i>kết quả</i> được ghi ra (như một commit);
         <b> hạch toán</b> là <i>hành động</i> ghi (như lệnh INSERT).
       </p>
@@ -51,7 +51,7 @@ export function TermsTab({ onTable }: { onTable: (n: string) => void }) {
               <td>{x.plain}</td>
               <td>{x.dev}</td>
               <td>{x.tables.map((n, i) => <span key={n}>{i > 0 && ', '}<T name={n} onTable={onTable} /></span>)}</td>
-              <td className="mono kt-muted">{x.code}</td>
+              <td className="mono arch-muted">{x.code}</td>
             </tr>
           ))}
         </tbody>
@@ -66,15 +66,15 @@ export function TermsTab({ onTable }: { onTable: (n: string) => void }) {
 export function DocsTab({ current, onDoc }: { current: string; onDoc: (k: string) => void }) {
   const doc = businessDocs.find((d) => d.key === current) ?? businessDocs[0];
   const html = useMemo(() => (doc ? (marked.parse(doc.content, { async: false }) as string) : ''), [doc]);
-  if (!doc) return <Empty text="Chưa có tài liệu trong docs/nghiep-vu" />;
+  if (!doc) return <Empty text="Chưa có tài liệu trong docs/business" />;
   return (
-    <div className="kt-schema">
-      <div className="kt-side">
+    <div className="arch-schema">
+      <div className="arch-side">
         {businessDocs.map((d) => (
-          <button key={d.key} className={`kt-item ${d.key === doc.key ? 'active' : ''}`} onClick={() => onDoc(d.key)}>{d.title}</button>
+          <button key={d.key} className={`arch-item ${d.key === doc.key ? 'active' : ''}`} onClick={() => onDoc(d.key)}>{d.title}</button>
         ))}
       </div>
-      <div className="kt-detail doc" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="arch-detail doc" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
 }

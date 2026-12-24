@@ -18,6 +18,7 @@ import { pageRoutes } from '../pages';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Loading } from '@/components/ui';
 import { inFrame } from '@/lib/auth';
+import { fromLegacyPath } from '@/lib/legacyPaths';
 import { MODULES } from './menu';
 
 interface Tab { pathname: string; search: string; key: number }
@@ -26,14 +27,14 @@ const STORE_KEY = 'ketoan.tabs';
 const MAX_TABS = 20;
 let seq = 0;
 /** Đường dẫn cũ đã gộp vào màn khác: không mở thẻ riêng, chuyển thẳng sang màn mới (giữ tham số ?mo, ?loai…). */
-const ALIASES: Record<string, string> = { '/mua-hang/chung-tu': '/mua-hang/tong-hop', '/mua-hang/phieu-mua': '/mua-hang/tong-hop', '/mua-hang/tra-ncc': '/mua-hang/tong-hop' };
+const ALIASES: Record<string, string> = { '/purchasing/documents': '/purchasing/summary', '/purchasing/purchase-form': '/purchasing/summary', '/purchasing/supplier-payments': '/purchasing/summary' };
 
 function loadTabs(): Tab[] {
   // Nhúng trong trang quản trị: mỗi khung một màn, không khôi phục thẻ (các khung dùng chung bộ nhớ phiên).
   if (inFrame) return [];
   try {
     const v = JSON.parse(sessionStorage.getItem(STORE_KEY) ?? '[]') as { pathname: string; search: string }[];
-    return Array.isArray(v) ? v.filter((t) => typeof t.pathname === 'string').map((t) => ({ pathname: ALIASES[t.pathname] ?? t.pathname, search: t.search ?? '', key: ++seq })).filter((t, i, a) => a.findIndex((x) => x.pathname === t.pathname) === i) : [];
+    return Array.isArray(v) ? v.filter((t) => typeof t.pathname === 'string').map((t) => fromLegacyPath(t.pathname, t.search ?? '') ?? t).map((t) => ({ pathname: ALIASES[t.pathname] ?? t.pathname, search: t.search ?? '', key: ++seq })).filter((t, i, a) => a.findIndex((x) => x.pathname === t.pathname) === i) : [];
   } catch {
     return [];
   }
@@ -128,7 +129,7 @@ export function TabWorkspace({ menu }: { menu: MenuItem[] }) {
     <div className="workspace">
       <div className="ws-tabs" ref={barRef} role="tablist">
         {tabs.map((t) => {
-          // Trang con (vd hồ sơ NCC /mua-hang/nha-cung-cap/NC100227): tên mục menu cha gần nhất + phần đuôi.
+          // Trang con (vd hồ sơ NCC /purchasing/suppliers/NC100227): tên mục menu cha gần nhất + phần đuôi.
           const parent = titles.get(t.pathname) ? undefined : [...titles.keys()].filter((k) => k !== '/' && t.pathname.startsWith(`${k}/`)).sort((x, y) => y.length - x.length)[0];
           const info = titles.get(t.pathname) ?? (parent ? { label: `${titles.get(parent)!.label} · ${decodeURIComponent(t.pathname.slice(parent.length + 1))}`, code: titles.get(parent)!.code } : undefined);
           const active = t.pathname === location.pathname;

@@ -26,7 +26,7 @@ export function PaymentMethodsPage() {
   const del = useMutation({ mutationFn: (code: string) => api.delete(`/api/v1/posting/payment-methods/${encodeURIComponent(code)}`), onSuccess: () => { setSel(null); void qc.invalidateQueries({ queryKey: ['payment-methods'] }); } });
   return (
     <>
-      <PageHeader title="Hình thức thanh toán" code="DM05" subtitle="Mỗi hình thức ứng với một tài khoản tiền (tiền mặt, tài khoản ngân hàng…)" helpKey="hinh-thuc-thanh-toan" />
+      <PageHeader title="Hình thức thanh toán" code="DM05" subtitle="Mỗi hình thức ứng với một tài khoản tiền (tiền mặt, tài khoản ngân hàng…)" helpKey="payment-methods" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

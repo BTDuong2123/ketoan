@@ -2,25 +2,25 @@
 
 Viết cho team lập trình các hệ thống nghiệp vụ (bán hàng, kho, mua hàng…) cần gửi chứng từ sang phần mềm kế toán. Bên gửi lấy dữ liệu từ đâu là việc của bên gửi; tài liệu này quy định **gửi vào cái gì, theo khuôn nào**.
 
-Mọi file mẫu trong [`vi-du/`](vi-du/) được kiểm tự động mỗi lần chạy test (`apps/api/test/api-examples.test.ts`): mẫu gửi vào phải ghi sổ thành công. Cứ chép mẫu rồi thay số là chạy được.
+Mọi file mẫu trong [`examples/`](examples/) được kiểm tự động mỗi lần chạy test (`apps/api/test/api-examples.test.ts`): mẫu gửi vào phải ghi sổ thành công. Cứ chép mẫu rồi thay số là chạy được.
 
 ## Mục lục
 
 | Trang | Nội dung | File mẫu |
 |---|---|---|
-| [01-quy-uoc.md](01-quy-uoc.md) | Địa chỉ, khoá API, khuôn phản hồi, mã lỗi, `docKey` / `version`, gửi lô | |
-| [02-ban-hang.md](02-ban-hang.md) | Hoá đơn bán hàng `sale`, bán nội bộ cho chi nhánh khác | `ban-hang.json`, `ban-noi-bo.json` |
-| [03-tra-hang-ban.md](03-tra-hang-ban.md) | Hàng bán trả lại `sale_return` | `tra-hang-ban.json` |
-| [04-nhap-mua.md](04-nhap-mua.md) | Nhập mua hàng `purchase` | `nhap-mua.json` |
-| [05-tra-hang-ncc.md](05-tra-hang-ncc.md) | Trả hàng nhà cung cấp `purchase_return` | `tra-hang-ncc.json` |
-| [06-chuyen-kho.md](06-chuyen-kho.md) | Chuyển kho giữa chi nhánh `transfer` (hai bước: xuất, nhận) | `chuyen-kho-da-xuat.json`, `chuyen-kho-da-nhan.json` |
-| [07-dieu-chinh-kho.md](07-dieu-chinh-kho.md) | Điều chỉnh kho, kiểm kê `stock_adjustment` | `dieu-chinh-kho-giam.json`, `dieu-chinh-kho-tang.json` |
-| [08-sua-huy.md](08-sua-huy.md) | Sửa chứng từ (phiên bản mới), huỷ chứng từ | `huy-chung-tu.json` |
-| [09-danh-muc.md](09-danh-muc.md) | Các mã phải khớp: chi nhánh, loại thuế, hình thức thanh toán, lý do | |
-| [10-chuyen-tien.md](10-chuyen-tien.md) | Chuyển tiền giữa chi nhánh, nộp / rút tiền ngân hàng `cash_transfer` | `chuyen-tien.json`, `nop-tien-ngan-hang.json` |
-| [11-thu-tien-khach.md](11-thu-tien-khach.md) | Thu tiền khách trả nợ, thu hộ chi nhánh khác `customer_payment` | `thu-tien-khach.json` |
-| [12-tra-tien-ncc.md](12-tra-tien-ncc.md) | Trả tiền nhà cung cấp, trả hộ chi nhánh khác `supplier_payment` | `tra-tien-ncc.json` |
-| [13-phieu-nhap-tay.md](13-phieu-nhap-tay.md) | **Đề xuất** — phiếu nhập tay trong phần mềm (bán, trả lại, mua, trả NCC, chuyển kho) `/api/v1/trade-documents` | `apps/web/src/phan-he/*/…/mau-*.json` |
+| [01-conventions.md](01-conventions.md) | Địa chỉ, khoá API, khuôn phản hồi, mã lỗi, `docKey` / `version`, gửi lô | |
+| [02-sales.md](02-sales.md) | Hoá đơn bán hàng `sale`, bán nội bộ cho chi nhánh khác | `sale.json`, `internal-sale.json` |
+| [03-sale-returns.md](03-sale-returns.md) | Hàng bán trả lại `sale_return` | `sale-return.json` |
+| [04-purchases.md](04-purchases.md) | Nhập mua hàng `purchase` | `purchase.json` |
+| [05-purchase-returns.md](05-purchase-returns.md) | Trả hàng nhà cung cấp `purchase_return` | `purchase-return.json` |
+| [06-stock-transfers.md](06-stock-transfers.md) | Chuyển kho giữa chi nhánh `transfer` (hai bước: xuất, nhận) | `stock-transfer-issued.json`, `stock-transfer-received.json` |
+| [07-stock-adjustments.md](07-stock-adjustments.md) | Điều chỉnh kho, kiểm kê `stock_adjustment` | `stock-adjustment-decrease.json`, `stock-adjustment-increase.json` |
+| [08-edit-cancel.md](08-edit-cancel.md) | Sửa chứng từ (phiên bản mới), huỷ chứng từ | `cancel-document.json` |
+| [09-catalogs.md](09-catalogs.md) | Các mã phải khớp: chi nhánh, loại thuế, hình thức thanh toán, lý do | |
+| [10-cash-transfers.md](10-cash-transfers.md) | Chuyển tiền giữa chi nhánh, nộp / rút tiền ngân hàng `cash_transfer` | `cash-transfer.json`, `bank-deposit.json` |
+| [11-customer-receipts.md](11-customer-receipts.md) | Thu tiền khách trả nợ, thu hộ chi nhánh khác `customer_payment` | `customer-receipt.json` |
+| [12-supplier-payments.md](12-supplier-payments.md) | Trả tiền nhà cung cấp, trả hộ chi nhánh khác `supplier_payment` | `supplier-payment.json` |
+| [13-manual-documents.md](13-manual-documents.md) | **Đề xuất** — phiếu nhập tay trong phần mềm (bán, trả lại, mua, trả NCC, chuyển kho) `/api/v1/trade-documents` | `apps/web/src/domains/*/…/mau-*.json` |
 
 ## Năm điều phải nhớ
 
@@ -35,7 +35,7 @@ Mọi file mẫu trong [`vi-du/`](vi-du/) được kiểm tự động mỗi l�
 ```bash
 curl -X POST https://<máy chủ>/api/v1/documents \
   -H "X-Api-Key: <khoá API>" -H "Content-Type: application/json" \
-  --data @docs/api/vi-du/ban-hang.json
+  --data @docs/api/examples/sale.json
 ```
 
 Khoá API do kế toán tạo ở màn **Hệ thống → Khoá API** (chọn quyền "Gửi chứng từ"). Nên thử trên một **đơn vị thử nghiệm** trước khi gửi vào đơn vị thật.

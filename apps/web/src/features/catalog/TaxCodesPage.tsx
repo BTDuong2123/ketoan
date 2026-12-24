@@ -37,7 +37,7 @@ export function TaxCodesPage() {
 
   return (
     <>
-      <PageHeader title="Loại thuế" code="ACC43" subtitle="Mã loại thuế dùng trên dòng hàng của chứng từ (taxCode)" helpKey="loai-thue" />
+      <PageHeader title="Loại thuế" code="ACC43" subtitle="Mã loại thuế dùng trên dòng hàng của chứng từ (taxCode)" helpKey="tax-codes" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

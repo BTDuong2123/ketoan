@@ -6,7 +6,7 @@ Khu của **người phụ trách cơ sở dữ liệu**. Mọi phân hệ (Kế
 |---|---|
 | `migrations/0001_goc_…` → `0009_goc_…` | **Cấu trúc gốc** chia theo mảng: nền tảng, danh mục, cấu hình định khoản, kỳ kế toán, chứng từ, sổ cái, kho & bán hàng, thuế, tài sản. Đọc file của mảng nào là biết mảng đó có bảng gì. |
 | `migrations/0010_…` trở đi | Thay đổi mới, theo số thứ tự. Mỗi bảng, cột mới có `COMMENT ON`. |
-| `seeds/` | Dữ liệu gốc: hệ thống tài khoản (`tai-khoan.csv`), loại thuế, lý do, danh mục chuẩn (JSONL)… |
+| `seeds/` | Dữ liệu gốc: hệ thống tài khoản (`accounts.csv`), loại thuế, lý do, danh mục chuẩn (JSONL)… |
 
 ## Chạy
 
@@ -31,4 +31,4 @@ API trong Docker **không tự đổi cấu trúc DB** (`AUTO_MIGRATE=0`): còn 
 1. **Không sửa file migration đã chạy ở máy chủ thật** (kể cả 9 file gốc) — muốn đổi thì thêm file mới số kế tiếp (`0010_mo_ta.sql`…).
 2. Mỗi file chạy trong một giao dịch; lỗi thì dừng, không ghi nhận (bảng `schema_migrations`). Khoá `pg_advisory_lock(727001)` chặn hai nơi chạy cùng lúc.
 3. Thêm bảng: viết `COMMENT ON TABLE/COLUMN`, khai kiểu ở `apps/api/src/db/types.ts`, thêm giải thích ở `apps/api/src/modules/system/schema-catalog.ts` (test `db-rules` bắt buộc).
-4. Chi tiết quy ước tên bảng, cột: `docs/co-so-du-lieu.md`.
+4. Chi tiết quy ước tên bảng, cột: `docs/database.md`.

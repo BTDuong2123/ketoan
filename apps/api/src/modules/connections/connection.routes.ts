@@ -4,7 +4,7 @@
  *   PUT  /api/v1/connections                 ghi cả danh sách kết nối
  *   POST /api/v1/connections/:code/test      thử kết nối (đọc trang đầu của hôm nay, không lưu)
  *   POST /api/v1/connections/:code/pull      kéo chứng từ trong khoảng ngày về, chờ định khoản
- * Đầu chuẩn hệ thống nguồn phải dựng: docs/cong-ket-noi.md.
+ * Đầu chuẩn hệ thống nguồn phải dựng: docs/connections.md.
  */
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';

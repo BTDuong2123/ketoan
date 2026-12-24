@@ -125,12 +125,12 @@ export function AccountsPage() {
         const kids = children.get(a.code)?.length ?? 0;
         const expanded = filtering || open.has(a.code);
         return (
-          <span className="acc-tree" style={{ paddingLeft: (a.level - 1) * 18 }}>
+          <span className="account-tree" style={{ paddingLeft: (a.level - 1) * 18 }}>
             {kids ? (
-              <button className="acc-caret" title={expanded ? 'Thu gọn' : 'Mở rộng'} disabled={filtering} onClick={(e) => { e.stopPropagation(); toggle(a.code); }}>
+              <button className="account-caret" title={expanded ? 'Thu gọn' : 'Mở rộng'} disabled={filtering} onClick={(e) => { e.stopPropagation(); toggle(a.code); }}>
                 {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
-            ) : <span className="acc-caret-gap" />}
+            ) : <span className="account-caret-gap" />}
             <span style={a.isPosting ? undefined : { fontWeight: 600 }}>{a.name}</span>
           </span>
         );
@@ -141,7 +141,7 @@ export function AccountsPage() {
 
   return (
     <>
-      <PageHeader title="DM Tài khoản" code="ACC1" subtitle="Hệ thống tài khoản theo Thông tư 99/2025; chỉ tài khoản chi tiết (không có con) mới được ghi sổ" helpKey="tai-khoan" />
+      <PageHeader title="DM Tài khoản" code="ACC1" subtitle="Hệ thống tài khoản theo Thông tư 99/2025; chỉ tài khoản chi tiết (không có con) mới được ghi sổ" helpKey="accounts" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}
@@ -153,13 +153,13 @@ export function AccountsPage() {
                     onRefresh={() => q.refetch()}
                     onExport={() => exportRef.current?.()}
                     extra={
-                      <div className="acc-seg" role="group" aria-label="Kiểu hiển thị">
+                      <div className="account-seg" role="group" aria-label="Kiểu hiển thị">
                         <button className={`btn btn-sm ${view === 'tree' ? 'active' : ''}`} onClick={() => setView('tree')}><ListTree size={14} /> Dạng cây</button>
                         <button className={`btn btn-sm ${view === 'table' ? 'active' : ''}`} onClick={() => setView('table')}><Table2 size={14} /> Dạng bảng</button>
                       </div>
                     }
                   />
-                  <div className="acc-filters">
+                  <div className="account-filters">
                     <input className="input" style={{ width: 260 }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm theo số hoặc tên tài khoản" />
                     <select className="select input" value={level} onChange={(e) => setLevel(e.target.value)} title="Cấp tài khoản">
                       <option value="">Mọi cấp</option>{levels.map((l) => <option key={l} value={l}>Cấp {l}</option>)}
@@ -191,7 +191,7 @@ export function AccountsPage() {
                       rowKey={(a) => a.code}
                       onSelect={setSel}
                       onRowDoubleClick={(a) => canWrite && setEditing(a)}
-                      rowClassName={(a) => [a.isActive ? '' : 'muted', tree.path.has(a.code) ? 'acc-path' : ''].join(' ')}
+                      rowClassName={(a) => [a.isActive ? '' : 'muted', tree.path.has(a.code) ? 'account-path' : ''].join(' ')}
                       footerLabel={false}
                       emptyText={all.length === 0 ? 'Chưa có dữ liệu tài khoản kế toán' : 'Không tìm thấy tài khoản phù hợp'}
                       columns={columns}

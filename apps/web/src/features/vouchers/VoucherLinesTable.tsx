@@ -51,7 +51,7 @@ export function VoucherLinesTable({ cash, meta, showTax, lines, counterSide, rea
                     {(cash ? [counterSide] : (['debit', 'credit'] as const)).map((side) => (
                       <td key={side}>
                         <AccountPicker postingOnly hideName className="input mono" value={l[side]} disabled={readOnly} onChange={(v) => setLine(i, { [side]: v })} placeholder="Bấm để chọn" />
-                        <div className="acc-name">{accName(l[side])}</div>
+                        <div className="account-name">{accName(l[side])}</div>
                       </td>
                     ))}
                     <td><input className="input num" inputMode="numeric" value={l.amount} disabled={readOnly} onChange={(e) => setLine(i, { amount: e.target.value })} onBlur={() => setLine(i, { amount: showAmount(l.amount) })} placeholder="0" /></td>

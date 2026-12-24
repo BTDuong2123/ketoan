@@ -96,7 +96,7 @@ export function DefaultDataPage() {
   ) && all.mutate();
   return (
     <>
-      <PageHeader title="Dữ liệu gốc" code="TI08" subtitle="Bộ danh mục và cấu hình định khoản chuẩn của công ty, lưu bằng tệp trong phần mềm; quay về khi danh mục bị sửa lộn xộn" helpKey="du-lieu-goc"
+      <PageHeader title="Dữ liệu gốc" code="TI08" subtitle="Bộ danh mục và cấu hình định khoản chuẩn của công ty, lưu bằng tệp trong phần mềm; quay về khi danh mục bị sửa lộn xộn" helpKey="default-data"
         actions={can('settings:write') && <Button variant="primary" disabled={all.isPending} onClick={askAll}><RotateCcw size={16} /> {all.isPending ? 'Đang quay về toàn bộ…' : 'Quay về toàn bộ'}</Button>} />
       {(all.data || all.error) && (
         <Card>

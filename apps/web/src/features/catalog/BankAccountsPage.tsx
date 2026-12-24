@@ -33,7 +33,7 @@ export function BankAccountsPage() {
   const del = useMutation({ mutationFn: (code: string) => api.delete(`/api/v1/bank-accounts/${encodeURIComponent(code)}`), onSuccess: () => { setSel(null); void qc.invalidateQueries({ queryKey: ['bank-accounts'] }); } });
   return (
     <>
-      <PageHeader title="Ngân hàng" code="DM09" subtitle="Tài khoản ngân hàng; mỗi tài khoản gắn một tài khoản kế toán 112 chi tiết" helpKey="hinh-thuc-thanh-toan" />
+      <PageHeader title="Ngân hàng" code="DM09" subtitle="Tài khoản ngân hàng; mỗi tài khoản gắn một tài khoản kế toán 112 chi tiết" helpKey="payment-methods" />
       <Card>
                   <CatalogToolbar
                     canWrite={canWrite}

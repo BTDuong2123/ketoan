@@ -51,7 +51,7 @@ export function StockForm({ s, ctx }: { s: StockData; ctx: PrintCtx }) {
     { h: 'Ghi chú', w: 90, v: () => '' },
   ] : [
     ...head,
-    { h: 'Tên, nhãn hiệu, quy cách, phẩm chất vật tư, dụng cụ, sản phẩm, hàng hoá', v: (l) => <>{l.name}{l.lot ? <div className="pd-bill-sub">{l.lot}</div> : null}</> },
+    { h: 'Tên, nhãn hiệu, quy cách, phẩm chất vật tư, dụng cụ, sản phẩm, hàng hoá', v: (l) => <>{l.name}{l.lot ? <div className="sheet-bill-sub">{l.lot}</div> : null}</> },
     { h: 'Mã số', w: s.compact ? 70 : 84, v: (l) => l.sku },
     { h: 'ĐVT', w: 42, center: true, v: (l) => l.unit },
     ...qtyCols,
@@ -72,8 +72,8 @@ export function StockForm({ s, ctx }: { s: StockData; ctx: PrintCtx }) {
         ...(s.note && !s.compact ? [['Ghi chú', s.note] as Row] : []),
       ]} />
       <Table compact={s.compact} rows={s.lines} minRows={s.compact ? 0 : 3} cols={cols} foot={foot} />
-      {s.price !== 'none' && <div className="pd-words">Tổng số tiền (viết bằng chữ): {s.price === 'value' ? <i>{words(total)}</i> : <Dots w="62%" />}{s.totalNote}</div>}
-      <div className="pd-words">Số chứng từ gốc kèm theo: {s.attach || '..........'}</div>
+      {s.price !== 'none' && <div className="sheet-words">Tổng số tiền (viết bằng chữ): {s.price === 'value' ? <i>{words(total)}</i> : <Dots w="62%" />}{s.totalNote}</div>}
+      <div className="sheet-words">Số chứng từ gốc kèm theo: {s.attach || '..........'}</div>
       <Signs date={s.date} items={s.signs ?? STOCK_SIGNS[s.dir]} />
       {!s.compact && <Foot ctx={ctx} />}
     </>
@@ -96,15 +96,15 @@ export interface BillData {
 export function BillForm({ b, ctx }: { b: BillData; ctx: PrintCtx }) {
   const ov = usePrintOverrides();
   return (
-    <div className="pd-bill">
-      <div className="pd-center"><b>{ctx.org.name}</b><div>{ctx.branchName(b.branchCode)}</div>{ctx.org.address && <div>{ctx.org.address}</div>}{ctx.org.phone && <div>ĐT: {ctx.org.phone}</div>}</div>
-      <h1 className="pd-center">{ov.title || b.title}</h1>
+    <div className="sheet-bill">
+      <div className="sheet-center"><b>{ctx.org.name}</b><div>{ctx.branchName(b.branchCode)}</div>{ctx.org.address && <div>{ctx.org.address}</div>}{ctx.org.phone && <div>ĐT: {ctx.org.phone}</div>}</div>
+      <h1 className="sheet-center">{ov.title || b.title}</h1>
       <div>Số: {b.docNo} · {date(b.date)}</div>
       {b.info.map((x, i) => <div key={i}>{x}</div>)}
-      <table className="pd-bill-lines">
-        <tbody>{b.lines.map((l, i) => <tr key={i}><td>{l.name}<div className="pd-bill-sub">{l.sub}</div></td><td className="pd-right">{m(l.amount)}</td></tr>)}</tbody>
+      <table className="sheet-bill-lines">
+        <tbody>{b.lines.map((l, i) => <tr key={i}><td>{l.name}<div className="sheet-bill-sub">{l.sub}</div></td><td className="sheet-right">{m(l.amount)}</td></tr>)}</tbody>
       </table>
-      {b.totals.map(([k, v, bold], i) => <div key={i} className="pd-row">{bold ? <><b>{k}</b><b>{m(v)}</b></> : <><span>{k}</span><span>{m(v)}</span></>}</div>)}
+      {b.totals.map(([k, v, bold], i) => <div key={i} className="sheet-row">{bold ? <><b>{k}</b><b>{m(v)}</b></> : <><span>{k}</span><span>{m(v)}</span></>}</div>)}
       {b.footer}
     </div>
   );

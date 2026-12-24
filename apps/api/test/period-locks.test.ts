@@ -6,8 +6,8 @@ import { todayVN } from '../src/core/date-rules.js';
 import { call, setupTenant, type TestCtx } from './helpers.js';
 
 let ctx: TestCtx;
-let kt: TestCtx;
-let ktt: TestCtx;
+let accountant: TestCtx;
+let chiefAccountant: TestCtx;
 const voucher = (docDate: string, branchCode = 'CN01') => ({ docType: 'payment', branchCode, docDate, description: 'Chi phí', lines: [{ debitAccount: '64211', creditAccount: '1111', amount: 100000 }] });
 const daysAgo = (n: number) => new Date(Date.parse(`${todayVN()}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
 
@@ -20,8 +20,8 @@ async function userCtx(email: string, role: string): Promise<TestCtx> {
 beforeAll(async () => {
   ctx = await setupTenant();
   await call(ctx, 'POST', '/api/v1/branches', { code: 'CN02', name: 'Cửa hàng 02' });
-  kt = await userCtx('kt@ketoan.local', 'accountant');
-  ktt = await userCtx('ktt@ketoan.local', 'chief_accountant');
+  accountant = await userCtx('kt@ketoan.local', 'accountant');
+  chiefAccountant = await userCtx('ktt@ketoan.local', 'chief_accountant');
 });
 afterAll(async () => {
   await ctx.app.close();
@@ -57,7 +57,7 @@ describe('Đóng / mở kỳ theo lưới', () => {
     expect(events[0]).toMatchObject({ action: 'unlock', branch: 'CN01', docType: 'payment', reason: 'Sửa phiếu chi ngày 15', period: '2026-08' });
 
     // Kế toán viên không có quyền khoá.
-    expect((await call(kt, 'PUT', '/api/v1/periods/locks', { ...period, changes: [{ branchCode: 'CN02', docType: 'payment', locked: true }] })).status).toBe(403);
+    expect((await call(accountant, 'PUT', '/api/v1/periods/locks', { ...period, changes: [{ branchCode: 'CN02', docType: 'payment', locked: true }] })).status).toBe(403);
   });
 
   it('khoá chung: mở khoá bắt buộc lý do', async () => {
@@ -84,47 +84,47 @@ describe('Khoá dữ liệu theo ngày', () => {
   it('khoá đến ngày, chỉ sửa trong N ngày: chặn kế toán viên, không chặn kế toán trưởng', async () => {
     const lock = await call(ctx, 'PUT', '/api/v1/settings/data-lock', { lockUntil: daysAgo(20), editWithinDays: 10 });
     expect(lock.status, JSON.stringify(lock.body)).toBe(200);
-    expect((await call(kt, 'PUT', '/api/v1/settings/data-lock', { lockUntil: null })).status).toBe(403);
-    expect((await call(kt, 'GET', '/api/v1/settings/data-lock')).body.data).toMatchObject({ lockUntil: daysAgo(20), editWithinDays: 10, todayOnly: false, bypass: false });
+    expect((await call(accountant, 'PUT', '/api/v1/settings/data-lock', { lockUntil: null })).status).toBe(403);
+    expect((await call(accountant, 'GET', '/api/v1/settings/data-lock')).body.data).toMatchObject({ lockUntil: daysAgo(20), editWithinDays: 10, todayOnly: false, bypass: false });
 
-    const old = await call(kt, 'POST', '/api/v1/vouchers', voucher(daysAgo(25)));
+    const old = await call(accountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(25)));
     expect(old.status).toBe(403);
     expect(old.body.error.message).toContain('Dữ liệu đang khoá đến ngày');
-    const mid = await call(kt, 'POST', '/api/v1/vouchers', voucher(daysAgo(15)));
+    const mid = await call(accountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(15)));
     expect(mid.status).toBe(403);
     expect(mid.body.error.message).toContain('trong 10 ngày gần nhất');
-    expect((await call(ktt, 'POST', '/api/v1/vouchers', voucher(daysAgo(25)))).status).toBe(201);
+    expect((await call(chiefAccountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(25)))).status).toBe(201);
 
     // Phiếu kế toán viên lập hôm nay; sửa lùi ngày về trước mốc khoá thì bị chặn.
-    const own = await call(kt, 'POST', '/api/v1/vouchers', voucher(daysAgo(1)));
+    const own = await call(accountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(1)));
     expect(own.status).toBe(201);
-    expect((await call(kt, 'PUT', `/api/v1/vouchers/${own.body.data.id}`, voucher(daysAgo(25)))).status).toBe(403);
-    expect((await call(kt, 'PUT', `/api/v1/vouchers/${own.body.data.id}`, voucher(daysAgo(2)))).status).toBe(200);
+    expect((await call(accountant, 'PUT', `/api/v1/vouchers/${own.body.data.id}`, voucher(daysAgo(25)))).status).toBe(403);
+    expect((await call(accountant, 'PUT', `/api/v1/vouchers/${own.body.data.id}`, voucher(daysAgo(2)))).status).toBe(200);
   });
 
   it('chỉ lập phiếu hôm nay, cấm kế toán viên huỷ; chi tiết phiếu báo lý do bị chặn', async () => {
     await call(ctx, 'PUT', '/api/v1/settings/data-lock', { lockUntil: null, editWithinDays: 0, todayOnly: true, noCancelForAccountant: true });
-    const y = await call(kt, 'POST', '/api/v1/vouchers', voucher(daysAgo(1)));
+    const y = await call(accountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(1)));
     expect(y.status).toBe(403);
     expect(y.body.error.message).toContain('ngày hôm nay');
-    const today = await call(kt, 'POST', '/api/v1/vouchers', voucher(todayVN()));
+    const today = await call(accountant, 'POST', '/api/v1/vouchers', voucher(todayVN()));
     expect(today.status).toBe(201);
-    const cancel = await call(kt, 'POST', '/api/v1/documents/cancel', { docKey: today.body.data.docKey, reason: 'thử' });
+    const cancel = await call(accountant, 'POST', '/api/v1/documents/cancel', { docKey: today.body.data.docKey, reason: 'thử' });
     expect(cancel.status).toBe(403);
     expect(cancel.body.error.message).toContain('không có quyền huỷ');
-    expect((await call(ktt, 'POST', '/api/v1/documents/cancel', { docKey: today.body.data.docKey, reason: 'KTT huỷ' })).status).toBe(200);
+    expect((await call(chiefAccountant, 'POST', '/api/v1/documents/cancel', { docKey: today.body.data.docKey, reason: 'KTT huỷ' })).status).toBe(200);
 
-    const byKtt = await call(ktt, 'POST', '/api/v1/vouchers', voucher(daysAgo(3)));
-    expect(byKtt.status).toBe(201);
+    const byChiefAccountant = await call(chiefAccountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(3)));
+    expect(byChiefAccountant.status).toBe(201);
     await call(ctx, 'PUT', '/api/v1/settings/data-lock', { lockUntil: daysAgo(5) });
     const ownOld = (await call(ctx, 'POST', '/api/v1/vouchers', voucher(daysAgo(6)))).body.data;
     // Chủ đơn vị lập (kế toán viên không sửa được phiếu người khác) — dùng kế toán trưởng xem để chắc không bị chặn.
-    expect((await call(ktt, 'GET', `/api/v1/documents/${ownOld.id}`)).body.data).toMatchObject({ canModify: true, modifyBlockedReason: null });
+    expect((await call(chiefAccountant, 'GET', `/api/v1/documents/${ownOld.id}`)).body.data).toMatchObject({ canModify: true, modifyBlockedReason: null });
     await call(ctx, 'PUT', '/api/v1/settings/data-lock', { lockUntil: daysAgo(5), noCancelForAccountant: false, todayOnly: false });
-    const mine = await call(kt, 'POST', '/api/v1/vouchers', voucher(daysAgo(2)));
+    const mine = await call(accountant, 'POST', '/api/v1/vouchers', voucher(daysAgo(2)));
     expect(mine.status).toBe(201);
     await call(ctx, 'PUT', '/api/v1/settings/data-lock', { lockUntil: daysAgo(1) });
-    const detail = (await call(kt, 'GET', `/api/v1/documents/${mine.body.data.id}`)).body.data;
+    const detail = (await call(accountant, 'GET', `/api/v1/documents/${mine.body.data.id}`)).body.data;
     expect(detail.canModify).toBe(false);
     expect(detail.modifyBlockedReason).toContain('Dữ liệu đang khoá đến ngày');
   });

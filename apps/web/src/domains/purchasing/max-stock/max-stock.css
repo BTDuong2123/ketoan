@@ -1,0 +1,88 @@
+/* Màn tồn max / chuyển hàng / đặt hàng: khối màu theo nghĩa số liệu (giống bảng phân tích mua hàng quen dùng). */
+.max-stock-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; }
+.max-stock-bar .grow { flex: 1; }
+.max-stock-parent { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-700); }
+.max-stock-parent select { min-width: 260px; }
+.max-stock-bar .picker > .input { width: 100%; }
+.max-stock-bar .picker-name { color: var(--ink-600); font-size: 12.5px; max-width: 70%; }
+.max-stock-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; padding: 0 12px 8px; }
+.max-stock-stat { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.max-stock-stat:disabled { cursor: default; }
+.max-stock-stat span { font-size: 11px; text-transform: uppercase; letter-spacing: .3px; color: var(--ink-500); font-weight: 700; }
+.max-stock-stat b { font-size: 20px; color: var(--ink-900); }
+.max-stock-stat.on { outline: 2px solid var(--brand); }
+.max-stock-blue { }
+.max-stock-orange { background: #fff8eb; }
+.max-stock-yellow { background: #fffbe0; }
+.max-stock-green { background: #effbf3; }
+.max-stock-red { background: #fef2f2; }
+.max-stock-grey { }
+.max-stock-purple { background: #f5f3ff; }
+
+/* Ô màu trong bảng (cùng màu với mẫu đơn đặt hàng gửi NCC). */
+.max-stock-need { background: #ffc000 !important; font-weight: 700; }
+.max-stock-need-neg { background: #ffe6b3 !important; color: #b45309; }
+.max-stock-stock { background: #fff200 !important; }
+.max-stock-max { background: #fefce8 !important; }
+.max-stock-ref { background: var(--brand-50) !important; }
+.max-stock-pend { background: var(--brand-100) !important; }
+.max-stock-sug { color: #0b6b2e; font-weight: 700; }
+.max-stock-low { color: #b42318; font-weight: 700; }
+.max-stock-input { width: 76px; text-align: right; padding: 2px 6px; height: 26px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.max-stock-input.dirty { border-color: #f59e0b; background: #fff7e6; }
+.max-stock-group-label { display: flex; gap: 10px; align-items: center; font-weight: 700; color: #b42318; font-family: 'Times New Roman', serif; font-size: 14px; }
+.max-stock-group-label .supplier { color: #b42318; }
+.max-stock-group-label .brand { color: #b42318; min-width: 140px; }
+.max-stock-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: var(--surface-2); margin-right: 4px; }
+.max-stock-chip.ok { background: #dcfce7; color: #166534; }
+.max-stock-chip.warn { background: #fef3c7; color: #92400e; }
+.max-stock-chip.bad { background: #fee2e2; color: #991b1b; }
+.max-stock-chip.info { background: var(--brand-50); color: var(--brand-700); }
+.max-stock-opt { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 0 6px; font-size: 11.5px; cursor: pointer; margin-left: 2px; }
+.max-stock-opt.on { background: var(--brand-700); color: #fff; border-color: var(--brand-700); }
+
+/* Phân cấp: hai cột (chưa xếp | cây) */
+.max-stock-tree { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 12px; padding: 0 12px 12px; }
+@media (max-width: 900px) { .max-stock-tree { grid-template-columns: 1fr; } }
+.max-stock-col { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 260px); }
+.max-stock-col > header { padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.max-stock-col > header .badge { margin-left: auto; }
+.max-stock-col > .find { padding: 8px 8px 0; }
+.max-stock-col > .find .input { width: 100%; }
+.max-stock-col > .body { overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.max-stock-node { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; gap: 8px; align-items: center; background: #fff; }
+.max-stock-node.drop { outline: 2px dashed var(--brand-500); }
+.max-stock-node .ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 12px; flex: none; }
+.max-stock-node .ico.branch { background: #f59e0b; }
+.max-stock-node .ico.shop { background: #10b981; }
+.max-stock-node .ico.none { background: var(--ink-400); }
+.max-stock-node .meta { font-size: 11.5px; color: var(--ink-500); }
+.max-stock-node .act { margin-left: auto; display: flex; gap: 4px; }
+.max-stock-branch { border: 1px solid #fcd34d; border-radius: 10px; background: #fffbeb; }
+.max-stock-branch > .head { display: flex; gap: 8px; align-items: center; padding: 8px 10px; cursor: pointer; }
+.max-stock-branch > .kids { padding: 0 8px 8px 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.max-stock-wh { font-size: 11px; color: var(--ink-700); }
+
+/* Công thức */
+.max-stock-formula { font-family: ui-monospace, Consolas, monospace; background: var(--brand-800); color: var(--line-soft); padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.max-stock-terms { width: 100%; border-collapse: collapse; font-size: 13px; }
+.max-stock-terms td, .max-stock-terms th { border-bottom: 1px solid var(--line-soft); padding: 5px 6px; text-align: left; }
+.max-stock-terms tr.off td { color: var(--ink-400); }
+.max-stock-sign { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.max-stock-sign button { border: 0; padding: 2px 10px; background: #fff; cursor: pointer; font-weight: 800; }
+.max-stock-sign button.on { background: var(--brand-700); color: #fff; }
+.max-stock-example td.num, .max-stock-example th.num { text-align: right; }
+.max-stock-wh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.max-stock-wh-grid label { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; display: flex; gap: 6px; align-items: center; font-size: 12.5px; background: #fff; }
+
+/* Bảng mặt hàng × shop (phiếu hàng mới) */
+.max-stock-matrix { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 8px; }
+.max-stock-matrix table { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.max-stock-matrix th, .max-stock-matrix td { border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 3px 5px; white-space: nowrap; background: #fff; }
+.max-stock-matrix thead th { position: sticky; top: 0; background: var(--line-soft); z-index: 2; }
+.max-stock-matrix .stick { position: sticky; left: 0; z-index: 1; background: #fffdf5; }
+.max-stock-matrix thead .stick { z-index: 3; }
+
+/* Bảng dài (vẽ theo vùng đang thấy): mọi dòng cao bằng nhau — dòng có / không có ô nhập, dòng tiêu đề nhóm. */
+.max-stock-grid .data-grid-row td { height: 36px; padding-top: 2px; padding-bottom: 2px; }
+.max-stock-grid .data-grid-row .max-stock-input { height: 26px; }

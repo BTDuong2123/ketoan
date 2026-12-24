@@ -19,7 +19,7 @@ export function UsersPage() {
   const q = useQuery({ queryKey: ['users'], queryFn: () => api.get<User[]>('/api/v1/users') });
   return (
     <>
-      <PageHeader title="Người dùng" code="HT01" subtitle="Tài khoản đăng nhập và vai trò của từng người" helpKey="nguoi-dung"
+      <PageHeader title="Người dùng" code="HT01" subtitle="Tài khoản đăng nhập và vai trò của từng người" helpKey="users"
         actions={<Button variant="primary" onClick={() => setEditing({ isNew: true, role: 'accountant' })}><Plus size={16} /> Thêm người dùng</Button>} />
       <Card>
                   <ErrorBox error={q.error ? errorText(q.error) : null} />

@@ -7,7 +7,7 @@ import { Field, Modal, useViewAgain, Alert, Button, Tab, Tabs } from '@/componen
 import { ListPicker } from '@/components/pickers';
 import { useBranches } from '@/components/filters';
 import { useGroups, useEmployees, type Partner, type Group, type Dim, KIND, num } from './partners-common';
-import { NccFields } from './NccFields';
+import { SupplierFields } from './SupplierFields';
 import { TaxCodeField } from './TaxCodeField';
 
 /** Gợi ý mã mới của API: theo dãy mã của nhóm, của loại, hoặc tiền tố mặc định. */
@@ -174,7 +174,7 @@ export function PartnerForm({ value, groups, employees, onClose }: { value: Part
         })()}
         {!isNew && <span className="muted">Sửa {noun} {v.code}</span>}
       </div>
-      {kind === 'supplier' && <NccFields v={v} set={set} txt={txt} choices={choices} isNew={isNew} codeHint={codeHint} noun={noun}
+      {kind === 'supplier' && <SupplierFields v={v} set={set} txt={txt} choices={choices} isNew={isNew} codeHint={codeHint} noun={noun}
         changeGroup={changeGroup} fetchCode={() => void fetchCode(v.groupCode, kind, true)} setCode={(c) => { set({ code: c }); setCodeTouched(true); }} checkDuplicate={checkDuplicate} />}
       {kind !== 'supplier' && <Tabs className="full">
                   <Tab active={tab === 'general'} onClick={() => setTab('general')}>Thông tin chung</Tab>

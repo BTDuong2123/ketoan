@@ -87,7 +87,7 @@ describe('Danh mục đơn vị tính', () => {
     const pu = tables.find((x) => x.name === 'product_units')!;
     expect(pu.triggers.find((x) => x.fn === 'unit_names_autoadd')?.note).toMatch(/tự thêm vào Danh mục đơn vị tính/);
     expect(tables.find((x) => x.name === 'unit_names')!.rows).toBeGreaterThan(40);
-    expect(r.body.data.migrations).toContain('0014_danh_muc_dvt.sql');
+    expect(r.body.data.migrations).toContain('0014_unit_names.sql');
   });
 
   it('tìm mặt hàng không phân biệt dấu, nhiều từ (vd "hang dvt a1" khớp "Hàng DVT-A1")', async () => {

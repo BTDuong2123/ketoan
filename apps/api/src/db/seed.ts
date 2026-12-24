@@ -2,7 +2,7 @@
  * Dữ liệu khởi tạo cho một đơn vị mới.
  *
  * Tạo (nếu chưa có): đơn vị, 2 bộ sổ, người dùng quản trị, khoá API, hệ thống tài khoản
- * (db/seeds/tai-khoan.csv), loại thuế, lý do, nhóm hạch toán, hình thức thanh toán,
+ * (db/seeds/accounts.csv), loại thuế, lý do, nhóm hạch toán, hình thức thanh toán,
  * tài khoản ngầm định, một chi nhánh mẫu.
  *
  * Chạy lại an toàn: chỉ thêm cái còn thiếu, không ghi đè cấu hình người dùng đã sửa.
@@ -188,7 +188,7 @@ export async function seed(): Promise<void> {
     }
 
     // Hệ thống tài khoản
-    const accounts = parseCsv(await readFile(path.join(SEEDS_DIR, 'tai-khoan.csv'), 'utf8'));
+    const accounts = parseCsv(await readFile(path.join(SEEDS_DIR, 'accounts.csv'), 'utf8'));
     const levelOf = new Map<string, number>();
     const byCode = new Map(accounts.map((a) => [a.code!, a]));
     const level = (code: string): number => {

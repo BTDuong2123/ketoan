@@ -3,7 +3,7 @@
  *   GET /api/v1/partners?search=&groupCode=&kind=&status=&page=&pageSize=
  *   GET /api/v1/partners/next-code?groupCode=&kind=   gợi ý mã mới theo dãy mã của nhóm (như phần mềm cũ)
  *   GET /api/v1/partners/lookup?phone=&taxCode=&exclude=  đối tượng đã dùng số điện thoại / mã số thuế này
- *   GET /api/v1/partners/tax-lookup/:taxCode  tra cứu doanh nghiệp theo MST (doanhnghiep.vn / VietQR) để điền sẵn form — xem tra-mst.ts
+ *   GET /api/v1/partners/tax-lookup/:taxCode  tra cứu doanh nghiệp theo MST (doanhnghiep.vn / VietQR) để điền sẵn form — xem tax-lookup.ts
  *   POST /api/v1/partners             tạo mới một đối tượng (mã đã có → 409, không ghi đè)
  *   PUT /api/v1/partners/:code        tạo hoặc cập nhật một đối tượng (kèm nhóm, khoá, hạn thanh toán, hạn mức nợ, thông tin công ty, quản lý)
  *   DELETE /api/v1/partners/:code     xoá đối tượng chưa có trên sổ, chứng từ
@@ -27,7 +27,7 @@ import { Errors } from '../../core/errors.js';
 import type { PartnerInput } from '@ketoan/contracts';
 import { partnerRepository, toPartnerDto, type PartnerAccountingInfo } from './partner.repository.js';
 import { suggestPartnerCode } from './partner-code.js';
-import { lookupTaxCode } from './tra-mst.js';
+import { lookupTaxCode } from './tax-lookup.js';
 import { KINDS, tags, assertGroups } from './partner-common.js';
 import { partnerGroupRoutes } from './partner-group.routes.js';
 

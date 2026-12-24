@@ -19,7 +19,7 @@ export async function ensureBankAccount(trx: Db, tenantId: string, code: string,
 /* ------------------------------------------------------------------ chi nhánh, đối tượng: chỉ thêm / cập nhật */
 export async function restoreBranches(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<{ code: string; name: string; address: string | null; department_code: string | null; is_active: boolean; note?: string; company_name?: string; tax_code?: string; phone?: string; fax?: string }>('chi-nhanh.jsonl').rows;
+  const rows = readSeed<{ code: string; name: string; address: string | null; department_code: string | null; is_active: boolean; note?: string; company_name?: string; tax_code?: string; phone?: string; fax?: string }>('branches.jsonl').rows;
   const deps = new Set((await trx.selectFrom('dimensions').select('code').where('tenant_id', '=', tenantId).where('kind', '=', 'department').execute()).map((d) => d.code));
   const have = new Map((await trx.selectFrom('branches').select(['code', 'name', 'address', 'department_code', 'is_active', 'note', 'company_name', 'tax_code', 'phone', 'fax']).where('tenant_id', '=', tenantId).execute()).map((b) => [b.code, b]));
   /*
@@ -77,7 +77,7 @@ export async function restoreBranches(trx: Db, tenantId: string): Promise<Restor
 /** Kho theo chi nhánh (DM12): chỉ thêm / cập nhật; chi nhánh chưa có trong danh mục thì bỏ qua và báo. */
 export async function restoreWarehouses(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<{ code: string; branch_code: string; name: string; address: string; is_active: boolean; is_default: boolean; is_promo: boolean; account: string; note: string }>('kho.jsonl').rows;
+  const rows = readSeed<{ code: string; branch_code: string; name: string; address: string; is_active: boolean; is_default: boolean; is_promo: boolean; account: string; note: string }>('warehouses.jsonl').rows;
   const branches = new Map((await trx.selectFrom('branches').select(['id', 'code']).where('tenant_id', '=', tenantId).execute()).map((b) => [b.code, b.id]));
   const have = new Map((await trx.selectFrom('warehouses').selectAll().where('tenant_id', '=', tenantId).execute()).map((w) => [w.code, w]));
   const noBranch = new Set<string>();
@@ -100,7 +100,7 @@ export async function restoreWarehouses(trx: Db, tenantId: string): Promise<Rest
 
 export async function restorePartners(trx: Db, tenantId: string): Promise<RestoreResult> {
   const res = empty();
-  const rows = readSeed<Record<string, unknown>>('doi-tuong.jsonl').rows;
+  const rows = readSeed<Record<string, unknown>>('partners.jsonl').rows;
   const groups = new Set((await trx.selectFrom('partner_groups').select('code').where('tenant_id', '=', tenantId).execute()).map((g) => g.code));
   let noGroup = 0;
   for (let i = 0; i < rows.length; i += 2000) {
