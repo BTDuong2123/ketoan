@@ -1,32 +1,35 @@
 /**
  * Màn hình của phân hệ Mua hàng. Đường dẫn là duy nhất trong cả phần mềm: menu phân hệ khác trỏ tới cũng mở đúng màn này.
- * Thêm màn: import + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
+ * Thêm màn: một dòng lazyPage + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
  */
 import { Navigate, Route, useLocation } from 'react-router-dom';
-import { TongQuanMuaPage } from './tong-quan/TongQuanMuaPage';
-import { ChungTuPage } from './chung-tu/ChungTuPage';
-import { SoKhoTheoMatHangPage, TonKhoTheoMatHangPage } from './bao-cao-kho/BaoCaoKhoPages';
-import { ChinhSachPage } from './chinh-sach/ChinhSachPage';
-import { ChiTietChinhSachPage } from './chinh-sach/ChiTietChinhSachPage';
-import { HanMucPage } from './han-muc/HanMucPage';
-import { ThuongPage } from './thuong/ThuongPage';
-import { PhanBoPage } from './phan-bo/PhanBoPage';
-import { LoHanPage } from './lo-han/LoHanPage';
-import { QuaTangPage } from './qua-tang/QuaTangPage';
-import { NhatKyMuaPage } from './nhat-ky/NhatKyMuaPage';
-import { DoiChieuDonPage } from './doi-chieu/DoiChieuDonPage';
-import { CaiDatMuaPage } from './cai-dat/CaiDatMuaPage';
-import { NhaCungCapPage } from './nha-cung-cap/NhaCungCapPage';
-import { HoSoNccPage } from './nha-cung-cap/HoSoNccPage';
-import { DatHangPage } from './dat-hang/DatHangPage';
-import { CsdlPage } from './csdl/CsdlPage';
-import { PhanCapPage } from './ton-max/PhanCapPage';
-import { KhoiDauPage } from './khoi-dau/KhoiDauPage';
-import { TonMaxPage } from './ton-max/TonMaxPage';
-import { DangKyMaxPage } from './ton-max/DangKyMaxPage';
-import { CongThucPage } from './ton-max/CongThucPage';
-import { ChuyenShopPage } from './ton-max/ChuyenShopPage';
-import { HoaDonNccPage } from './hoa-don/HoaDonNccPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const TongQuanMuaPage = lazyPage(() => import('./tong-quan/TongQuanMuaPage'), 'TongQuanMuaPage');
+const ChungTuPage = lazyPage(() => import('./chung-tu/ChungTuPage'), 'ChungTuPage');
+const SoKhoTheoMatHangPage = lazyPage(() => import('./bao-cao-kho/BaoCaoKhoPages'), 'SoKhoTheoMatHangPage');
+const TonKhoTheoMatHangPage = lazyPage(() => import('./bao-cao-kho/BaoCaoKhoPages'), 'TonKhoTheoMatHangPage');
+const ChinhSachPage = lazyPage(() => import('./chinh-sach/ChinhSachPage'), 'ChinhSachPage');
+const ChiTietChinhSachPage = lazyPage(() => import('./chinh-sach/ChiTietChinhSachPage'), 'ChiTietChinhSachPage');
+const HanMucPage = lazyPage(() => import('./han-muc/HanMucPage'), 'HanMucPage');
+const ThuongPage = lazyPage(() => import('./thuong/ThuongPage'), 'ThuongPage');
+const PhanBoPage = lazyPage(() => import('./phan-bo/PhanBoPage'), 'PhanBoPage');
+const LoHanPage = lazyPage(() => import('./lo-han/LoHanPage'), 'LoHanPage');
+const QuaTangPage = lazyPage(() => import('./qua-tang/QuaTangPage'), 'QuaTangPage');
+const NhatKyMuaPage = lazyPage(() => import('./nhat-ky/NhatKyMuaPage'), 'NhatKyMuaPage');
+const DoiChieuDonPage = lazyPage(() => import('./doi-chieu/DoiChieuDonPage'), 'DoiChieuDonPage');
+const CaiDatMuaPage = lazyPage(() => import('./cai-dat/CaiDatMuaPage'), 'CaiDatMuaPage');
+const NhaCungCapPage = lazyPage(() => import('./nha-cung-cap/NhaCungCapPage'), 'NhaCungCapPage');
+const HoSoNccPage = lazyPage(() => import('./nha-cung-cap/HoSoNccPage'), 'HoSoNccPage');
+const DatHangPage = lazyPage(() => import('./dat-hang/DatHangPage'), 'DatHangPage');
+const CsdlPage = lazyPage(() => import('./csdl/CsdlPage'), 'CsdlPage');
+const PhanCapPage = lazyPage(() => import('./ton-max/PhanCapPage'), 'PhanCapPage');
+const KhoiDauPage = lazyPage(() => import('./khoi-dau/KhoiDauPage'), 'KhoiDauPage');
+const TonMaxPage = lazyPage(() => import('./ton-max/TonMaxPage'), 'TonMaxPage');
+const DangKyMaxPage = lazyPage(() => import('./ton-max/DangKyMaxPage'), 'DangKyMaxPage');
+const CongThucPage = lazyPage(() => import('./ton-max/CongThucPage'), 'CongThucPage');
+const ChuyenShopPage = lazyPage(() => import('./ton-max/ChuyenShopPage'), 'ChuyenShopPage');
+const HoaDonNccPage = lazyPage(() => import('./hoa-don/HoaDonNccPage'), 'HoaDonNccPage');
 
 export const muaHangRoutes = (
   <>

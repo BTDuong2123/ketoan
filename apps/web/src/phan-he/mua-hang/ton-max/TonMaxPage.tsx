@@ -12,7 +12,7 @@ import { FileUp, Plus, Settings2, Sparkles } from 'lucide-react';
 import { TRANSFER_MODES, type TransferMode } from '@ketoan/contracts/mua-hang';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Field, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, Alert, Button, Card } from '@/components/ui';
 import { ItemPicker } from '@/components/pickers';
 import { errorText } from '@/lib/api';
 import { NhapExcelChung } from '../thanh-phan/NhapExcelChung';
@@ -114,7 +114,7 @@ export function TonMaxPage() {
     { key: 'gap', header: 'Thiếu so max', type: 'qty', width: 90, value: (r) => Math.max(0, val(r, 'max') - r.ton), render: (r) => { const g = val(r, 'max') - r.ton; return g > 0 ? <span className="tm-low">{qtyFmt(g)}</span> : g < 0 ? <span className="muted">dư {qtyFmt(-g)}</span> : ''; } },
     { key: 'transferMode', header: 'Chuyển xuống shop', width: 130, value: (r) => drafts[k(r)]?.mode ?? r.transferMode, hidden: isKho,
       render: (r) => <select className="select input" style={{ height: 26, fontSize: 12 }} value={drafts[k(r)]?.mode ?? r.transferMode} onChange={(e) => setD(r, { mode: e.target.value as TransferMode })}>{TRANSFER_MODES.map((m) => <option key={m.key} value={m.key} title={m.hint}>{m.label}</option>)}</select> },
-    { key: 'cfg', header: '', width: 40, noFilter: true, noSort: true, render: (r) => <button className="btn btn-xs" title="Cài riêng mã: số ngày đo bán, số ngày đủ hàng" onClick={() => setCfgSku(r)}><Settings2 size={13} /></button> },
+    { key: 'cfg', header: '', width: 40, noFilter: true, noSort: true, render: (r) => <Button size="xs" title="Cài riêng mã: số ngày đo bán, số ngày đủ hàng" onClick={() => setCfgSku(r)}><Settings2 size={13} /></Button> },
   ];
 
   const stats = {
@@ -127,51 +127,51 @@ export function TonMaxPage() {
   return (
     <>
       <PageHeader title="Tồn max" code="MH16" helpKey="mua-hang-ton-max" subtitle="Khai tồn max theo chi nhánh – kho – mã. Gợi ý từ tốc độ bán (shop) và tổng max shop (kho). Max là gốc của chia hàng xuống shop và đặt mua" />
-      <div className="card">
-        <ChuaPhanCap branches={h.data?.branches} />
-        <div className="tm-bar">
-          <ChonChiNhanhCha value={parent} onChange={(v) => { setParent(v); setTarget(''); setWh(''); setDrafts({}); setExtra([]); }} />
-          <div className="tm-sign" title="Xem theo chi nhánh / shop hoặc theo một mã hàng">
-            <button className={mode === 'branch' ? 'on' : ''} onClick={() => setMode('branch')}>Theo chi nhánh / shop</button>
-            <button className={mode === 'sku' ? 'on' : ''} onClick={() => setMode('sku')}>Theo mã hàng</button>
-          </div>
-          {mode === 'branch' ? <>
-            <ChonShop parent={parent} value={target} onChange={(v) => { setTarget(v); setWh(''); setDrafts({}); setExtra([]); }} />
-            <label className="tm-parent" title="Phân kho đang xem — max khai theo từng kho">
-              <span>Phân kho</span>
-              {targetNode?.warehouses.length ? <select className="select input" style={{ minWidth: 130 }} value={curWh} onChange={(e) => { setWh(e.target.value); setDrafts({}); setExtra([]); }}>
-                {targetNode.warehouses.map((w) => <option key={w.code} value={w.code}>{w.code}{w.isDefault ? ' (mặc định)' : ''}</option>)}
-              </select> : <span className="mh-bad" style={{ fontSize: 13 }}>chưa có kho — khai ở <Link to="/danh-muc/kho">Danh mục kho</Link></span>}
-            </label>
-          </> : <div style={{ width: 300 }}><ItemPicker value={sku} onChange={setSku} placeholder="Gõ mã / tên hàng" /></div>}
-          <span className="grow" />
-          {mode === 'branch' && <button className="btn btn-sm" onClick={() => setAdd(true)}><Plus size={14} /> Thêm mã</button>}
-          <button className="btn btn-sm" onClick={() => applySuggest(true)} title="Điền gợi ý cho các dòng đang lọc mà chưa có max"><Sparkles size={14} /> Gợi ý cho mã chưa có max</button>
-          <button className="btn btn-sm" onClick={() => applySuggest(false)} title="Điền gợi ý cho MỌI dòng đang lọc (ghi đè max đang có)">Áp gợi ý cho dòng đang lọc</button>
-          <button className="btn btn-sm" onClick={() => setImp(true)}><FileUp size={14} /> Nhập Excel</button>
-          {dirty > 0 && <button className="btn btn-sm" onClick={() => { setDrafts({}); setExtra([]); }}>Bỏ ({dirty})</button>}
-          <button className="btn btn-primary" disabled={!dirty || busy} onClick={() => void save()}>Lưu{dirty ? ` (${dirty})` : ''}</button>
-        </div>
-        <div className="tm-stats">
-          <KhoiSo label="Số mã" value={stats.all} active={filter === ''} onClick={() => setFilter('')} />
-          <KhoiSo label="Đã có max" value={stats.set} tone="green" active={filter === 'set'} onClick={() => setFilter('set')} />
-          <KhoiSo label="Đang dưới max" value={stats.below} tone="orange" active={filter === 'below'} onClick={() => setFilter('below')} hint="Tồn nhỏ hơn max — sẽ được chia thêm / đặt thêm" />
-          <KhoiSo label="Có bán, chưa có max" value={stats.nomax} tone="red" active={filter === 'nomax'} onClick={() => setFilter('nomax')} hint="Nên khai max (bấm Gợi ý cho mã chưa có max)" />
-          <KhoiSo label="Max lệch gợi ý > 30%" value={stats.diff} tone="purple" active={filter === 'diff'} onClick={() => setFilter('diff')} />
-        </div>
-        {q.data && <div className="muted" style={{ padding: '0 12px 6px', fontSize: 12 }}>
-          Đang xem <b>{targetName}</b> · bán / ngày đo trong <b>{q.data.formula.windowDays}</b> ngày, max shop gợi ý = bán / ngày × <b>{q.data.formula.coverDays}</b> ngày; max kho gợi ý = tổng max shop + <b>{q.data.formula.warehouseBufferPct}%</b> (đổi ở <Link to="/mua-hang/cong-thuc">Công thức đặt hàng</Link>; riêng mã: nút ⚙ cuối dòng).
-        </div>}
-        {q.data && mode === 'branch' && !q.data.mainWarehouse && <div className="alert alert-info" style={{ margin: '0 12px 8px', fontSize: 13 }}>
-          Kho <b>{curWh}</b> là kho phụ: <b>không gợi ý max</b> (gợi ý chỉ ở kho chính để tồn max không bị tính trùng ở nhiều kho) — khai tay, Thêm mã hoặc Nhập Excel.
-        </div>}
-        {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {mode === 'sku' && !sku ? <div className="empty">Chọn một mã hàng để xem max ở kho và mọi shop.</div> : q.isLoading ? <Loading /> : (
-          <div className="tm-grid"><DataGrid rows={rows} columns={cols} rowKey={(r) => k(r)} storageKey={`ton-max-v2-${mode}-${isKho ? 'kho' : 'shop'}`} viewRef={view} exportName={`ton-max-${parent}-${target || 'kho'}`}
-            exportTitle={`Tồn max — ${targetName}`} emptyText="Chưa có mã nào (chưa có tồn, bán hay max). Bấm Thêm mã hoặc Nhập Excel." /></div>
-        )}
-      </div>
+      <Card>
+                  <ChuaPhanCap branches={h.data?.branches} />
+                  <div className="tm-bar">
+                    <ChonChiNhanhCha value={parent} onChange={(v) => { setParent(v); setTarget(''); setWh(''); setDrafts({}); setExtra([]); }} />
+                    <div className="tm-sign" title="Xem theo chi nhánh / shop hoặc theo một mã hàng">
+                      <button className={mode === 'branch' ? 'on' : ''} onClick={() => setMode('branch')}>Theo chi nhánh / shop</button>
+                      <button className={mode === 'sku' ? 'on' : ''} onClick={() => setMode('sku')}>Theo mã hàng</button>
+                    </div>
+                    {mode === 'branch' ? <>
+                      <ChonShop parent={parent} value={target} onChange={(v) => { setTarget(v); setWh(''); setDrafts({}); setExtra([]); }} />
+                      <label className="tm-parent" title="Phân kho đang xem — max khai theo từng kho">
+                        <span>Phân kho</span>
+                        {targetNode?.warehouses.length ? <select className="select input" style={{ minWidth: 130 }} value={curWh} onChange={(e) => { setWh(e.target.value); setDrafts({}); setExtra([]); }}>
+                          {targetNode.warehouses.map((w) => <option key={w.code} value={w.code}>{w.code}{w.isDefault ? ' (mặc định)' : ''}</option>)}
+                        </select> : <span className="mh-bad" style={{ fontSize: 13 }}>chưa có kho — khai ở <Link to="/danh-muc/kho">Danh mục kho</Link></span>}
+                      </label>
+                    </> : <div style={{ width: 300 }}><ItemPicker value={sku} onChange={setSku} placeholder="Gõ mã / tên hàng" /></div>}
+                    <span className="grow" />
+                    {mode === 'branch' && <Button size="sm" onClick={() => setAdd(true)}><Plus size={14} /> Thêm mã</Button>}
+                    <Button size="sm" onClick={() => applySuggest(true)} title="Điền gợi ý cho các dòng đang lọc mà chưa có max"><Sparkles size={14} /> Gợi ý cho mã chưa có max</Button>
+                    <Button size="sm" onClick={() => applySuggest(false)} title="Điền gợi ý cho MỌI dòng đang lọc (ghi đè max đang có)">Áp gợi ý cho dòng đang lọc</Button>
+                    <Button size="sm" onClick={() => setImp(true)}><FileUp size={14} /> Nhập Excel</Button>
+                    {dirty > 0 && <Button size="sm" onClick={() => { setDrafts({}); setExtra([]); }}>Bỏ ({dirty})</Button>}
+                    <Button variant="primary" disabled={!dirty || busy} onClick={() => void save()}>Lưu{dirty ? ` (${dirty})` : ''}</Button>
+                  </div>
+                  <div className="tm-stats">
+                    <KhoiSo label="Số mã" value={stats.all} active={filter === ''} onClick={() => setFilter('')} />
+                    <KhoiSo label="Đã có max" value={stats.set} tone="green" active={filter === 'set'} onClick={() => setFilter('set')} />
+                    <KhoiSo label="Đang dưới max" value={stats.below} tone="orange" active={filter === 'below'} onClick={() => setFilter('below')} hint="Tồn nhỏ hơn max — sẽ được chia thêm / đặt thêm" />
+                    <KhoiSo label="Có bán, chưa có max" value={stats.nomax} tone="red" active={filter === 'nomax'} onClick={() => setFilter('nomax')} hint="Nên khai max (bấm Gợi ý cho mã chưa có max)" />
+                    <KhoiSo label="Max lệch gợi ý > 30%" value={stats.diff} tone="purple" active={filter === 'diff'} onClick={() => setFilter('diff')} />
+                  </div>
+                  {q.data && <div className="muted" style={{ padding: '0 12px 6px', fontSize: 12 }}>
+                    Đang xem <b>{targetName}</b> · bán / ngày đo trong <b>{q.data.formula.windowDays}</b> ngày, max shop gợi ý = bán / ngày × <b>{q.data.formula.coverDays}</b> ngày; max kho gợi ý = tổng max shop + <b>{q.data.formula.warehouseBufferPct}%</b> (đổi ở <Link to="/mua-hang/cong-thuc">Công thức đặt hàng</Link>; riêng mã: nút ⚙ cuối dòng).
+                  </div>}
+                  {q.data && mode === 'branch' && !q.data.mainWarehouse && <Alert style={{ margin: '0 12px 8px', fontSize: 13 }}>
+                                  Kho <b>{curWh}</b> là kho phụ: <b>không gợi ý max</b> (gợi ý chỉ ở kho chính để tồn max không bị tính trùng ở nhiều kho) — khai tay, Thêm mã hoặc Nhập Excel.
+                                </Alert>}
+                  {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {mode === 'sku' && !sku ? <div className="empty">Chọn một mã hàng để xem max ở kho và mọi shop.</div> : q.isLoading ? <Loading /> : (
+                    <div className="tm-grid"><DataGrid rows={rows} columns={cols} rowKey={(r) => k(r)} storageKey={`ton-max-v2-${mode}-${isKho ? 'kho' : 'shop'}`} viewRef={view} exportName={`ton-max-${parent}-${target || 'kho'}`}
+                      exportTitle={`Tồn max — ${targetName}`} emptyText="Chưa có mã nào (chưa có tồn, bán hay max). Bấm Thêm mã hoặc Nhập Excel." /></div>
+                  )}
+                </Card>
       {add && q.data && <ChonMatHang title="Thêm mã để khai max — bấm vào dòng để thêm" existing={new Map([...all, ...extra].map((r) => [r.sku, '✓ đã có']))} onClose={() => setAdd(false)}
         onPick={(p) => { setExtra((x) => [...x, { branchCode: target || parent, branchName: '', warehouseCode: curWh, sku: p.sku, name: p.name, baseUnit: p.unit, ton: 0, avgPerDay: 0, windowDays: q.data!.formula.windowDays, coverDays: q.data!.formula.coverDays, suggested: 0, max: 0, min: 0, hasLevel: false, transferMode: 'auto' }]); }} />}
       {cfgSku && <CaiRiengMa row={cfgSku} onClose={() => setCfgSku(null)} onSaved={() => { setCfgSku(null); void qc.invalidateQueries({ queryKey: ['ton-max'] }); }} />}
@@ -217,14 +217,14 @@ function CaiRiengMa({ row, onClose, onSaved }: { row: MaxBoardRow; onClose: () =
     try { await stockApi.saveSkuSettings([{ sku: row.sku, windowDays: w ? Number(w) : null, coverDays: c ? num(c) : null, transferMode: m, remove }]); onSaved(); } catch (e) { setErr(errorText(e)); }
   };
   return (
-    <Modal title={`Cài riêng mã ${row.sku} — ${row.name}`} onClose={onClose} footer={<>{s && <button className="btn btn-danger" style={{ marginRight: 'auto' }} onClick={() => void save(true)}>Bỏ cài riêng</button>}<button className="btn btn-primary" onClick={() => void save()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
-      <div className="full alert alert-info" style={{ fontSize: 13 }}>Để trống = theo công thức của chi nhánh cha ({row.windowDays} ngày đo, {row.coverDays} ngày đủ hàng). Áp cho mọi chi nhánh.</div>
+    <Modal title={`Cài riêng mã ${row.sku} — ${row.name}`} onClose={onClose} footer={<>{s && <Button variant="danger" style={{ marginRight: 'auto' }} onClick={() => void save(true)}>Bỏ cài riêng</Button>}<Button variant="primary" onClick={() => void save()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
+      <Alert className="full" style={{ fontSize: 13 }}>Để trống = theo công thức của chi nhánh cha ({row.windowDays} ngày đo, {row.coverDays} ngày đủ hàng). Áp cho mọi chi nhánh.</Alert>
       <Field label="Số ngày đo tốc độ bán" hint="Bán / ngày = tổng bán trong N ngày gần nhất ÷ N (mặc định 7)"><input className="input num" style={{ width: 100 }} value={w} placeholder={String(row.windowDays)} onChange={(e) => setWin(e.target.value.replace(/\D/g, ''))} /></Field>
       <Field label="Số ngày cần đủ hàng ở shop" hint="Max gợi ý = bán / ngày × số này"><input className="input num" style={{ width: 100 }} value={c} placeholder={String(row.coverDays)} onChange={(e) => setCover(e.target.value)} /></Field>
       <Field label="Chuyển xuống shop" full>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>{TRANSFER_MODES.map((x) => <label key={x.key} className="checkbox chk-explain"><input type="radio" checked={m === x.key} onChange={() => setMode(x.key)} /> <span><b>{x.label}</b><small>{x.hint}</small></span></label>)}</div>
       </Field>
-      {err && <div className="full alert alert-bad">{err}</div>}
+      {err && <Alert tone="bad" className="full">{err}</Alert>}
     </Modal>
   );
 }

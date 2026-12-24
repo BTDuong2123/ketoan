@@ -15,6 +15,11 @@ const envSchema = z.object({
   /** Phân hệ chạy trong tiến trình này (src/phan-he.ts): '*' = tất cả; vd 'mua-hang,kho'. Lõi luôn bật. */
   ENABLED_MODULES: z.string().default('*'),
   HOST: z.string().default('0.0.0.0'),
+  /**
+   * Số lớp proxy đứng trước API (để lấy đúng địa chỉ máy khách, dùng cho chống dò mật khẩu). 0 = gọi thẳng. docker-compose đặt 1
+   * (nginx của container web); có thêm reverse proxy HTTPS phía trước thì đặt 2.
+   */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   DATABASE_URL: z.string().url().default('postgres://ketoan:ketoan@localhost:5434/ketoan'),
   /** Khoá ký phiên đăng nhập. Bắt buộc đổi ở môi trường thật. */
   JWT_SECRET: z.string().min(16).default('dev-secret-change-me-please-32chars'),
@@ -69,8 +74,8 @@ function loadEnv(): Env {
     console.error('Cấu hình môi trường không hợp lệ:', parsed.error.flatten().fieldErrors);
     process.exit(1);
   }
-  if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_SECRET.startsWith('dev-secret')) {
-    console.error('JWT_SECRET đang dùng giá trị mặc định. Hãy đặt khoá riêng ở môi trường thật.');
+  if (parsed.data.NODE_ENV === 'production' && (parsed.data.JWT_SECRET.length < 32 || /^(dev-secret|doi-thanh-chuoi)/.test(parsed.data.JWT_SECRET))) {
+    console.error('JWT_SECRET đang là giá trị mẫu hoặc ngắn hơn 32 ký tự: ai biết khoá này đều tự cấp được quyền chủ sở hữu. Hãy đặt chuỗi ngẫu nhiên riêng trong .env.');
     process.exit(1);
   }
   return parsed.data;

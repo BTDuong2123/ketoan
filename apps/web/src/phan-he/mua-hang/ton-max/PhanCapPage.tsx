@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, FileDown, FileUp, Wand2 } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Alert, Card } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { NhapExcelChung } from '../thanh-phan/NhapExcelChung';
 import { fold, stockApi, useHierarchy, type BranchNode } from './api';
@@ -81,71 +81,71 @@ export function PhanCapPage() {
   return (
     <>
       <PageHeader title="Phân cấp chi nhánh – shop" code="MH15" helpKey="mua-hang-phan-cap" subtitle="Chi nhánh cha (kho tổng, nơi mua hàng) → các shop con. Tồn max, chia hàng xuống shop và công thức đặt mua đều đi theo cây này" />
-      <div className="card">
-        <div className="tm-bar">
-          <input className="input" type="search" placeholder="Tìm trong cây chi nhánh cha → shop…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
-          <button className="btn btn-sm" disabled={busy} onClick={() => void auto(false)} title="Mã xx000 = chi nhánh cha; mã 5 số cùng 2 số đầu = shop. Chỉ xếp các chi nhánh chưa xếp"><Wand2 size={14} /> Tự xếp theo mã</button>
-          <button className="btn btn-sm" onClick={() => setImp(true)}><FileUp size={14} /> Nhập Excel</button>
-          <button className="btn btn-sm" onClick={() => void exportExcel()}><FileDown size={14} /> Xuất Excel</button>
-          <button className="btn btn-sm" onClick={() => setOpen(Object.fromEntries(parents.map((p) => [p.code, true])))}>Mở hết</button>
-          <button className="btn btn-sm" onClick={() => setOpen({})}>Thu gọn</button>
-          <Link className="btn btn-sm" to="/danh-muc/chi-nhanh" title="Thêm / sửa chi nhánh, shop (mã, tên, công ty, MST)">Chi nhánh (DM02) →</Link>
-          <Link className="btn btn-sm" to="/danh-muc/kho" title="Kho của từng chi nhánh, kho mặc định — shop chưa có kho thì khai ở đây">Danh mục kho (DM12) →</Link>
-          <span className="grow" />
-          {dirty > 0 && <span className="mh-warn">{dirty} thay đổi chưa lưu</span>}
-          {dirty > 0 && <button className="btn btn-sm" onClick={() => setEdits({})}>Bỏ thay đổi</button>}
-          <button className="btn btn-primary" disabled={!dirty || busy} onClick={() => void save()}>Lưu phân cấp</button>
-        </div>
-        {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
-        <ErrorBox error={h.error ? errorText(h.error) : null} />
-        {h.isLoading ? <Loading /> : (
-          <div className="tm-tree">
-            <section className="tm-col" onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) moveTo(drag, null); }}>
-              <header>Chưa xếp <span className="badge">{loose.filter((b) => hit(b, qLoose)).length}</span></header>
-              <div className="find"><input className="input" type="search" placeholder="Tìm mã / tên chi nhánh…" value={qLoose} onChange={(e) => setQLoose(e.target.value)} /></div>
-              <div className="body">
-                {!loose.length && <div className="muted" style={{ fontSize: 12.5 }}>Mọi chi nhánh đã có chỗ. Kéo một shop vào đây để bỏ khỏi chi nhánh cha.</div>}
-                {loose.length > 0 && !loose.some((b) => hit(b, qLoose)) && <div className="muted" style={{ fontSize: 12.5 }}>Không có chi nhánh nào khớp "{qLoose}".</div>}
-                {loose.filter((b) => hit(b, qLoose)).map((b) => nodeCard(b, <>
-                  <select className="select input" style={{ width: 130, height: 28, fontSize: 12 }} value="" onChange={(e) => { if (e.target.value === '__parent') makeParent(b.code); else if (e.target.value) moveTo(b.code, e.target.value); }}>
-                    <option value="">Xếp vào…</option>
-                    <option value="__parent">★ Làm chi nhánh cha</option>
-                    {parents.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.name}</option>)}
-                  </select>
-                </>))}
-              </div>
-            </section>
-            <section className="tm-col">
-              <header>Cây chi nhánh cha → shop</header>
-              <div className="body">
-                {!parents.length && <div className="alert alert-info">Chưa có chi nhánh cha. Bấm <b>Tự xếp theo mã</b>, hoặc ở cột trái chọn <b>★ Làm chi nhánh cha</b>.</div>}
-                {parents.map((p) => {
-                  const ks = kids(p.code);
-                  const shown = ks.filter((k) => match(k) || match(p));
-                  if (q && !shown.length && !match(p)) return null;
-                  const isOpen = open[p.code] || Boolean(q);
-                  return (
-                    <div key={p.code} className={`tm-branch${over === p.code ? ' drop' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(p.code); }} onDragLeave={() => setOver('')} onDrop={() => { if (drag && drag !== p.code) moveTo(drag, p.code); setOver(''); }}>
-                      <div className="head" onClick={() => setOpen({ ...open, [p.code]: !isOpen })}>
-                        {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                        <div className="ico branch" style={{ width: 30, height: 30, borderRadius: 8, display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, background: '#f59e0b' }}>CN</div>
-                        <div><b>{p.name}</b> <span className="mono muted">{p.code}</span>{edits[p.code] && <span className="tm-chip warn" style={{ marginLeft: 6 }}>đổi</span>}
-                          <div className="tm-wh">{p.warehouses.map((w) => `${w.code}${w.isDefault ? ' (mặc định)' : ''}`).join(' · ') || 'chưa có kho'}</div></div>
-                        <span className="tm-chip info" style={{ marginLeft: 'auto' }}>{ks.length} shop</span>
-                        <button className="btn btn-xs" title="Thôi làm chi nhánh cha (phải chuyển hết shop đi trước)" onClick={(e) => { e.stopPropagation(); if (ks.length) { setMsg({ ok: false, text: `${p.name} còn ${ks.length} shop — kéo các shop sang chi nhánh khác trước` }); return; } moveTo(p.code, null); }}>Bỏ cấp cha</button>
-                      </div>
-                      {isOpen && <div className="kids">
-                        {shown.map((k) => nodeCard(k, <button className="btn btn-xs" title="Bỏ khỏi chi nhánh cha" onClick={() => moveTo(k.code, null)}>✕</button>))}
-                        {!ks.length && <div className="muted" style={{ fontSize: 12 }}>Kéo shop từ cột trái vào đây.</div>}
-                      </div>}
+      <Card>
+                  <div className="tm-bar">
+                    <input className="input" type="search" placeholder="Tìm trong cây chi nhánh cha → shop…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
+                    <Button size="sm" disabled={busy} onClick={() => void auto(false)} title="Mã xx000 = chi nhánh cha; mã 5 số cùng 2 số đầu = shop. Chỉ xếp các chi nhánh chưa xếp"><Wand2 size={14} /> Tự xếp theo mã</Button>
+                    <Button size="sm" onClick={() => setImp(true)}><FileUp size={14} /> Nhập Excel</Button>
+                    <Button size="sm" onClick={() => void exportExcel()}><FileDown size={14} /> Xuất Excel</Button>
+                    <Button size="sm" onClick={() => setOpen(Object.fromEntries(parents.map((p) => [p.code, true])))}>Mở hết</Button>
+                    <Button size="sm" onClick={() => setOpen({})}>Thu gọn</Button>
+                    <Link className="btn btn-sm" to="/danh-muc/chi-nhanh" title="Thêm / sửa chi nhánh, shop (mã, tên, công ty, MST)">Chi nhánh (DM02) →</Link>
+                    <Link className="btn btn-sm" to="/danh-muc/kho" title="Kho của từng chi nhánh, kho mặc định — shop chưa có kho thì khai ở đây">Danh mục kho (DM12) →</Link>
+                    <span className="grow" />
+                    {dirty > 0 && <span className="mh-warn">{dirty} thay đổi chưa lưu</span>}
+                    {dirty > 0 && <Button size="sm" onClick={() => setEdits({})}>Bỏ thay đổi</Button>}
+                    <Button variant="primary" disabled={!dirty || busy} onClick={() => void save()}>Lưu phân cấp</Button>
+                  </div>
+                  {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
+                  <ErrorBox error={h.error ? errorText(h.error) : null} />
+                  {h.isLoading ? <Loading /> : (
+                    <div className="tm-tree">
+                      <section className="tm-col" onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag) moveTo(drag, null); }}>
+                        <header>Chưa xếp <span className="badge">{loose.filter((b) => hit(b, qLoose)).length}</span></header>
+                        <div className="find"><input className="input" type="search" placeholder="Tìm mã / tên chi nhánh…" value={qLoose} onChange={(e) => setQLoose(e.target.value)} /></div>
+                        <div className="body">
+                          {!loose.length && <div className="muted" style={{ fontSize: 12.5 }}>Mọi chi nhánh đã có chỗ. Kéo một shop vào đây để bỏ khỏi chi nhánh cha.</div>}
+                          {loose.length > 0 && !loose.some((b) => hit(b, qLoose)) && <div className="muted" style={{ fontSize: 12.5 }}>Không có chi nhánh nào khớp "{qLoose}".</div>}
+                          {loose.filter((b) => hit(b, qLoose)).map((b) => nodeCard(b, <>
+                            <select className="select input" style={{ width: 130, height: 28, fontSize: 12 }} value="" onChange={(e) => { if (e.target.value === '__parent') makeParent(b.code); else if (e.target.value) moveTo(b.code, e.target.value); }}>
+                              <option value="">Xếp vào…</option>
+                              <option value="__parent">★ Làm chi nhánh cha</option>
+                              {parents.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.name}</option>)}
+                            </select>
+                          </>))}
+                        </div>
+                      </section>
+                      <section className="tm-col">
+                        <header>Cây chi nhánh cha → shop</header>
+                        <div className="body">
+                          {!parents.length && <Alert>Chưa có chi nhánh cha. Bấm <b>Tự xếp theo mã</b>, hoặc ở cột trái chọn <b>★ Làm chi nhánh cha</b>.</Alert>}
+                          {parents.map((p) => {
+                            const ks = kids(p.code);
+                            const shown = ks.filter((k) => match(k) || match(p));
+                            if (q && !shown.length && !match(p)) return null;
+                            const isOpen = open[p.code] || Boolean(q);
+                            return (
+                              <div key={p.code} className={`tm-branch${over === p.code ? ' drop' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(p.code); }} onDragLeave={() => setOver('')} onDrop={() => { if (drag && drag !== p.code) moveTo(drag, p.code); setOver(''); }}>
+                                <div className="head" onClick={() => setOpen({ ...open, [p.code]: !isOpen })}>
+                                  {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                  <div className="ico branch" style={{ width: 30, height: 30, borderRadius: 8, display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, background: '#f59e0b' }}>CN</div>
+                                  <div><b>{p.name}</b> <span className="mono muted">{p.code}</span>{edits[p.code] && <span className="tm-chip warn" style={{ marginLeft: 6 }}>đổi</span>}
+                                    <div className="tm-wh">{p.warehouses.map((w) => `${w.code}${w.isDefault ? ' (mặc định)' : ''}`).join(' · ') || 'chưa có kho'}</div></div>
+                                  <span className="tm-chip info" style={{ marginLeft: 'auto' }}>{ks.length} shop</span>
+                                  <Button size="xs" title="Thôi làm chi nhánh cha (phải chuyển hết shop đi trước)" onClick={(e) => { e.stopPropagation(); if (ks.length) { setMsg({ ok: false, text: `${p.name} còn ${ks.length} shop — kéo các shop sang chi nhánh khác trước` }); return; } moveTo(p.code, null); }}>Bỏ cấp cha</Button>
+                                </div>
+                                {isOpen && <div className="kids">
+                                  {shown.map((k) => nodeCard(k, <Button size="xs" title="Bỏ khỏi chi nhánh cha" onClick={() => moveTo(k.code, null)}>✕</Button>))}
+                                  {!ks.length && <div className="muted" style={{ fontSize: 12 }}>Kéo shop từ cột trái vào đây.</div>}
+                                </div>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
                     </div>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        )}
-      </div>
+                  )}
+                </Card>
       {imp && <NhapExcelChung<'code' | 'level' | 'parent', { code: string; level: BranchNode['level']; parent: string }> onClose={() => setImp(false)} onAdd={(list) => {
         setImp(false);
         setEdits((x) => ({ ...x, ...Object.fromEntries(list.map((r) => [r.code, { level: r.level, parentCode: r.level === 'shop' ? r.parent : null }])) }));

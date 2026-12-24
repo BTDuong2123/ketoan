@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Download, FileUp, Plus } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { Loading, Modal } from '@/components/ui';
+import { Loading, Modal, Button, Tab, Tabs } from '@/components/ui';
 import { BranchPicker } from '@/components/filters';
 import { P, useBrands, useNames, vnd } from '../du-lieu';
 import { BrandInput, dmy } from '../chung';
@@ -60,19 +60,19 @@ export function CaiDatMuaPage() {
             <header><div><b>① Ngày nghỉ, lễ</b><span>Không tính vào hạn "ngày làm việc". Thứ 7, chủ nhật luôn được bỏ qua.</span></div></header>
             <div className="blk-body">
               <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-                <div className="tabs" style={{ margin: 0 }}>{years.map((y) => <button key={y} className={`tab ${y === year ? 'active' : ''}`} onClick={() => setYear(y)}>{y} ({s.holidays.filter((h) => h.startsWith(y)).length})</button>)}</div>
+                <Tabs style={{ margin: 0 }}>{years.map((y) => <Tab key={y} active={y === year} onClick={() => setYear(y)}>{y} ({s.holidays.filter((h) => h.startsWith(y)).length})</Tab>)}</Tabs>
               </div>
               <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
                 <input className="input" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-                <button className="btn btn-sm" disabled={!day || s.holidays.includes(day)} onClick={() => { addDays([day]); setYear(day.slice(0, 4)); setDay(''); }}><Plus size={13} /> Thêm ngày</button>
-                <button className="btn btn-sm" title={LE_CO_DINH.map(([d, n]) => `${d.split('-').reverse().join('/')} ${n}`).join('\n')} onClick={() => addDays(LE_CO_DINH.map(([d]) => `${year}-${d}`))}>+ Lễ cố định năm {year}</button>
-                <button className="btn btn-sm" onClick={() => setPasteDays(true)}>Dán nhiều ngày…</button>
-                <button className="btn btn-sm" onClick={() => setImp('days')}><FileUp size={13} /> Nhập Excel</button>
-                <button className="btn btn-sm" disabled={!s.holidays.length} onClick={() => void xuatExcel('ngay-nghi-le.xlsx', 'Ngay nghi', s.holidays.map((h) => ({ 'Ngày': dmy(h), 'Thứ': THU[new Date(h).getDay()] })))}><Download size={13} /> Xuất Excel</button>
+                <Button size="sm" disabled={!day || s.holidays.includes(day)} onClick={() => { addDays([day]); setYear(day.slice(0, 4)); setDay(''); }}><Plus size={13} /> Thêm ngày</Button>
+                <Button size="sm" title={LE_CO_DINH.map(([d, n]) => `${d.split('-').reverse().join('/')} ${n}`).join('\n')} onClick={() => addDays(LE_CO_DINH.map(([d]) => `${year}-${d}`))}>+ Lễ cố định năm {year}</Button>
+                <Button size="sm" onClick={() => setPasteDays(true)}>Dán nhiều ngày…</Button>
+                <Button size="sm" onClick={() => setImp('days')}><FileUp size={13} /> Nhập Excel</Button>
+                <Button size="sm" disabled={!s.holidays.length} onClick={() => void xuatExcel('ngay-nghi-le.xlsx', 'Ngay nghi', s.holidays.map((h) => ({ 'Ngày': dmy(h), 'Thứ': THU[new Date(h).getDay()] })))}><Download size={13} /> Xuất Excel</Button>
               </div>
               <div className="scroll-box" style={{ maxHeight: 260 }}>
                 <table className="mh-mini"><thead><tr><th style={{ width: 50 }}>STT</th><th>Ngày</th><th>Thứ</th><th style={{ width: 40 }} /></tr></thead><tbody>
-                  {days.map((h, i) => <tr key={h}><td>{i + 1}</td><td>{dmy(h)}</td><td>{THU[new Date(`${h}T00:00:00`).getDay()]}</td><td><button className="btn btn-xs" title="Bỏ ngày này" onClick={() => upd({ holidays: s.holidays.filter((x) => x !== h) })}>×</button></td></tr>)}
+                  {days.map((h, i) => <tr key={h}><td>{i + 1}</td><td>{dmy(h)}</td><td>{THU[new Date(`${h}T00:00:00`).getDay()]}</td><td><Button size="xs" title="Bỏ ngày này" onClick={() => upd({ holidays: s.holidays.filter((x) => x !== h) })}>×</Button></td></tr>)}
                   {!days.length && <tr><td colSpan={4} className="muted">Năm {year} chưa khai ngày nghỉ — bấm "+ Lễ cố định năm {year}" rồi thêm Tết âm lịch.</td></tr>}
                 </tbody></table>
               </div>
@@ -84,20 +84,20 @@ export function CaiDatMuaPage() {
             <div className="blk-body">
               <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
                 <input className="input" style={{ width: 200 }} placeholder="Tìm nhãn / chi nhánh" value={find} onChange={(e) => setFind(e.target.value)} />
-                <button className="btn btn-sm" onClick={() => setImp('open')}><FileUp size={13} /> Nhập Excel</button>
-                <button className="btn btn-sm" onClick={() => void xuatExcel('so-du-no-nhan.xlsx', 'So du no nhan', Object.entries(s.brandOpening).flatMap(([brand, m]) => Object.entries(m).map(([branch, amount]) => ({ 'Nhãn': brand, 'Tên nhãn': brandName(brand) ?? '', 'Chi nhánh': branch, 'Số dư': amount }))))}><Download size={13} /> Xuất Excel</button>
+                <Button size="sm" onClick={() => setImp('open')}><FileUp size={13} /> Nhập Excel</Button>
+                <Button size="sm" onClick={() => void xuatExcel('so-du-no-nhan.xlsx', 'So du no nhan', Object.entries(s.brandOpening).flatMap(([brand, m]) => Object.entries(m).map(([branch, amount]) => ({ 'Nhãn': brand, 'Tên nhãn': brandName(brand) ?? '', 'Chi nhánh': branch, 'Số dư': amount }))))}><Download size={13} /> Xuất Excel</Button>
                 <span className="muted" style={{ fontSize: 12 }}>{openings.length} dòng</span>
               </div>
               <div className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' }}>
                 <span style={{ width: 200 }}><BrandInput value={ob.brand} brands={brands} onChange={(b) => setOb({ ...ob, brand: b })} /></span>
                 <span style={{ width: 200 }}><BranchPicker value={ob.branch} onChange={(b) => setOb({ ...ob, branch: b })} activeOnly /></span>
                 <input className="input num" style={{ width: 130 }} placeholder="Số dư" value={ob.amount} onChange={(e) => setOb({ ...ob, amount: e.target.value })} />
-                <button className="btn btn-sm" disabled={!ob.brand || !ob.branch} onClick={() => { setOpening([{ brand: ob.brand, branch: ob.branch, amount: num(ob.amount) }]); setOb({ brand: '', branch: '', amount: '' }); }}><Plus size={13} /> Thêm / cập nhật</button>
+                <Button size="sm" disabled={!ob.brand || !ob.branch} onClick={() => { setOpening([{ brand: ob.brand, branch: ob.branch, amount: num(ob.amount) }]); setOb({ brand: '', branch: '', amount: '' }); }}><Plus size={13} /> Thêm / cập nhật</Button>
               </div>
               <div className="scroll-box" style={{ maxHeight: 260 }}>
                 <table className="mh-mini"><thead><tr><th>Nhãn</th><th>Chi nhánh</th><th className="num">Số dư</th><th style={{ width: 40 }} /></tr></thead><tbody>
                   {openings.map((o) => <tr key={o.brand + o.branch}><td><b>{brandName(o.brand) ?? o.brand}</b> <span className="mono muted">{o.brand}</span></td><td>{names.branchName(o.branch)} <span className="mono muted">{o.branch}</span></td><td className="num">{vnd(o.amount)}</td>
-                    <td><button className="btn btn-xs" title="Bỏ dòng" onClick={() => { const m = { ...s.brandOpening, [o.brand]: { ...s.brandOpening[o.brand] } }; delete m[o.brand]![o.branch]; upd({ brandOpening: m }); }}>×</button></td></tr>)}
+                    <td><Button size="xs" title="Bỏ dòng" onClick={() => { const m = { ...s.brandOpening, [o.brand]: { ...s.brandOpening[o.brand] } }; delete m[o.brand]![o.branch]; upd({ brandOpening: m }); }}>×</Button></td></tr>)}
                   {!openings.length && <tr><td colSpan={4} className="muted">{find ? 'Không có dòng khớp.' : 'Chưa khai — chọn nhãn, chi nhánh, số dư rồi bấm Thêm; nhiều dòng thì Nhập Excel.'}</td></tr>}
                 </tbody></table>
               </div>
@@ -123,7 +123,7 @@ export function CaiDatMuaPage() {
         </div>
       </div>
       <div className="mh-savebar">
-        <button className="btn btn-primary" disabled={!dirty} onClick={() => void save()}>Lưu cài đặt</button>
+        <Button variant="primary" disabled={!dirty} onClick={() => void save()}>Lưu cài đặt</Button>
         {dirty && <span className="mh-warn">Có thay đổi chưa lưu</span>}
         {msg && <span className={msg.ok ? 'mh-ok' : 'mh-bad'}>{msg.text}</span>}
       </div>
@@ -152,7 +152,7 @@ function DanNgay({ onClose, onAdd }: { onClose: () => void; onAdd: (l: string[])
   const list = text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t, d: docNgay(t) }));
   const ok = [...new Set(list.filter((x) => x.d).map((x) => x.d!))];
   return (
-    <Modal title="Dán nhiều ngày nghỉ" onClose={onClose} footer={<><button className="btn btn-primary" disabled={!ok.length} onClick={() => onAdd(ok)}>Thêm {ok.length} ngày</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+    <Modal title="Dán nhiều ngày nghỉ" onClose={onClose} footer={<><Button variant="primary" disabled={!ok.length} onClick={() => onAdd(ok)}>Thêm {ok.length} ngày</Button><Button onClick={onClose}>Thoát</Button></>}>
       <div className="full muted" style={{ fontSize: 12 }}>Mỗi ngày một dòng hoặc cách nhau bằng dấu phẩy, dạng dd/mm/yyyy (copy cột ngày từ Excel được).</div>
       <div className="full"><textarea className="input" rows={6} style={{ width: '100%' }} placeholder={'16/02/2026\n17/02/2026\n18/02/2026'} value={text} onChange={(e) => setText(e.target.value)} /></div>
       {list.some((x) => !x.d) && <div className="full mh-bad" style={{ fontSize: 12 }}>Không đọc được: {list.filter((x) => !x.d).map((x) => x.t).join(', ')}</div>}

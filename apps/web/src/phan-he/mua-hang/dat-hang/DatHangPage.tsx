@@ -13,7 +13,7 @@ import { FileSpreadsheet, ShoppingCart } from 'lucide-react';
 import type { PDoc, PLine } from '@ketoan/contracts/mua-hang';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Loading, Modal, Button, Card } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { purchaseApi, today, useNames } from '../du-lieu';
 import { factsText, fold, num, qtyFmt, stockApi, stockSnapshot, useHierarchy, type AnalysisRow } from '../ton-max/api';
@@ -127,33 +127,33 @@ export function DatHangPage() {
   return (
     <>
       <PageHeader title="Phân tích đặt hàng" code="MH02" helpKey="mua-hang-dat-hang" subtitle="SL cần nhập từng mã theo công thức của chi nhánh cha: tồn max kho + shop, tồn, đi đường, đơn đang đặt, doanh số dự phòng. Chọn mã → lập đơn đặt cho từng NCC" />
-      <div className="card">
-        <ChuaPhanCap branches={h.data?.branches} />
-        <div className="tm-bar">
-          <ChonChiNhanhCha value={parent} onChange={(v) => { setParent(v); setSel({}); setBuy({}); }} />
-          <input className="input" type="search" placeholder="Tìm mã, tên, mã vạch, NCC… ví dụ: bim 400g" value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, minWidth: 260 }} />
-          <Link className="btn btn-sm" to="/mua-hang/cong-thuc">Công thức (MH18)</Link>
-          <button className="btn btn-sm" onClick={() => exportRef.current?.()}><FileSpreadsheet size={14} /> Xuất Excel</button>
-          <button className="btn btn-primary" disabled={!chosen.length || busy} onClick={() => void makeOrders()}><ShoppingCart size={15} /> Lập đơn đặt ({chosen.length} mã{money ? ` · ${Math.round(money).toLocaleString('vi-VN')}đ` : ''})</button>
-        </div>
-        <div className="tm-stats">
-          <KhoiSo label="Tổng mã đang phân tích" value={stats.all.toLocaleString('vi-VN')} active={quick === ''} onClick={() => setQuick('')} />
-          <KhoiSo label="Mã cần nhập" value={stats.need.toLocaleString('vi-VN')} tone="orange" active={quick === 'need'} onClick={() => setQuick('need')} />
-          <KhoiSo label="Mã đang dư" value={stats.over.toLocaleString('vi-VN')} tone="yellow" active={quick === 'over'} onClick={() => setQuick('over')} />
-          <KhoiSo label="Đang có đơn chưa về" value={stats.pending.toLocaleString('vi-VN')} tone="blue" active={quick === 'pending'} onClick={() => setQuick('pending')} />
-          <KhoiSo label="Chưa rõ NCC" value={stats.nopartner.toLocaleString('vi-VN')} tone="red" active={quick === 'nopartner'} onClick={() => setQuick('nopartner')} hint="Mã chưa nhập lần nào và chưa khai NCC bán" />
-        </div>
-        {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading text="Đang tính tồn, bán, đi đường của mọi shop…" /> : (
-          <div className="tm-grid"><DataGrid rows={rows} columns={cols} rowKey={(r) => r._key} storageKey="phan-tich-dat-hang" exportRef={exportRef} exportName={`phan-tich-dat-hang-${parent}-${today()}`}
-            exportTitle={`Phân tích đặt hàng ${q.data?.parent.name ?? parent} ngày ${today()}`}
-            rowKind={(r) => (r._group ? 'group' : 'data')}
-            groupLabel={(r) => <span className="tm-group-label"><span className="brand">{r.brandName || 'Chưa có nhãn'}</span><span className="ncc">{r.partnerCode ? `${r.partnerCode} - ${r.partnerName || names.partnerName(r.partnerCode)}` : 'Chưa rõ nhà cung cấp'}</span>{!r.partnerCode && <span className="muted" style={{ fontSize: 11.5, fontWeight: 400, marginLeft: 10 }}>— mã chưa nhập lần nào và chưa NCC nào khai bán: vào hồ sơ NCC → thẻ Mặt hàng & giá mua → Thêm mã (hoặc Nhập dữ liệu khởi đầu MH20, thẻ giá mua)</span>}</span>}
-            emptyText={parent ? (quick === 'need' ? 'Không có mã nào cần nhập theo công thức hiện tại.' : 'Không có mã nào.') : 'Chọn chi nhánh cha.'} /></div>
-        )}
-      </div>
-      {why && <Modal title={`Vì sao ${why.sku} cần nhập ${qtyFmt(why.need)} ${why.baseUnit}`} onClose={() => setWhy(null)} footer={<button className="btn" onClick={() => setWhy(null)}>Đóng</button>}>
+      <Card>
+                  <ChuaPhanCap branches={h.data?.branches} />
+                  <div className="tm-bar">
+                    <ChonChiNhanhCha value={parent} onChange={(v) => { setParent(v); setSel({}); setBuy({}); }} />
+                    <input className="input" type="search" placeholder="Tìm mã, tên, mã vạch, NCC… ví dụ: bim 400g" value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, minWidth: 260 }} />
+                    <Link className="btn btn-sm" to="/mua-hang/cong-thuc">Công thức (MH18)</Link>
+                    <Button size="sm" onClick={() => exportRef.current?.()}><FileSpreadsheet size={14} /> Xuất Excel</Button>
+                    <Button variant="primary" disabled={!chosen.length || busy} onClick={() => void makeOrders()}><ShoppingCart size={15} /> Lập đơn đặt ({chosen.length} mã{money ? ` · ${Math.round(money).toLocaleString('vi-VN')}đ` : ''})</Button>
+                  </div>
+                  <div className="tm-stats">
+                    <KhoiSo label="Tổng mã đang phân tích" value={stats.all.toLocaleString('vi-VN')} active={quick === ''} onClick={() => setQuick('')} />
+                    <KhoiSo label="Mã cần nhập" value={stats.need.toLocaleString('vi-VN')} tone="orange" active={quick === 'need'} onClick={() => setQuick('need')} />
+                    <KhoiSo label="Mã đang dư" value={stats.over.toLocaleString('vi-VN')} tone="yellow" active={quick === 'over'} onClick={() => setQuick('over')} />
+                    <KhoiSo label="Đang có đơn chưa về" value={stats.pending.toLocaleString('vi-VN')} tone="blue" active={quick === 'pending'} onClick={() => setQuick('pending')} />
+                    <KhoiSo label="Chưa rõ NCC" value={stats.nopartner.toLocaleString('vi-VN')} tone="red" active={quick === 'nopartner'} onClick={() => setQuick('nopartner')} hint="Mã chưa nhập lần nào và chưa khai NCC bán" />
+                  </div>
+                  {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ margin: '0 12px 8px' }}>{msg.text}</div>}
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading text="Đang tính tồn, bán, đi đường của mọi shop…" /> : (
+                    <div className="tm-grid"><DataGrid rows={rows} columns={cols} rowKey={(r) => r._key} storageKey="phan-tich-dat-hang" exportRef={exportRef} exportName={`phan-tich-dat-hang-${parent}-${today()}`}
+                      exportTitle={`Phân tích đặt hàng ${q.data?.parent.name ?? parent} ngày ${today()}`}
+                      rowKind={(r) => (r._group ? 'group' : 'data')}
+                      groupLabel={(r) => <span className="tm-group-label"><span className="brand">{r.brandName || 'Chưa có nhãn'}</span><span className="ncc">{r.partnerCode ? `${r.partnerCode} - ${r.partnerName || names.partnerName(r.partnerCode)}` : 'Chưa rõ nhà cung cấp'}</span>{!r.partnerCode && <span className="muted" style={{ fontSize: 11.5, fontWeight: 400, marginLeft: 10 }}>— mã chưa nhập lần nào và chưa NCC nào khai bán: vào hồ sơ NCC → thẻ Mặt hàng & giá mua → Thêm mã (hoặc Nhập dữ liệu khởi đầu MH20, thẻ giá mua)</span>}</span>}
+                      emptyText={parent ? (quick === 'need' ? 'Không có mã nào cần nhập theo công thức hiện tại.' : 'Không có mã nào.') : 'Chọn chi nhánh cha.'} /></div>
+                  )}
+                </Card>
+      {why && <Modal title={`Vì sao ${why.sku} cần nhập ${qtyFmt(why.need)} ${why.baseUnit}`} onClose={() => setWhy(null)} footer={<Button onClick={() => setWhy(null)}>Đóng</Button>}>
         <div className="full"><div className="muted" style={{ marginBottom: 6 }}>{why.name}</div>
           <table className="tm-terms tm-example"><tbody>
             {why.parts.map((p) => <tr key={p.key}><td>{p.signed < 0 ? '−' : '+'} {p.label}</td><td className="num">{qtyFmt(Math.abs(p.signed))}</td></tr>)}

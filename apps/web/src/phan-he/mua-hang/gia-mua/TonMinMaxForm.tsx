@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ratioOf, type ProductUnit } from '@ketoan/contracts/mua-hang';
-import { Field, Modal } from '@/components/ui';
+import { Field, Modal, Alert, Button } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { purchaseApi } from '../du-lieu';
 import { stockApi, useHierarchy, type LevelRow } from '../ton-max/api';
@@ -51,11 +51,11 @@ export function TonMinMaxForm({ sku, name, value, onClose, onSaved }: { sku: str
   return (
     <Modal wide title={`Tồn max · ${sku} — ${name}`} onClose={onClose}
       footer={<>
-        {value && <button className="btn btn-danger" style={{ marginRight: 'auto' }} onClick={() => void save(true)}>Xoá</button>}
-        <button className="btn btn-primary" disabled={busy} onClick={() => void save()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
-      <div className="full alert alert-info" style={{ fontSize: 13 }}>
-        <b>Tồn max</b> là mức hàng muốn có. Shop dưới max → màn <b>Chuyển hàng xuống shop (MH19)</b> tự đề xuất chia thêm; kho dưới max → <b>Phân tích đặt hàng (MH02)</b> tính cần nhập. Khai hàng loạt ở màn <b>Tồn max (MH16)</b>.
-      </div>
+        {value && <Button variant="danger" style={{ marginRight: 'auto' }} onClick={() => void save(true)}>Xoá</Button>}
+        <Button variant="primary" disabled={busy} onClick={() => void save()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
+      <Alert className="full" style={{ fontSize: 13 }}>
+                  <b>Tồn max</b> là mức hàng muốn có. Shop dưới max → màn <b>Chuyển hàng xuống shop (MH19)</b> tự đề xuất chia thêm; kho dưới max → <b>Phân tích đặt hàng (MH02)</b> tính cần nhập. Khai hàng loạt ở màn <b>Tồn max (MH16)</b>.
+                </Alert>
       <Field label="Chi nhánh / shop">
         <select className="select input" style={{ minWidth: 260 }} value={branch} disabled={Boolean(value)} onChange={(e) => { setBranch(e.target.value); setWh(''); }}>
           <option value="">— chọn —</option>
@@ -75,14 +75,14 @@ export function TonMinMaxForm({ sku, name, value, onClose, onSaved }: { sku: str
       <Field label={`Tồn max (${u})`} hint={`= ${vn(maxBase)} ${base}`}><input className="input num" style={{ width: 130 }} value={max !== '' ? max : value ? vn(value.max / ratio) : ''} placeholder={`vd 4 ${u}`} onChange={(e) => setMax(e.target.value)} autoFocus /></Field>
       <Field label={`Tồn min (${u}) — tuỳ chọn`} hint={`= ${vn(minBase)} ${base}`}><input className="input num" style={{ width: 130 }} value={min !== '' ? min : value?.min ? vn(value.min / ratio) : ''} placeholder="thường để trống" onChange={(e) => setMin(e.target.value)} /></Field>
       <div className="full">
-        {bad ? <div className="alert alert-warn">{bad}</div> : (
-          <div className="alert alert-ok" style={{ fontSize: 13 }}>
-            <b>Phần mềm sẽ làm:</b> {isShop ? `shop ${node!.name}` : `kho ${node?.name ?? branch}`} giữ tới <b>{vn(maxBase)} {base}</b>{ratio > 1 ? ` (${vn(maxBase / ratio)} ${u})` : ''}.
-            <br />Ví dụ: tồn còn {vn(ex)} {base} → {isShop ? 'đề xuất chuyển xuống' : 'tính vào SL cần nhập'} <b>{vn(maxBase - ex)} {base}</b> (trước khi trừ hàng đang đi đường{isShop ? ', làm tròn thùng' : ', đơn đang đặt'}).
-          </div>
+        {bad ? <Alert tone="warn">{bad}</Alert> : (
+          <Alert tone="ok" style={{ fontSize: 13 }}>
+                              <b>Phần mềm sẽ làm:</b> {isShop ? `shop ${node!.name}` : `kho ${node?.name ?? branch}`} giữ tới <b>{vn(maxBase)} {base}</b>{ratio > 1 ? ` (${vn(maxBase / ratio)} ${u})` : ''}.
+                              <br />Ví dụ: tồn còn {vn(ex)} {base} → {isShop ? 'đề xuất chuyển xuống' : 'tính vào SL cần nhập'} <b>{vn(maxBase - ex)} {base}</b> (trước khi trừ hàng đang đi đường{isShop ? ', làm tròn thùng' : ', đơn đang đặt'}).
+                            </Alert>
         )}
       </div>
-      {err && <div className="full alert alert-bad">{err}</div>}
+      {err && <Alert tone="bad" className="full">{err}</Alert>}
     </Modal>
   );
 }

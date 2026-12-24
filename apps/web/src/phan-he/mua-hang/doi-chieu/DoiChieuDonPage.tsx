@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Card, Badge } from '@/components/ui';
 import { PartnerPicker } from '@/components/pickers';
 import { NccInfo } from '../thanh-phan/NccInfo';
 import { P, STATUS_LABEL, today, useNames } from '../du-lieu';
@@ -46,7 +46,7 @@ export function DoiChieuDonPage() {
   const open = (id: string, no: string) => <Link to={`/mua-hang/chung-tu?mo=${encodeURIComponent(id)}`} title="Mở ở Chứng từ mua hàng">{no}</Link>;
   const columns: Column<Row & { key: string }>[] = [
     { key: 'orderDate', header: 'Ngày đơn', width: 90, value: (r) => dmy(r.orderDate) },
-    { key: 'orderNo', header: 'Đơn đặt', width: 110, value: (r) => r.orderNo || '(không có đơn)', render: (r) => (r.orderId ? open(r.orderId, r.orderNo) : <span className="badge badge-warn" title={r.outsideReason ? `Lý do: ${r.outsideReason}` : 'Phiếu nhập không theo đơn nào'}>Nhập ngoài đơn</span>) },
+    { key: 'orderNo', header: 'Đơn đặt', width: 110, value: (r) => r.orderNo || '(không có đơn)', render: (r) => (r.orderId ? open(r.orderId, r.orderNo) : <Badge tone="warn" title={r.outsideReason ? `Lý do: ${r.outsideReason}` : 'Phiếu nhập không theo đơn nào'}>Nhập ngoài đơn</Badge>) },
     { key: 'partner', header: 'Mã NCC', type: 'code', width: 120, value: (r) => r.partnerCode, render: (r) => <span className="row" style={{ gap: 4, alignItems: 'center' }}>{r.partnerCode}<NccInfo code={r.partnerCode} showName={false} /></span> },
     { key: 'partnerName', header: 'Tên NCC', width: 230, value: (r) => names.partnerName(r.partnerCode), render: (r) => <span title={names.partnerName(r.partnerCode)}>{names.partnerName(r.partnerCode)}</span> },
     { key: 'partnerTax', header: 'MST NCC', type: 'code', width: 110, value: (r) => names.partner(r.partnerCode)?.taxCode ?? '' },
@@ -73,24 +73,24 @@ export function DoiChieuDonPage() {
     <>
       <PageHeader title="Đối chiếu đơn đặt ↔ phiếu nhập" code="MH21" helpKey="mua-hang-doi-chieu"
         subtitle="Theo vết từng đơn đặt: đặt bao nhiêu, đã nhận / đang chờ, giao thiếu, thừa, mã ngoài đơn, đổi mã, lệch giá — kèm phiếu nhập ngoài đơn" />
-      <div className="card">
-        <div className="filters">
-          <span style={{ fontSize: 13 }}>Ngày đơn từ</span><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <span style={{ fontSize: 13 }}>đến</span><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-          <div style={{ width: 240 }}><PartnerPicker value={partner} onChange={setPartner} placeholder="Mọi nhà cung cấp" /></div>
-          <label className="row" style={{ gap: 4, alignItems: 'center', fontSize: 13 }}><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /> Chỉ dòng lệch / chưa xong</label>
-          <button className="btn btn-sm" onClick={() => exportRef.current?.()}>Xuất Excel</button>
-        </div>
-        {s && <div className="filters" style={{ paddingTop: 0 }}>
-          {chip('thieu', 'Thiếu', s.thieu)}{chip('thua', 'Thừa', s.thua)}{chip('ngoai_don', 'Ngoài đơn', s.ngoai_don)}{chip('doi_ma', 'Đổi mã', s.doi_ma)}{chip('lech_gia', 'Lệch giá', s.lech_gia)}{chip('cho', 'Có phiếu đang chờ')}
-          <span className="muted" style={{ fontSize: 12 }}>{q.data!.orders} đơn đã duyệt · {q.data!.outsideReceipts} phiếu nhập ngoài đơn trong kỳ</span>
-        </div>}
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid storageKey="mh-doi-chieu-don" exportName="doi-chieu-don-dat-phieu-nhap" exportRef={exportRef} rows={rows} rowKey={(r) => r.key} columns={columns}
-            emptyText={onlyDiff ? 'Không có dòng lệch — mọi đơn trong kỳ đã giao đủ, đúng giá' : 'Không có đơn đặt / phiếu nhập ngoài đơn trong kỳ'} />
-        )}
-      </div>
+      <Card>
+                  <div className="filters">
+                    <span style={{ fontSize: 13 }}>Ngày đơn từ</span><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                    <span style={{ fontSize: 13 }}>đến</span><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                    <div style={{ width: 240 }}><PartnerPicker value={partner} onChange={setPartner} placeholder="Mọi nhà cung cấp" /></div>
+                    <label className="row" style={{ gap: 4, alignItems: 'center', fontSize: 13 }}><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /> Chỉ dòng lệch / chưa xong</label>
+                    <Button size="sm" onClick={() => exportRef.current?.()}>Xuất Excel</Button>
+                  </div>
+                  {s && <div className="filters" style={{ paddingTop: 0 }}>
+                    {chip('thieu', 'Thiếu', s.thieu)}{chip('thua', 'Thừa', s.thua)}{chip('ngoai_don', 'Ngoài đơn', s.ngoai_don)}{chip('doi_ma', 'Đổi mã', s.doi_ma)}{chip('lech_gia', 'Lệch giá', s.lech_gia)}{chip('cho', 'Có phiếu đang chờ')}
+                    <span className="muted" style={{ fontSize: 12 }}>{q.data!.orders} đơn đã duyệt · {q.data!.outsideReceipts} phiếu nhập ngoài đơn trong kỳ</span>
+                  </div>}
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid storageKey="mh-doi-chieu-don" exportName="doi-chieu-don-dat-phieu-nhap" exportRef={exportRef} rows={rows} rowKey={(r) => r.key} columns={columns}
+                      emptyText={onlyDiff ? 'Không có dòng lệch — mọi đơn trong kỳ đã giao đủ, đúng giá' : 'Không có đơn đặt / phiếu nhập ngoài đơn trong kỳ'} />
+                  )}
+                </Card>
     </>
   );
 }

@@ -36,7 +36,7 @@ export async function stockRoutes(app: FastifyInstance): Promise<void> {
   r.get('/api/v1/stock/hierarchy', { preHandler: read, schema: { tags, summary: 'Chi nhánh cha → shop (2 cấp) + kho của từng chi nhánh' }, handler: async (req) => ok(await hierarchy(db, authOf(req).tenantId)) });
   r.put('/api/v1/stock/hierarchy', { preHandler: catalog, schema: { tags, summary: 'Lưu phân cấp (level: branch / shop / rỗng, parentCode cho shop)', body: hierarchySaveSchema },
     handler: async (req) => ok(await tx((t) => saveHierarchy(t, authOf(req).tenantId, req.body.items))) });
-  r.post('/api/v1/stock/hierarchy/auto', { preHandler: catalog, schema: { tags, summary: 'Tự xếp theo mã: xx000 = chi nhánh cha, mã cùng 2 số đầu = shop', body: z.object({ overwrite: z.boolean().default(false) }).default({}) },
+  r.post('/api/v1/stock/hierarchy/auto', { preHandler: catalog, schema: { tags, summary: 'Tự xếp theo mã: xx000 = chi nhánh cha, mã cùng 2 số đầu = shop', body: z.object({ overwrite: z.boolean().default(false) }).prefault({}) },
     handler: async (req) => ok(await tx((t) => autoArrange(t, authOf(req).tenantId, req.body.overwrite))) });
 
   // ---------------- Tồn max

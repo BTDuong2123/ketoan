@@ -10,6 +10,7 @@ import { Errors } from '../../core/errors.js';
 import { writeAudit } from '../../core/audit.js';
 import type { AuthContext } from '../../core/auth.js';
 import { generateApiKey, hashPassword, verifyPassword } from '../../core/security/password.js';
+import { loginGuard } from '../../core/security/login-guard.js';
 import { accessRepository } from './access.repository.js';
 import { bumpSession, forgetSession } from '../../core/security/session-state.js';
 import type { ApiKeyCreate, UserCreate, UserUpdate } from './access.schemas.js';
@@ -71,11 +72,15 @@ export const accessService = {
    * Người dùng tự đổi mật khẩu: phải nhập đúng mật khẩu hiện tại. Mọi máy khác đang đăng nhập tài khoản này bị đăng xuất;
    * máy đang đổi nhận vé mới (reissue) nên vẫn làm việc tiếp.
    */
-  async changeOwnPassword(auth: AuthContext, current: string, next: string, reissue: (sv: number) => Promise<string>) {
+  async changeOwnPassword(auth: AuthContext, current: string, next: string, reissue: (sv: number) => Promise<string>, ip = '') {
     if (auth.kind !== 'user') throw Errors.forbidden('Chỉ dùng cho người dùng đăng nhập');
     const id = auth.actor.slice('user:'.length);
+    // Chặn dò mật khẩu hiện tại từ một máy đang đăng nhập sẵn.
+    const guard = loginGuard(`change:${auth.actor}`, ip);
+    guard.check();
     const user = await accessRepository.findUser(db, auth.tenantId, id);
-    if (!user || !(await verifyPassword(current, user.password_hash))) throw Errors.validation('Mật khẩu hiện tại không đúng');
+    if (!user || !(await verifyPassword(current, user.password_hash))) { guard.fail(); throw Errors.validation('Mật khẩu hiện tại không đúng'); }
+    guard.success();
     const sv = await db.transaction().execute(async (trx) => {
       await accessRepository.updateUser(trx, auth.tenantId, id, { password_hash: await hashPassword(next) });
       return bumpSession(trx, id);

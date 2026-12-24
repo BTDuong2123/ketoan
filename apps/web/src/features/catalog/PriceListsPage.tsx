@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { useBranches } from '@/components/filters';
@@ -53,32 +53,32 @@ export function PriceListsPage() {
   return (
     <>
       <PageHeader title="Bảng giá bán" code="DM14" subtitle="Bảng giá công ty và bảng giá chi nhánh, chi nhánh áp bảng giá nào; chọn một bảng giá để xem và sửa giá từng mặt hàng ở dưới" helpKey="bang-gia" />
-      <div className="card">
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true, branchCodes: [] })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Xoá bảng giá ${sel.code} - ${sel.name}? Giá đã khai ở bảng giá này bị xoá theo.`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-          extra={<><span className="spacer" /><PrintButton screen="DM14" templates={PRICE_LIST_TEMPLATES} disabled={!sel} title="In bảng giá đang chọn (mọi mặt hàng có giá) — mũi tên để chọn mẫu báo giá" getDocs={async () => (sel ? [await loadQuote(qc, sel)] : [])} /></>}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid storageKey="dm14-v1" exportName="bang-gia" exportRef={exportRef} rows={q.data ?? []} rowKey={(l) => l.code} maxHeight="240px"
-            onSelect={setSel} onRowDoubleClick={(l) => canWrite && setEditing(l)} rowClassName={(l) => (l.isActive ? '' : 'muted')} footerLabel={false}
-            emptyText="Chưa có bảng giá. Thêm bảng giá công ty trước, rồi các bảng giá chi nhánh." columns={columns} />
-        )}
-        {unassigned.length > 0 && (
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-            {unassigned.length} chi nhánh chưa gán bảng giá → bán theo bảng giá công ty: {unassigned.slice(0, 30).map((b) => b.code).join(', ')}{unassigned.length > 30 ? '…' : ''}
-          </div>
-        )}
-      </div>
+      <Card>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true, branchCodes: [] })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Xoá bảng giá ${sel.code} - ${sel.name}? Giá đã khai ở bảng giá này bị xoá theo.`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                    extra={<><span className="spacer" /><PrintButton screen="DM14" templates={PRICE_LIST_TEMPLATES} disabled={!sel} title="In bảng giá đang chọn (mọi mặt hàng có giá) — mũi tên để chọn mẫu báo giá" getDocs={async () => (sel ? [await loadQuote(qc, sel)] : [])} /></>}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid storageKey="dm14-v1" exportName="bang-gia" exportRef={exportRef} rows={q.data ?? []} rowKey={(l) => l.code} maxHeight="240px"
+                      onSelect={setSel} onRowDoubleClick={(l) => canWrite && setEditing(l)} rowClassName={(l) => (l.isActive ? '' : 'muted')} footerLabel={false}
+                      emptyText="Chưa có bảng giá. Thêm bảng giá công ty trước, rồi các bảng giá chi nhánh." columns={columns} />
+                  )}
+                  {unassigned.length > 0 && (
+                    <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+                      {unassigned.length} chi nhánh chưa gán bảng giá → bán theo bảng giá công ty: {unassigned.slice(0, 30).map((b) => b.code).join(', ')}{unassigned.length > 30 ? '…' : ''}
+                    </div>
+                  )}
+                </Card>
       {sel ? <PriceRowsPanel key={sel.code} code={sel.code} name={sel.name} canWrite={canWrite} />
-        : <div className="card muted" style={{ marginTop: 10 }}>Bấm chọn một bảng giá ở trên để xem / sửa giá từng mặt hàng.</div>}
+        : <Card className="muted" style={{ marginTop: 10 }}>Bấm chọn một bảng giá ở trên để xem / sửa giá từng mặt hàng.</Card>}
       {editing && <PriceListForm value={editing} lists={q.data ?? []} onClose={() => setEditing(null)} />}
     </>
   );
@@ -114,7 +114,7 @@ function PriceListForm({ value, lists, onClose }: { value: Editing; lists: Price
 
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} wide title="Bảng giá bán" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code?.trim() || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code?.trim() || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <fieldset className="fgroup">
         <legend>Bảng giá</legend>
         <Field label="Mã bảng giá (*)"><input className="input mono" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} autoFocus /></Field>
@@ -130,12 +130,12 @@ function PriceListForm({ value, lists, onClose }: { value: Editing; lists: Price
         <div className="full">
           <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
             Chi nhánh ở danh mục Chi nhánh (DM02). Website cửa hàng có cùng mã chi nhánh sẽ bán theo bảng giá này; chi nhánh chưa gán bảng giá nào thì theo bảng giá công ty.{' '}
-            <button type="button" className="btn btn-xs btn-help" onClick={() => setHelp(true)}>? Hướng dẫn</button>
+            <Button type="button" variant="help" size="xs" onClick={() => setHelp(true)}>? Hướng dẫn</Button>
           </div>
           <div className="row" style={{ gap: 8, marginBottom: 6 }}>
             <input className="input" style={{ flex: 1 }} value={text} onChange={(e) => setText(e.target.value)} placeholder="Tìm chi nhánh: mã, tên" />
-            <button type="button" className="btn btn-sm" onClick={() => set({ branchCodes: [...new Set([...picked, ...shown.map((b) => b.code)])] })}>Chọn hết đang hiện</button>
-            <button type="button" className="btn btn-sm" onClick={() => set({ branchCodes: [...picked].filter((c) => !shown.some((b) => b.code === c)) })}>Bỏ hết đang hiện</button>
+            <Button type="button" size="sm" onClick={() => set({ branchCodes: [...new Set([...picked, ...shown.map((b) => b.code)])] })}>Chọn hết đang hiện</Button>
+            <Button type="button" size="sm" onClick={() => set({ branchCodes: [...picked].filter((c) => !shown.some((b) => b.code === c)) })}>Bỏ hết đang hiện</Button>
           </div>
           <div style={{ maxHeight: 300, overflowY: 'auto', border: '1px solid var(--line)', borderRadius: 4, padding: 6, columns: 2 }}>
             {shown.map((b) => {
@@ -151,7 +151,7 @@ function PriceListForm({ value, lists, onClose }: { value: Editing; lists: Price
           </div>
         </div>
       </fieldset>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
       {help && <HelpDrawer guideKey="bang-gia" onClose={() => setHelp(false)} />}
     </Modal>
   );

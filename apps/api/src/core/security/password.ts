@@ -22,6 +22,13 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return timingSafeEqual(expected, actual);
 }
 
+/**
+ * Tốn đúng bằng một lần kiểm mật khẩu thật. Gọi khi email không tồn tại, để thời gian trả lời không lộ email nào có tài khoản.
+ */
+export async function fakeVerify(password: string): Promise<void> {
+  await scrypt(password, Buffer.alloc(16), KEY_LEN);
+}
+
 /** Khoá API: tạo khoá ngẫu nhiên và băm sha256 để lưu. */
 export function generateApiKey(): { key: string; prefix: string; hash: string } {
   const key = `kt_${randomBytes(24).toString('base64url')}`;

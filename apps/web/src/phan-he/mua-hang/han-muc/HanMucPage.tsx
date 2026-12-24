@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { CreditStatus } from '@ketoan/contracts/mua-hang';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Kpis, Alert, Button, Badge, Tab, Tabs, Card } from '@/components/ui';
 import { P, purchaseApi, today, useNames, vnd } from '../du-lieu';
 import { UsageBar, dmy } from '../chung';
 
@@ -30,14 +30,14 @@ export function HanMucPage() {
   return (
     <>
       <PageHeader title="Hạn mức & công nợ đến hạn" code="MH05" helpKey="mua-hang-han-muc" subtitle="Hạn mức theo NCC / nhãn / chi nhánh, điều chuyển hạn mức, chỉ tiêu cung ứng; cảnh báo đến hạn, quá hạn, tuổi nợ — theo sổ" />
-      <div className="card">
-        <div className="tabs">
-          <button className={`tab ${tab === 'han-muc' ? 'active' : ''}`} onClick={() => setParams({})}>Hạn mức công nợ</button>
-          <button className={`tab ${tab === 'den-han' ? 'active' : ''}`} onClick={() => setParams({ tab: 'den-han' })}>Đến hạn / quá hạn / tuổi nợ</button>
-          <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 12 }}>Tính đến ngày <input className="input" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value || today())} /></span>
-        </div>
-        <div className="card-body">{tab === 'han-muc' ? <Limits asOf={asOf} /> : <DueTab asOf={asOf} />}</div>
-      </div>
+      <Card>
+                  <Tabs>
+                                  <Tab active={tab === 'han-muc'} onClick={() => setParams({})}>Hạn mức công nợ</Tab>
+                                  <Tab active={tab === 'den-han'} onClick={() => setParams({ tab: 'den-han' })}>Đến hạn / quá hạn / tuổi nợ</Tab>
+                                  <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 12 }}>Tính đến ngày <input className="input" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value || today())} /></span>
+                                </Tabs>
+                  <div className="card-body">{tab === 'han-muc' ? <Limits asOf={asOf} /> : <DueTab asOf={asOf} />}</div>
+                </Card>
     </>
   );
 }
@@ -84,7 +84,7 @@ function BrandLimit({ b, onChanged }: { b: Credit['brands'][number]; onChanged: 
   };
   return (
     <div className="mh-panel" style={{ marginTop: 10 }}>
-      <h4>Hạn mức toàn nhãn {b.brandCode}: {vnd(b.limit)} <span className="badge badge-info">đã phân bổ {vnd(b.allocated)} · chưa phân bổ {vnd(b.unallocated)}</span></h4>
+      <h4>Hạn mức toàn nhãn {b.brandCode}: {vnd(b.limit)} <Badge tone="info">đã phân bổ {vnd(b.allocated)} · chưa phân bổ {vnd(b.unallocated)}</Badge></h4>
       <div className="mh-grid2">{b.branches.map((s) => <UsageBar key={s.branchCode} s={{ ...s, scope: names.branchName(s.branchCode) }} />)}</div>
       <div className="row" style={{ gap: 6, alignItems: 'flex-end', marginTop: 6, flexWrap: 'wrap' }}>
         <b style={{ fontSize: 12 }}>Điều chuyển hạn mức:</b>
@@ -92,12 +92,12 @@ function BrandLimit({ b, onChanged }: { b: Credit['brands'][number]; onChanged: 
         <span>→</span>
         <select className="select input" value={to} onChange={(e) => setTo(e.target.value)}>{b.branches.map((x) => <option key={x.branchCode} value={x.branchCode}>{names.branchName(x.branchCode)}</option>)}</select>
         <input className="input num" style={{ width: 130 }} value={amount.toLocaleString('vi-VN')} onChange={(e) => setAmount(Number(e.target.value.replace(/\./g, '')) || 0)} />
-        <button className="btn btn-sm btn-primary" disabled={amount <= 0 || amount > max} onClick={() => void transfer()}>Chuyển</button>
+        <Button variant="primary" size="sm" disabled={amount <= 0 || amount > max} onClick={() => void transfer()}>Chuyển</Button>
         <span className="muted" style={{ fontSize: 11 }}>Tối đa {vnd(max)}{from ? ' (phần còn trống = hạn mức − nợ đã ghi − đang chờ)' : ''}</span>
         <span className="muted" style={{ fontSize: 11 }}>Theo phân quyền; mỗi lần chuyển ghi nhật ký trước / sau (MH10)</span>
       </div>
-      {err && <div className="alert alert-bad" style={{ marginTop: 6 }}>{err}</div>}
-      {msg && <div className="alert alert-ok" style={{ marginTop: 6 }}>{msg}</div>}
+      {err && <Alert tone="bad" style={{ marginTop: 6 }}>{err}</Alert>}
+      {msg && <Alert tone="ok" style={{ marginTop: 6 }}>{msg}</Alert>}
     </div>
   );
 }
@@ -123,9 +123,9 @@ function DueTab({ asOf }: { asOf: string }) {
         <select className="select input" style={{ width: 180 }} value={branch} onChange={(e) => setBranch(e.target.value)}><option value="">Mọi chi nhánh</option>{branchList.map((b) => <option key={b} value={b}>{b}</option>)}</select>
         <span className="muted" style={{ fontSize: 12, alignSelf: 'center' }}>Báo trước hạn {warnDays} ngày (đổi ở Cài đặt mua hàng)</span>
       </div>
-      <div className="kpis">
-        {buckets.map((b, i) => <div key={b.label} className="card kpi"><div className="label">{b.label}</div><div className={`value ${i >= 2 && b.amount ? 'mh-bad' : i === 1 && b.amount ? 'mh-warn' : ''}`}>{vnd(b.amount)}</div><div className="hint">{b.count} khoản</div></div>)}
-      </div>
+      <Kpis>
+                  {buckets.map((b, i) => <div key={b.label} className="card kpi"><div className="label">{b.label}</div><div className={`value ${i >= 2 && b.amount ? 'mh-bad' : i === 1 && b.amount ? 'mh-warn' : ''}`}>{vnd(b.amount)}</div><div className="hint">{b.count} khoản</div></div>)}
+                </Kpis>
       <div style={{ marginBottom: 8 }}>
         {rows.filter((r) => r.bucket >= 2).map((r, i) => <div key={`o${i}`} className="mh-check error">⛔ Quá hạn {r.daysOverdue} ngày: {r.partnerName} — {r.docNo}{r.seq ? ` đợt ${r.seq}` : ''}, còn {vnd(r.remaining)} (hạn {dmy(r.dueDate)})</div>)}
         {rows.filter((r) => r.bucket === 1).map((r, i) => <div key={`d${i}`} className="mh-check warn">⚠ Đến hạn hôm nay: {r.partnerName} — {r.docNo}, {vnd(r.remaining)}</div>)}

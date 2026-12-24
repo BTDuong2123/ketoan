@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Database, RefreshCw, Trash2, Warehouse } from 'lucide-react';
 import { errorText } from '@/lib/api';
 import { purchaseApi, useMuaHang } from '../du-lieu';
+import { Button } from '@/components/ui';
 
 const WILL: [string, string][] = [
   ['14 nhà cung cấp', 'An Phú, Bình Minh, Đông Á Mẫu, NPP Anlene, Tân Mẫu, Cát Tường và 6 NCC theo hợp đồng thật (Đức Mẫu, Diana, Lam Mẫu, Gia Mẫu, Hải Mẫu, Khang Mẫu) — có số dư nợ đầu kỳ'],
@@ -41,10 +42,10 @@ export function NapDuLieu({ compact }: { compact?: boolean }) {
         <div className="mh-seed-actions">
           {/* type="text" + che ký tự bằng CSS: không phải ô password nên Chrome không bật hộp "Lưu mật khẩu?" khi chuyển màn */}
           <input className="input" type="text" name="seed-key" autoComplete="off" spellCheck={false} data-lpignore="true" data-1p-ignore placeholder="Mật khẩu nạp dữ liệu" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !demo && void seed(false)} style={{ width: 200, WebkitTextSecurity: 'disc' } as React.CSSProperties} />
-          {!demo && <button className="btn btn-primary" disabled={Boolean(busy)} onClick={() => void seed(false)}><Database size={14} style={{ verticalAlign: -2 }} /> {busy === 'seed' ? 'Đang nạp… (khoảng 10–30 giây)' : 'Nạp dữ liệu'}</button>}
-          {demo > 0 && <button className="btn btn-primary" disabled={Boolean(busy)} onClick={() => void seed(true)}><RefreshCw size={14} style={{ verticalAlign: -2 }} /> {busy === 'reset' ? 'Đang nạp lại…' : 'Nạp lại từ đầu'}</button>}
-          {demo > 0 && <button className="btn" disabled={Boolean(busy)} onClick={() => void kho()} title="Chi nhánh mẫu chưa có kho thì thêm kho mặc định <mã>-HH — phiếu mẫu tự hiện kho, lọc theo kho được; không sửa phiếu"><Warehouse size={14} style={{ verticalAlign: -2 }} /> {busy === 'kho' ? 'Đang thêm kho…' : 'Thêm kho cho chi nhánh mẫu'}</button>}
-          {demo > 0 && <button className="btn" disabled={Boolean(busy)} onClick={clear}><Trash2 size={14} style={{ verticalAlign: -2 }} /> {busy === 'clear' ? 'Đang xoá…' : 'Xoá dữ liệu tình huống'}</button>}
+          {!demo && <Button variant="primary" disabled={Boolean(busy)} onClick={() => void seed(false)}><Database size={14} style={{ verticalAlign: -2 }} /> {busy === 'seed' ? 'Đang nạp… (khoảng 10–30 giây)' : 'Nạp dữ liệu'}</Button>}
+          {demo > 0 && <Button variant="primary" disabled={Boolean(busy)} onClick={() => void seed(true)}><RefreshCw size={14} style={{ verticalAlign: -2 }} /> {busy === 'reset' ? 'Đang nạp lại…' : 'Nạp lại từ đầu'}</Button>}
+          {demo > 0 && <Button disabled={Boolean(busy)} onClick={() => void kho()} title="Chi nhánh mẫu chưa có kho thì thêm kho mặc định <mã>-HH — phiếu mẫu tự hiện kho, lọc theo kho được; không sửa phiếu"><Warehouse size={14} style={{ verticalAlign: -2 }} /> {busy === 'kho' ? 'Đang thêm kho…' : 'Thêm kho cho chi nhánh mẫu'}</Button>}
+          {demo > 0 && <Button disabled={Boolean(busy)} onClick={clear}><Trash2 size={14} style={{ verticalAlign: -2 }} /> {busy === 'clear' ? 'Đang xoá…' : 'Xoá dữ liệu tình huống'}</Button>}
           {demo > 0 && <Link className="btn" to="/app/mua-hang">Xem sơ đồ quy trình →</Link>}
         </div>
         {msg && (

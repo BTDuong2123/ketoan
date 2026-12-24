@@ -10,7 +10,7 @@ import { date, defaultFrom, defaultTo, money } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Badge, Tab, Tabs, Card, Kpi, Kpis } from '@/components/ui';
 import { KindSelect, Qty, ScopeSelect } from '../../../components/salesFilters';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
 import { DataGrid, type Column } from '@/components/DataGrid';
@@ -75,43 +75,43 @@ export function SalesSummaryPage() {
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Doanh số bán ({d.totals.saleDocs.toLocaleString('vi-VN')} chứng từ)</div><div className="value"><Money value={d.totals.saleAmount} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Hàng trả lại ({d.totals.returnDocs.toLocaleString('vi-VN')} chứng từ)</div><div className="value"><Money value={d.totals.returnAmount} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Doanh thu thuần</div><div className="value"><Money value={d.totals.netAmount} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Tổng thanh toán (gồm thuế)</div><div className="value"><Money value={d.totals.total} blankZero={false} /></div></div>
-          </div>
+          <Kpis>
+                              <Kpi label={<>Doanh số bán ({d.totals.saleDocs.toLocaleString('vi-VN')} chứng từ)</>} value={<Money value={d.totals.saleAmount} blankZero={false} />} />
+                              <Kpi label={<>Hàng trả lại ({d.totals.returnDocs.toLocaleString('vi-VN')} chứng từ)</>} value={<Money value={d.totals.returnAmount} blankZero={false} />} />
+                              <Kpi label="Doanh thu thuần" value={<Money value={d.totals.netAmount} blankZero={false} />} />
+                              <Kpi label="Tổng thanh toán (gồm thuế)" value={<Money value={d.totals.total} blankZero={false} />} />
+                            </Kpis>
         )}
-        <div className="card">
-          <div className="tabs" role="tablist">
-            {GROUPS.map((x) => (
-              <button key={x.key} role="tab" aria-selected={f.groupBy === x.key} className={`tab ${f.groupBy === x.key ? 'active' : ''}`} onClick={() => set({ groupBy: x.key })}>{x.tab}</button>
-            ))}
-          </div>
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có số liệu bán hàng trong khoảng này" /> : f.groupBy === 'document' ? (
-            <DocumentTable d={d} onOpen={setDocId} />
-          ) : (
-            <DataGrid
-              storageKey={`bh02-${f.groupBy}`}
-              rows={d.rows}
-              rowKey={(r) => r.key}
-              columns={[
-                { key: 'key', header: g.keyHead, type: f.groupBy === 'day' ? 'date' : g.labelHead ? 'code' : 'text', value: (r) => (f.groupBy === 'month' ? r.label : r.key), render: (r) => showKey(r) },
-                ...(g.labelHead ? [{ key: 'label', header: g.labelHead }] : []),
-                ...(g.extraHead ? [{ key: 'extra', header: g.extraHead }] : []),
-                { key: 'saleDocs', header: 'Số CT bán', type: 'number', footer: d.totals.saleDocs.toLocaleString('vi-VN') },
-                { key: 'saleQty', header: 'SL bán', type: 'qty', sum: true },
-                { key: 'saleAmount', header: 'Doanh số bán', type: 'money', sum: true },
-                { key: 'returnQty', header: 'SL trả lại', type: 'qty', sum: true },
-                { key: 'returnAmount', header: 'Hàng trả lại', type: 'money', sum: true },
-                { key: 'netAmount', header: 'Doanh thu thuần', type: 'money', sum: true, bold: true },
-                { key: 'tax', header: 'Thuế GTGT', type: 'money', sum: true },
-                { key: 'total', header: 'Tổng thanh toán', type: 'money', sum: true },
-              ] satisfies Column<Row>[]}
-            />
-          )}
-        </div>
+        <Card>
+                        <Tabs>
+                                            {GROUPS.map((x) => (
+                                              <Tab key={x.key} active={f.groupBy === x.key} onClick={() => set({ groupBy: x.key })}>{x.tab}</Tab>
+                                            ))}
+                                          </Tabs>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có số liệu bán hàng trong khoảng này" /> : f.groupBy === 'document' ? (
+                          <DocumentTable d={d} onOpen={setDocId} />
+                        ) : (
+                          <DataGrid
+                            storageKey={`bh02-${f.groupBy}`}
+                            rows={d.rows}
+                            rowKey={(r) => r.key}
+                            columns={[
+                              { key: 'key', header: g.keyHead, type: f.groupBy === 'day' ? 'date' : g.labelHead ? 'code' : 'text', value: (r) => (f.groupBy === 'month' ? r.label : r.key), render: (r) => showKey(r) },
+                              ...(g.labelHead ? [{ key: 'label', header: g.labelHead }] : []),
+                              ...(g.extraHead ? [{ key: 'extra', header: g.extraHead }] : []),
+                              { key: 'saleDocs', header: 'Số CT bán', type: 'number', footer: d.totals.saleDocs.toLocaleString('vi-VN') },
+                              { key: 'saleQty', header: 'SL bán', type: 'qty', sum: true },
+                              { key: 'saleAmount', header: 'Doanh số bán', type: 'money', sum: true },
+                              { key: 'returnQty', header: 'SL trả lại', type: 'qty', sum: true },
+                              { key: 'returnAmount', header: 'Hàng trả lại', type: 'money', sum: true },
+                              { key: 'netAmount', header: 'Doanh thu thuần', type: 'money', sum: true, bold: true },
+                              { key: 'tax', header: 'Thuế GTGT', type: 'money', sum: true },
+                              { key: 'total', header: 'Tổng thanh toán', type: 'money', sum: true },
+                            ] satisfies Column<Row>[]}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}
     </>
@@ -129,7 +129,7 @@ function DocumentTable({ d, onOpen }: { d: Data; onOpen: (id: string) => void })
       columns={[
         { key: 'docDate', header: 'Ngày', type: 'date' },
         { key: 'docNo', header: 'Số phiếu', type: 'code', value: (r) => r.docNo ?? r.label },
-        { key: 'isReturn', header: 'Loại', value: (r) => (r.isReturn ? 'Trả lại' : 'Bán'), render: (r) => (r.isReturn ? <span className="badge badge-warn">Trả lại</span> : 'Bán') },
+        { key: 'isReturn', header: 'Loại', value: (r) => (r.isReturn ? 'Trả lại' : 'Bán'), render: (r) => (r.isReturn ? <Badge tone="warn">Trả lại</Badge> : 'Bán') },
         { key: 'invoiceSerial', header: 'Ký hiệu', type: 'code' },
         { key: 'invoiceNo', header: 'Số HĐ', type: 'code' },
         { key: 'branchCode', header: 'Chi nhánh', type: 'code' },

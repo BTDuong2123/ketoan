@@ -13,7 +13,7 @@ import { today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect } from '@/components/filters';
-import { Empty, ErrorBox, Loading } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Card, Field } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ListPicker, PartnerPicker } from '@/components/pickers';
 import { PrintButton } from '@/components/print';
@@ -55,30 +55,30 @@ export function AgingDuePage({ preset }: { preset: AgingDuePreset }) {
           getDocs={(): AgingSheet[] => (d ? [{ code: preset.code, title: preset.title, kind: k, asOf: f.asOf, step: d.step, account: f.account || '131', branchCodes: f.branchCodes, ranges: d.ranges, rows }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Số tài khoản</label><AccountPicker className="input" value={f.account} onChange={(account) => set({ account })} /></div>
-            <div className="field"><label>Nhóm KH</label><ListPicker items={groups} value={f.groupCode} onChange={(groupCode) => set({ groupCode })} placeholder="Tất cả" /></div>
-            <div className="field"><label>KH/NCC</label><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></div>
-            <div className="field"><label>Đến ngày</label><input type="date" className="input" value={f.asOf} onChange={(e) => e.target.value && set({ asOf: e.target.value })} /></div>
-            <div className="field"><label>Bước nhảy</label><input className="input num" inputMode="numeric" value={stepText} onChange={(e) => setStepText(e.target.value)} onBlur={() => set({ step: Math.min(365, Math.max(1, Number(stepText) || 30)) })} /></div>
+            <Field label="Số tài khoản"><AccountPicker className="input" value={f.account} onChange={(account) => set({ account })} /></Field>
+            <Field label="Nhóm KH"><ListPicker items={groups} value={f.groupCode} onChange={(groupCode) => set({ groupCode })} placeholder="Tất cả" /></Field>
+            <Field label="KH/NCC"><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></Field>
+            <Field label="Đến ngày"><input type="date" className="input" value={f.asOf} onChange={(e) => e.target.value && set({ asOf: e.target.value })} /></Field>
+            <Field label="Bước nhảy"><input className="input num" inputMode="numeric" value={stepText} onChange={(e) => setStepText(e.target.value)} onBlur={() => set({ step: Math.min(365, Math.max(1, Number(stepText) || 30)) })} /></Field>
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
           </>
         }
         onSearch={() => set({ step: Math.min(365, Math.max(1, Number(stepText) || 30)) })}
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || rows.length === 0 ? <Empty text="Không có đối tượng nào còn nợ tại ngày này" /> : (
-            <DataGrid
-              storageKey={`${preset.code.toLowerCase()}-v2`}
-              rows={rows}
-              rowKey={(r) => r.partnerCode}
-              onRowClick={open}
-              groupable
-              exportName={`${preset.code}-${f.asOf}`}
-              columns={columns}
-            />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || rows.length === 0 ? <Empty text="Không có đối tượng nào còn nợ tại ngày này" /> : (
+                          <DataGrid
+                            storageKey={`${preset.code.toLowerCase()}-v2`}
+                            rows={rows}
+                            rowKey={(r) => r.partnerCode}
+                            onRowClick={open}
+                            groupable
+                            exportName={`${preset.code}-${f.asOf}`}
+                            columns={columns}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
     </>
   );

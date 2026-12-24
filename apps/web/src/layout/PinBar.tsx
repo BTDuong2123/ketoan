@@ -14,7 +14,7 @@ export function PinBar({ menu }: { menu: MenuItem[] }) {
   return (
     <nav className="pinbar" aria-label="Chức năng đã ghim">
       {items.length === 0 ? (
-        <span className="pinbar-hint"><Pin size={12} /> Ghim màn hay dùng: bấm biểu tượng ghim cạnh mục ở menu bên trái</span>
+        <span className="pinbar-hint"><Pin size={12} /> Rê chuột vào mục ở menu trái, bấm ghim để mở nhanh từ đây</span>
       ) : (
         items.map((m) => (
           <span key={m.key} className="pinbar-item">

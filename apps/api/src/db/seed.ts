@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, closeDb } from './client.js';
 import { runMigrations } from './migrate.js';
+import { randomBytes } from 'node:crypto';
 import { generateApiKey, hashApiKey, hashPassword } from '../core/security/password.js';
 import { SEEDS_DIR } from './paths.js';
 
@@ -151,7 +152,9 @@ export async function seed(): Promise<void> {
   const tenantCode = process.env.SEED_TENANT_CODE ?? 'demo';
   const tenantName = process.env.SEED_TENANT_NAME ?? 'Công ty Demo';
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? 'admin@ketoan.local').toLowerCase();
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123';
+  // Không đặt mật khẩu: máy dev dùng Admin@123; chạy thật thì sinh ngẫu nhiên và in ra một lần — không để mật khẩu ai cũng biết.
+  const givenPassword = process.env.SEED_ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'Admin@123');
+  const adminPassword = givenPassword || randomBytes(12).toString('base64url');
 
   await db.transaction().execute(async (trx) => {
     // Đơn vị
@@ -166,7 +169,7 @@ export async function seed(): Promise<void> {
     const user = await trx.selectFrom('users').select('id').where('tenant_id', '=', tid).where('email', '=', adminEmail).executeTakeFirst();
     if (!user) {
       await trx.insertInto('users').values({ tenant_id: tid, email: adminEmail, full_name: 'Quản trị', password_hash: await hashPassword(adminPassword), role: 'owner' }).execute();
-      console.log(`+ Người dùng ${adminEmail} (mật khẩu: ${adminPassword} — hãy đổi)`);
+      console.log(`+ Người dùng ${adminEmail} ${givenPassword ? '(mật khẩu theo SEED_ADMIN_PASSWORD — đổi ngay sau khi đăng nhập)' : `(mật khẩu sinh ngẫu nhiên, chỉ hiện lần này: ${adminPassword})`}`);
     }
 
     // Khoá API tích hợp

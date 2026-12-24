@@ -7,7 +7,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Card } from '@/components/ui';
 import { PrintButton } from '@/components/print';
 import { LOG_TEMPLATES } from '../mauIn/baoCaoMua';
 import { P, toJsonl, type LogRow } from '../du-lieu';
@@ -71,29 +71,29 @@ export function NhatKyMuaPage() {
         actions={<PrintButton screen="MH10" templates={LOG_TEMPLATES} disabled={!q.data}
           getDocs={() => [{ from, to, eventLabel: event ? EVENT[event]?.[0] ?? event : '', rows: rows.map((r) => ({ ts: r.ts, eventLabel: EVENT[r.event]?.[0] ?? r.event, docNo: r.docNo, user: r.user, text: brief(r) })) }]} />}
         subtitle="Ai làm gì, lúc nào: cảnh báo, chính sách đã áp, duyệt ngoại lệ, chuyển hạn mức, tính thưởng — tra lại được" />
-      <div className="card">
-        <div className="filters">
-          <label className="row" style={{ gap: 4, alignItems: 'center' }}>Từ ngày <input className="input" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="row" style={{ gap: 4, alignItems: 'center' }}>đến <input className="input" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
-          {(from || to) && <button className="btn btn-sm" onClick={() => { setFrom(''); setTo(''); }} title="Bỏ lọc ngày">× Bỏ lọc ngày</button>}
-          <select className="select input" style={{ width: 220 }} value={event} onChange={(e) => setEvent(e.target.value)}><option value="">Mọi sự kiện</option>{events.map((e) => <option key={e} value={e}>{EVENT[e]?.[0] ?? e}</option>)}</select>
-          <button className="btn btn-sm" onClick={() => void q.refetch()}>Nạp</button>
-          <button className="btn btn-sm" onClick={download} title="Tải toàn bộ nhật ký đang lọc thành một file (mỗi dòng một sự kiện)">Tải file nhật ký</button>
-          <span className="muted" style={{ fontSize: 12 }}>{rows.length} dòng · bấm một dòng để xem chi tiết</span>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <div className="table-wrap"><table className="grid"><thead><tr><th style={{ width: 150 }}>Thời điểm</th><th style={{ width: 150 }}>Sự kiện</th><th style={{ width: 110 }}>Chứng từ</th><th style={{ width: 120 }}>Người</th><th>Nội dung</th></tr></thead><tbody>
-            {rows.map((r) => (<Fragment key={r.id}>
-              <tr onClick={() => setOpen(open === r.id ? null : r.id)} style={{ cursor: 'pointer' }}>
-                <td>{new Date(r.ts).toLocaleString('vi-VN')}</td><td><span className={`badge ${EVENT[r.event]?.[1] ?? 'badge-gray'}`}>{EVENT[r.event]?.[0] ?? r.event}</span></td>
-                <td className="mono">{r.docNo}</td><td>{r.user}</td><td style={{ fontSize: 12.5 }}>{brief(r)}</td>
-              </tr>
-              {open === r.id && <tr><td colSpan={5}><Detail r={r} /></td></tr>}
-            </Fragment>))}
-          </tbody></table></div>
-        )}
-      </div>
+      <Card>
+                  <div className="filters">
+                    <label className="row" style={{ gap: 4, alignItems: 'center' }}>Từ ngày <input className="input" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
+                    <label className="row" style={{ gap: 4, alignItems: 'center' }}>đến <input className="input" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
+                    {(from || to) && <Button size="sm" onClick={() => { setFrom(''); setTo(''); }} title="Bỏ lọc ngày">× Bỏ lọc ngày</Button>}
+                    <select className="select input" style={{ width: 220 }} value={event} onChange={(e) => setEvent(e.target.value)}><option value="">Mọi sự kiện</option>{events.map((e) => <option key={e} value={e}>{EVENT[e]?.[0] ?? e}</option>)}</select>
+                    <Button size="sm" onClick={() => void q.refetch()}>Nạp</Button>
+                    <Button size="sm" onClick={download} title="Tải toàn bộ nhật ký đang lọc thành một file (mỗi dòng một sự kiện)">Tải file nhật ký</Button>
+                    <span className="muted" style={{ fontSize: 12 }}>{rows.length} dòng · bấm một dòng để xem chi tiết</span>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <div className="table-wrap"><table className="grid"><thead><tr><th style={{ width: 150 }}>Thời điểm</th><th style={{ width: 150 }}>Sự kiện</th><th style={{ width: 110 }}>Chứng từ</th><th style={{ width: 120 }}>Người</th><th>Nội dung</th></tr></thead><tbody>
+                      {rows.map((r) => (<Fragment key={r.id}>
+                        <tr onClick={() => setOpen(open === r.id ? null : r.id)} style={{ cursor: 'pointer' }}>
+                          <td>{new Date(r.ts).toLocaleString('vi-VN')}</td><td><span className={`badge ${EVENT[r.event]?.[1] ?? 'badge-gray'}`}>{EVENT[r.event]?.[0] ?? r.event}</span></td>
+                          <td className="mono">{r.docNo}</td><td>{r.user}</td><td style={{ fontSize: 12.5 }}>{brief(r)}</td>
+                        </tr>
+                        {open === r.id && <tr><td colSpan={5}><Detail r={r} /></td></tr>}
+                      </Fragment>))}
+                    </tbody></table></div>
+                  )}
+                </Card>
     </>
   );
 }

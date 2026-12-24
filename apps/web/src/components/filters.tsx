@@ -9,6 +9,7 @@ import { api } from '@/lib/api';
 import { PERIOD_PRESETS, rememberPeriod } from '@/lib/format';
 import { useFilterPanel } from './filterPanel';
 import { PanelBranchList } from './ReportPanel';
+import { Button, Field } from '@/components/ui';
 
 /**
  * Khoảng ngày kèm ô "Kỳ" chọn nhanh (tháng này, tháng trước, quý, năm…).
@@ -20,21 +21,18 @@ export function DateRange({ from, to, onChange, remember = true }: { from: strin
   const change = (a: string, b: string) => { if (remember) rememberPeriod(a, b); onChange(a, b); };
   return (
     <>
-      <div className="field">
-        <label>Kỳ</label>
-        <select className="select input" style={{ width: 130 }} value={preset} onChange={(e) => { const p = PERIOD_PRESETS.find((x) => x.key === e.target.value); if (p) change(...p.range()); }}>
-          <option value="">Tuỳ chọn</option>
-          {PERIOD_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-        </select>
-      </div>
-      <div className="field">
-        <label>Từ ngày</label>
-        <input type="date" className="input w-md" value={from} onChange={(e) => change(e.target.value, to)} />
-      </div>
-      <div className="field">
-        <label>Đến ngày</label>
-        <input type="date" className="input w-md" value={to} min={from} onChange={(e) => change(from, e.target.value)} />
-      </div>
+      <Field label="Kỳ">
+                  <select className="select input" style={{ width: 130 }} value={preset} onChange={(e) => { const p = PERIOD_PRESETS.find((x) => x.key === e.target.value); if (p) change(...p.range()); }}>
+                    <option value="">Tuỳ chọn</option>
+                    {PERIOD_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                  </select>
+                </Field>
+      <Field label="Từ ngày">
+                  <input type="date" className="input w-md" value={from} onChange={(e) => change(e.target.value, to)} />
+                </Field>
+      <Field label="Đến ngày">
+                  <input type="date" className="input w-md" value={to} min={from} onChange={(e) => change(from, e.target.value)} />
+                </Field>
     </>
   );
 }
@@ -58,10 +56,9 @@ export function BranchSelect({ value, onChange, label = 'Chi nhánh', multiple =
   if (multiple && inPanel) return <PanelBranchList value={value} onChange={onChange} warehouses={warehouses} />;
   if (!multiple) {
     return (
-      <div className="field">
-        <label>{label}</label>
-        <BranchPicker value={value} onChange={onChange} placeholder="Tất cả chi nhánh" className="input w-lg" />
-      </div>
+      <Field label={label}>
+                <BranchPicker value={value} onChange={onChange} placeholder="Tất cả chi nhánh" className="input w-lg" />
+              </Field>
     );
   }
   return <BranchMultiSelect value={value} onChange={onChange} label={label} branches={data} />;
@@ -110,8 +107,8 @@ export function BranchMultiSelect({ value, onChange, label, branches }: { value:
         <div className="multi-drop" role="listbox" aria-multiselectable="true">
           <div className="multi-tools">
             <input className="input" placeholder="Tìm mã hoặc tên…" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
-            <button type="button" className="btn btn-sm" onClick={() => onChange('')}>Tất cả</button>
-            {shown.length < branches.length && shown.length > 0 && <button type="button" className="btn btn-sm" onClick={() => onChange([...new Set([...picked, ...shown.map((b) => b.code)])].join(','))}>Chọn các dòng tìm thấy</button>}
+            <Button type="button" size="sm" onClick={() => onChange('')}>Tất cả</Button>
+            {shown.length < branches.length && shown.length > 0 && <Button type="button" size="sm" onClick={() => onChange([...new Set([...picked, ...shown.map((b) => b.code)])].join(','))}>Chọn các dòng tìm thấy</Button>}
           </div>
           <div className="multi-list">
             {shown.map((b) => (
@@ -131,7 +128,7 @@ export function BranchMultiSelect({ value, onChange, label, branches }: { value:
 
 /** Ô tìm nhanh trên danh mục (lọc phía trình duyệt). */
 export function SearchFilter({ value, onChange, placeholder = 'Mã, tên' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
-  return <div className="field"><label>Tìm</label><input className="input w-lg" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} /></div>;
+  return <Field label="Tìm"><input className="input w-lg" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} /></Field>;
 }
 
 /** Lọc dòng theo chuỗi tìm (không phân biệt hoa thường, khớp một phần). */

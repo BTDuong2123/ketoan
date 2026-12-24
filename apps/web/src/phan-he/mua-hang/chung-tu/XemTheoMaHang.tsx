@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { TAX_RATE, computeDoc, ratioOf, type LineCalc, type ProductUnit } from '@ketoan/contracts/mua-hang';
 import { api } from '@/lib/api';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { Loading } from '@/components/ui';
+import { Loading, Button } from '@/components/ui';
 import { KIND_LABEL, P, STATUS_LABEL, TAX_LABEL, today, useNames, type MhData, type StoredDoc } from '../du-lieu';
 import { dmy } from '../chung';
 
@@ -63,7 +63,7 @@ export function XemTheoMaHang({ docs, data, mode, partnerName, khoText, onOpen }
     const asOf = today();
     const columns: Column<Row>[] = [
       { key: 'date', header: 'Ngày', width: 90, value: (r) => dmy(r.doc.docDate) },
-      { key: 'docNo', header: 'Số phiếu', type: 'code', width: 110, value: (r) => r.doc.docNo, render: (r) => <button type="button" className="btn btn-xs btn-ghost mono" onClick={() => onOpen(r.doc)} title="Mở phiếu">{r.doc.docNo || '(nháp)'}</button> },
+      { key: 'docNo', header: 'Số phiếu', type: 'code', width: 110, value: (r) => r.doc.docNo, render: (r) => <Button type="button" variant="ghost" size="xs" className="mono" onClick={() => onOpen(r.doc)} title="Mở phiếu">{r.doc.docNo || '(nháp)'}</Button> },
       { key: 'kind', header: 'Loại', width: 120, value: (r) => KIND_LABEL[r.doc.kind] + (r.doc.kind === 'exchange' ? (r.dir === 'out' ? ' (trả đi)' : ' (nhận về)') : '') },
       { key: 'branch', header: 'Chi nhánh', width: 170, title: 'Mã · tên chi nhánh', value: (r) => `${r.doc.branchCode}${branchName(r.doc.branchCode) ? ` · ${branchName(r.doc.branchCode)}` : ''}` },
       { key: 'kho', header: 'Phân kho', type: 'code', width: 90, title: 'Mã phân kho (chưa ghi kho = kho mặc định của chi nhánh); đơn đặt: kho giao', value: (r) => khoText(r.doc) },

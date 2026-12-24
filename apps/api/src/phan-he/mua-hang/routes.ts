@@ -20,6 +20,7 @@ import { loadCtx, loadSettings, priceHistory, resolveAccounts, saveSettings } fr
 import { checkSeedPassword, clearDemo, ensureDemoWarehouses, seedDemo } from './demo.js';
 import { readLog, logEvents } from './log.js';
 import { brandBranchUsage, costAllocation, creditOverview, dueList, giftLedger, lotStock, orderReconcileReport, purchaseSummary, purchaseTodo, realCost, rebateOverview, rebatePreview } from './reports.js';
+import { safeMime } from '../../core/security/mime.js';
 import { ATTACHMENT_KINDS, addAttachment, deleteAttachment, listAttachments, readAttachment, supplierBrandList, supplierList, supplierProfile } from './ncc.js';
 import { purchaseSchema } from './csdl.js';
 import { deleteSupplierProduct, listSupplierProducts, productCost, saveSupplierProducts, supplierProductSchema, unitsOf } from './gia-mua.js';
@@ -85,7 +86,7 @@ export async function purchaseRoutes(app: FastifyInstance): Promise<void> {
   r.get('/api/v1/purchase/attachments/:id/file', { preHandler: read, schema: { tags, summary: 'Tải nội dung tệp', params: idParamSchema },
     handler: async (req, reply) => {
       const f = await readAttachment(db, authOf(req).tenantId, req.params.id);
-      return reply.header('content-type', f.mime).header('content-disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.fileName)}`).send(f.data);
+      return reply.header('content-type', safeMime(f.mime)).header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(f.fileName)}`).send(f.data);
     } });
   r.delete('/api/v1/purchase/attachments/:id', { preHandler: write, schema: { tags, summary: 'Xoá tệp', params: idParamSchema },
     handler: async (req) => { await deleteAttachment(db, authOf(req).tenantId, req.params.id); return ok({ deleted: true }); } });
@@ -210,7 +211,7 @@ export async function purchaseRoutes(app: FastifyInstance): Promise<void> {
   // ---------------- Cài đặt, dữ liệu mẫu
   r.get('/api/v1/purchase/settings', { preHandler: read, schema: { tags, summary: 'Cài đặt mua hàng: ngày nghỉ, số dư nhãn đầu kỳ, tài khoản' },
     handler: async (req) => { const a = authOf(req); const s = await loadSettings(db, a.tenantId); return ok({ ...s, resolvedAccounts: await resolveAccounts(db, a.tenantId, s) }); } });
-  r.put('/api/v1/purchase/settings', { preHandler: settings, schema: { tags, summary: 'Lưu cài đặt mua hàng', body: z.object({ holidays: z.array(day).default([]), brandOpening: z.record(z.record(z.number())).default({}), accounts: z.record(z.string()).default({}), warnDays: z.number().int().min(0).max(60).default(3), priceWarnPct: z.number().min(0).max(100).default(2), requireOrder: z.boolean().default(false) }) },
+  r.put('/api/v1/purchase/settings', { preHandler: settings, schema: { tags, summary: 'Lưu cài đặt mua hàng', body: z.object({ holidays: z.array(day).default([]), brandOpening: z.record(z.string(), z.record(z.string(), z.number())).default({}), accounts: z.record(z.string(), z.string()).default({}), warnDays: z.number().int().min(0).max(60).default(3), priceWarnPct: z.number().min(0).max(100).default(2), requireOrder: z.boolean().default(false) }) },
     handler: async (req) => { const a = authOf(req); await saveSettings(db, a.tenantId, req.body); return ok(req.body); } });
   const seedBody = z.object({ password: z.string().default(''), reset: z.boolean().default(false) }).optional();
   r.post('/api/v1/purchase/demo/seed', { preHandler: settings, schema: { tags, summary: 'Nạp dữ liệu tình huống (25 tình huống + ví dụ bổ sung) vào sổ thật — cần mật khẩu; reset = xoá bản cũ rồi nạp', body: seedBody },

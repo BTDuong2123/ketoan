@@ -2,41 +2,8 @@
  * Danh sách màn hình sau khi đăng nhập (đường dẫn → màn). Mỗi thẻ làm việc dựng các route này
  * với đường dẫn riêng của thẻ (xem layout/TabWorkspace.tsx), nên nhiều màn mở cùng lúc được.
  */
-import { ExportAdjustPage } from './features/documents/ExportAdjustPage';
-import { ChiNhanhLamViecPage } from './features/system/ChiNhanhLamViecPage';
-import { PrintTemplatesPage } from './features/system/PrintTemplatesPage';
-import { DefaultDataPage } from './features/flow/DefaultDataPages';
 import { Navigate, Route } from 'react-router-dom';
 import { LauncherPage, ModuleHomePage } from './features/launcher/LauncherPage';
-import { DocumentsPage } from './features/documents/DocumentsPage';
-import { CashTransfersPage } from './features/documents/CashTransfersPage';
-import { EntriesPage } from './features/ledger/EntriesPage';
-import { AccountingVouchersPage } from './features/ledger/AccountingVouchersPage';
-import { AccountsPage } from './features/catalog/AccountsPage';
-import { BranchesPage } from './features/catalog/BranchesPage';
-import { WarehousesPage } from './features/catalog/WarehousesPage';
-import { UnitNamesPage } from './features/catalog/UnitNamesPage';
-import { PartnerGroupsPage, PartnersPage } from './features/catalog/PartnersPage';
-import { BankAccountsPage } from './features/catalog/BankAccountsPage';
-import { ContractSchedulesPage } from './features/catalog/ContractSchedulesPage';
-import { ItemClassesPage, ProductsPage } from './features/catalog/ProductsPage';
-import { PriceListsPage } from './features/catalog/PriceListsPage';
-import { VoucherRecurrencesPage, VoucherTemplatesPage } from './features/vouchers/TemplatesPage';
-import { OffsetPage } from './features/vouchers/OffsetPage';
-import { TenantPage } from './features/system/TenantPage';
-import { TaxCodesPage } from './features/catalog/TaxCodesPage';
-import { ReasonsPage } from './features/posting/ReasonsPage';
-import { ProductAccountsPage } from './features/posting/ProductAccountsPage';
-import { PaymentMethodsPage } from './features/posting/PaymentMethodsPage';
-import { DefaultsPage } from './features/posting/DefaultsPage';
-import { VouchersPage } from './features/vouchers/VouchersPage';
-import { DimensionsPage } from './features/catalog/DimensionsPage';
-import { UsersPage } from './features/access/UsersPage';
-import { ApiKeysPage } from './features/access/ApiKeysPage';
-import { AddInsPage } from './features/system/AddInsPage';
-import { GuidesPage } from './features/system/GuidesPage';
-import { LegalDocsPage } from './features/system/LegalDocsPage';
-import { ArchitecturePage } from './features/system/ArchitecturePage';
 import { keToanRoutes } from './phan-he/ke-toan/routes';
 import { quyRoutes } from './phan-he/quy/routes';
 import { banHangRoutes } from './phan-he/ban-hang/routes';
@@ -46,6 +13,44 @@ import { thueRoutes } from './phan-he/thue/routes';
 import { muaHangRoutes } from './phan-he/mua-hang/routes';
 import { apiRoutes } from './phan-he/api/routes';
 import { ADDIN_ROUTES } from './addins/registry';
+import { lazyPage } from '@/lib/lazyPage';
+
+const ExportAdjustPage = lazyPage(() => import('./features/documents/ExportAdjustPage'), 'ExportAdjustPage');
+const ChiNhanhLamViecPage = lazyPage(() => import('./features/system/ChiNhanhLamViecPage'), 'ChiNhanhLamViecPage');
+const PrintTemplatesPage = lazyPage(() => import('./features/system/PrintTemplatesPage'), 'PrintTemplatesPage');
+const DefaultDataPage = lazyPage(() => import('./features/flow/DefaultDataPages'), 'DefaultDataPage');
+const DocumentsPage = lazyPage(() => import('./features/documents/DocumentsPage'), 'DocumentsPage');
+const CashTransfersPage = lazyPage(() => import('./features/documents/CashTransfersPage'), 'CashTransfersPage');
+const EntriesPage = lazyPage(() => import('./features/ledger/EntriesPage'), 'EntriesPage');
+const AccountingVouchersPage = lazyPage(() => import('./features/ledger/AccountingVouchersPage'), 'AccountingVouchersPage');
+const AccountsPage = lazyPage(() => import('./features/catalog/AccountsPage'), 'AccountsPage');
+const BranchesPage = lazyPage(() => import('./features/catalog/BranchesPage'), 'BranchesPage');
+const WarehousesPage = lazyPage(() => import('./features/catalog/WarehousesPage'), 'WarehousesPage');
+const UnitNamesPage = lazyPage(() => import('./features/catalog/UnitNamesPage'), 'UnitNamesPage');
+const PartnerGroupsPage = lazyPage(() => import('./features/catalog/PartnersPage'), 'PartnerGroupsPage');
+const PartnersPage = lazyPage(() => import('./features/catalog/PartnersPage'), 'PartnersPage');
+const BankAccountsPage = lazyPage(() => import('./features/catalog/BankAccountsPage'), 'BankAccountsPage');
+const ContractSchedulesPage = lazyPage(() => import('./features/catalog/ContractSchedulesPage'), 'ContractSchedulesPage');
+const ItemClassesPage = lazyPage(() => import('./features/catalog/ProductsPage'), 'ItemClassesPage');
+const ProductsPage = lazyPage(() => import('./features/catalog/ProductsPage'), 'ProductsPage');
+const PriceListsPage = lazyPage(() => import('./features/catalog/PriceListsPage'), 'PriceListsPage');
+const VoucherRecurrencesPage = lazyPage(() => import('./features/vouchers/TemplatesPage'), 'VoucherRecurrencesPage');
+const VoucherTemplatesPage = lazyPage(() => import('./features/vouchers/TemplatesPage'), 'VoucherTemplatesPage');
+const OffsetPage = lazyPage(() => import('./features/vouchers/OffsetPage'), 'OffsetPage');
+const TenantPage = lazyPage(() => import('./features/system/TenantPage'), 'TenantPage');
+const TaxCodesPage = lazyPage(() => import('./features/catalog/TaxCodesPage'), 'TaxCodesPage');
+const ReasonsPage = lazyPage(() => import('./features/posting/ReasonsPage'), 'ReasonsPage');
+const ProductAccountsPage = lazyPage(() => import('./features/posting/ProductAccountsPage'), 'ProductAccountsPage');
+const PaymentMethodsPage = lazyPage(() => import('./features/posting/PaymentMethodsPage'), 'PaymentMethodsPage');
+const DefaultsPage = lazyPage(() => import('./features/posting/DefaultsPage'), 'DefaultsPage');
+const VouchersPage = lazyPage(() => import('./features/vouchers/VouchersPage'), 'VouchersPage');
+const DimensionsPage = lazyPage(() => import('./features/catalog/DimensionsPage'), 'DimensionsPage');
+const UsersPage = lazyPage(() => import('./features/access/UsersPage'), 'UsersPage');
+const ApiKeysPage = lazyPage(() => import('./features/access/ApiKeysPage'), 'ApiKeysPage');
+const AddInsPage = lazyPage(() => import('./features/system/AddInsPage'), 'AddInsPage');
+const GuidesPage = lazyPage(() => import('./features/system/GuidesPage'), 'GuidesPage');
+const LegalDocsPage = lazyPage(() => import('./features/system/LegalDocsPage'), 'LegalDocsPage');
+const ArchitecturePage = lazyPage(() => import('./features/system/ArchitecturePage'), 'ArchitecturePage');
 
 export const pageRoutes = (
   <>

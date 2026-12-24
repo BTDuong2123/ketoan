@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FileUp, Pencil, Plus } from 'lucide-react';
 import { TAX_RATE, defaultUnitFor, ratioOf, readTable, supplierItemsOf, type ProductUnit, type SupplierProduct } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Alert, Button } from '@/components/ui';
 import { PartnerPicker } from '@/components/pickers';
 import { errorText } from '@/lib/api';
 import { purchaseApi, today, useNames, useSupplierBrands, vnd, type MhData } from '../du-lieu';
@@ -112,7 +112,7 @@ Không cần thêm dòng (chỉ thêm khi đổi giá theo đợt). Vẫn lưu =
         {!us.some((u) => u.unit.toLowerCase() === r.unit.toLowerCase()) && <option value="">— chọn —</option>}
         {us.map((u) => <option key={u.unit} value={u.unit}>{u.unit}{u.ratio !== 1 ? ` (×${u.ratio})` : ''}</option>)}
       </select>
-    ) : <span className="mh-warn">{r.unit || 'chưa có ĐVT'} <button type="button" className="btn btn-xs" onClick={() => setProductSku(r.sku)} title="Khai ĐVT và tỉ lệ của mặt hàng ngay tại đây">Khai ĐVT</button></span>;
+    ) : <span className="mh-warn">{r.unit || 'chưa có ĐVT'} <Button type="button" size="xs" onClick={() => setProductSku(r.sku)} title="Khai ĐVT và tỉ lệ của mặt hàng ngay tại đây">Khai ĐVT</Button></span>;
   };
   // Hiện cả dòng đã ngừng áp (từ trước) để xoá được; dòng ngừng áp hiện mờ.
   const active = rows;
@@ -137,15 +137,15 @@ Không cần thêm dòng (chỉ thêm khi đổi giá theo đợt). Vẫn lưu =
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
         {active.length > 8 && <input className="input" style={{ width: 200 }} placeholder="Tìm mã / tên / mã NCC" value={find} onChange={(e) => setFind(e.target.value)} />}
         {active.length > 8 && <span className="muted" style={{ fontSize: 12 }}>{visible.length} / {active.length}</span>}
-        {!edit ? <button className="btn btn-sm btn-primary" onClick={() => setEdit(true)}><Pencil size={13} /> Sửa bảng</button> : byPartner ? <>
-          <button className="btn btn-sm btn-primary" onClick={() => setPick(true)}><Plus size={13} /> Thêm mã từ danh mục…</button>
-          <button className="btn btn-sm" onClick={() => setPaste(true)}>Dán nhiều mã…</button>
-          <button className="btn btn-sm" onClick={() => setExcel(true)}><FileUp size={13} /> Nhập Excel…</button>
-          {lastFill.length > 0 && <button className="btn btn-sm" title="Mã chưa khai giá: lấy đơn giá lần mua gần nhất của NCC này (sửa lại được trước khi Lưu)" onClick={fillLast}>Điền giá lần mua gần nhất ({lastFill.length} mã)</button>}
-          {rows.some((r) => r.fromHistory) && <button className="btn btn-sm" onClick={() => setRows((rs) => rs.map((r) => (r.fromHistory ? { ...r, fromHistory: false, dirty: true } : r)))}>Khai {rows.filter((r) => r.fromHistory).length} mã đã mua</button>}
-        </> : <button className="btn btn-sm" onClick={() => setRows((rs) => [{ key: k(), partnerCode: null, sku: sku!, unit: defaultUnitFor(units[sku!] ?? [], [], '', sku!), price: null, priceIncludesVat: false, warnPct: 2, isActive: true, dirty: true }, ...rs])}><Plus size={13} /> Thêm nhà cung cấp</button>}
-        {edit && <button className="btn btn-sm btn-primary" disabled={busy || !dirty.length} onClick={() => void save()}>Lưu thay đổi ({dirty.length})</button>}
-        {edit && <button className="btn btn-sm" onClick={() => { setEdit(false); setMsg(null); setReset((x) => x + 1); }}>Huỷ sửa</button>}
+        {!edit ? <Button variant="primary" size="sm" onClick={() => setEdit(true)}><Pencil size={13} /> Sửa bảng</Button> : byPartner ? <>
+          <Button variant="primary" size="sm" onClick={() => setPick(true)}><Plus size={13} /> Thêm mã từ danh mục…</Button>
+          <Button size="sm" onClick={() => setPaste(true)}>Dán nhiều mã…</Button>
+          <Button size="sm" onClick={() => setExcel(true)}><FileUp size={13} /> Nhập Excel…</Button>
+          {lastFill.length > 0 && <Button size="sm" title="Mã chưa khai giá: lấy đơn giá lần mua gần nhất của NCC này (sửa lại được trước khi Lưu)" onClick={fillLast}>Điền giá lần mua gần nhất ({lastFill.length} mã)</Button>}
+          {rows.some((r) => r.fromHistory) && <Button size="sm" onClick={() => setRows((rs) => rs.map((r) => (r.fromHistory ? { ...r, fromHistory: false, dirty: true } : r)))}>Khai {rows.filter((r) => r.fromHistory).length} mã đã mua</Button>}
+        </> : <Button size="sm" onClick={() => setRows((rs) => [{ key: k(), partnerCode: null, sku: sku!, unit: defaultUnitFor(units[sku!] ?? [], [], '', sku!), price: null, priceIncludesVat: false, warnPct: 2, isActive: true, dirty: true }, ...rs])}><Plus size={13} /> Thêm nhà cung cấp</Button>}
+        {edit && <Button variant="primary" size="sm" disabled={busy || !dirty.length} onClick={() => void save()}>Lưu thay đổi ({dirty.length})</Button>}
+        {edit && <Button size="sm" onClick={() => { setEdit(false); setMsg(null); setReset((x) => x + 1); }}>Huỷ sửa</Button>}
         <span className="muted" style={{ fontSize: 12 }}>ĐVT chọn trong ĐVT của mặt hàng (×tỉ lệ về ĐVT nhỏ nhất). {byPartner ? 'Lập đơn / phiếu với NCC này dùng đúng ĐVT ghi trên dòng (NCC bán theo Thùng thì khai dòng ĐVT Thùng). Mã chưa khai ở đây thì dùng "Mua mặc định" của mặt hàng.' : 'Giá riêng từng NCC — NCC chưa khai giá thì phiếu nhập so với giá mua riêng của sản phẩm.'}</span>
       </div>
       {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ marginBottom: 8 }}>{msg.text}</div>}
@@ -172,7 +172,7 @@ Không cần thêm dòng (chỉ thêm khi đổi giá theo đợt). Vẫn lưu =
                 {byPartner && <td style={{ fontSize: 11.5 }}>{r.lastText || <span className="muted">chưa mua</span>}</td>}
                 <td><input className="input" style={{ width: 160 }} value={r.note ?? ''} placeholder="vd giao thứ 3" disabled={r.fromHistory} onChange={(e) => set(r.key, { note: e.target.value })} /></td>
                 <td style={{ fontSize: 11 }}>{r.updatedBy ? `${r.updatedBy} · ${new Date(r.updatedAt!).toLocaleString('vi-VN', { hour12: false })}` : r.dirty ? <span className="mh-warn">chưa lưu</span> : ''}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>{!edit ? (r.isActive ? null : <span className="muted" style={{ fontSize: 11 }}>ngừng áp</span>) : r.fromHistory ? <button className="btn btn-xs" title="Khai mã đã từng mua này vào bảng giá của NCC" onClick={() => set(r.key, { fromHistory: false })}>Khai</button> : <button className="btn btn-xs btn-danger" title={r.id ? 'Xoá vĩnh viễn dòng giá này (hỏi lại trước khi xoá; phiếu đã lập không ảnh hưởng)' : 'Bỏ dòng chưa lưu này'} onClick={() => void removeRow(r)}>Xoá</button>}</td>
+                <td style={{ whiteSpace: 'nowrap' }}>{!edit ? (r.isActive ? null : <span className="muted" style={{ fontSize: 11 }}>ngừng áp</span>) : r.fromHistory ? <Button size="xs" title="Khai mã đã từng mua này vào bảng giá của NCC" onClick={() => set(r.key, { fromHistory: false })}>Khai</Button> : <Button variant="danger" size="xs" title={r.id ? 'Xoá vĩnh viễn dòng giá này (hỏi lại trước khi xoá; phiếu đã lập không ảnh hưởng)' : 'Bỏ dòng chưa lưu này'} onClick={() => void removeRow(r)}>Xoá</Button>}</td>
               </tr>
             ))}
             {!visible.length && <tr><td colSpan={16} className="muted">{q.isLoading ? 'Đang tải…' : byPartner ? 'NCC chưa có mặt hàng — thêm mã, dán nhiều mã hoặc nhập Excel.' : `Chưa NCC nào khai bán ${skuName ?? 'mã này'} — bấm "+ Thêm NCC / giá".`}</td></tr>}
@@ -208,7 +208,7 @@ function DanMa({ onClose, onAdd }: { onClose: () => void; onAdd: (l: { sku: stri
   const list = text.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean).map((sku) => ({ sku }));
   const p = usePreview(list);
   return (
-    <Modal wide title="Thêm nhiều mã vào mặt hàng của NCC" onClose={onClose} footer={<><button className="btn btn-primary" disabled={!p.ok.length} onClick={() => onAdd(p.ok)}>Thêm {p.ok.length} mã hợp lệ vào bảng</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+    <Modal wide title="Thêm nhiều mã vào mặt hàng của NCC" onClose={onClose} footer={<><Button variant="primary" disabled={!p.ok.length} onClick={() => onAdd(p.ok)}>Thêm {p.ok.length} mã hợp lệ vào bảng</Button><Button onClick={onClose}>Thoát</Button></>}>
       <div className="full"><textarea className="input" rows={5} style={{ width: '100%' }} placeholder="Dán danh sách mã — mỗi dòng một mã, hoặc cách nhau bằng dấu phẩy / khoảng trắng (copy cột mã từ Excel được)" value={text} onChange={(e) => setText(e.target.value)} /></div>
       {list.length > 0 && <><div className="full muted" style={{ fontSize: 12, margin: '6px 0' }}>Xem trước {list.length} mã — ĐVT lấy ĐVT mua mặc định của mặt hàng, sửa trên bảng rồi Lưu.</div><PreviewTable list={list} check={p.check} /></>}
     </Modal>
@@ -233,14 +233,14 @@ function NhapExcel({ partnerName, onClose, onAdd }: { partnerName: string; onClo
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); setList([]); }
   };
   return (
-    <Modal wide title={`Nhập mặt hàng & giá mua của NCC ${partnerName} từ Excel`} onClose={onClose} footer={<><button className="btn btn-primary" disabled={!p.ok.length} onClick={() => onAdd(p.ok)}>Đưa {p.ok.length} dòng hợp lệ vào bảng</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+    <Modal wide title={`Nhập mặt hàng & giá mua của NCC ${partnerName} từ Excel`} onClose={onClose} footer={<><Button variant="primary" disabled={!p.ok.length} onClick={() => onAdd(p.ok)}>Đưa {p.ok.length} dòng hợp lệ vào bảng</Button><Button onClick={onClose}>Thoát</Button></>}>
       <div className="full"><ExcelGuide columns={COLS} file="mau-mat-hang-gia-mua-ncc.xlsx" defaultOpen={!list.length} /></div>
       <div className="full mh-drop" style={{ marginTop: 8 }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
         <FileUp size={18} /> <span>{file ? `Tệp: ${file}` : 'Kéo thả tệp Excel vào đây hoặc'}</span>
-        <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>Chọn tệp…</button>
+        <Button type="button" size="sm" onClick={() => input.current?.click()}>Chọn tệp…</Button>
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
       </div>
-      {err && <div className="alert alert-bad full" style={{ marginTop: 6 }}>{err}</div>}
+      {err && <Alert tone="bad" className="full" style={{ marginTop: 6 }}>{err}</Alert>}
       {list.length > 0 && <><div className="full muted" style={{ fontSize: 12, margin: '6px 0' }}>Xem trước {list.length} dòng — dòng đỏ bỏ qua. Bấm đưa vào bảng, kiểm lại rồi "Lưu thay đổi".</div><PreviewTable list={list} check={p.check} /></>}
     </Modal>
   );

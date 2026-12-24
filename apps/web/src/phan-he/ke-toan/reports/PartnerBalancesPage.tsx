@@ -13,7 +13,7 @@ import { defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Card, Kpi, Kpis, Field } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ListPicker, PartnerPicker } from '@/components/pickers';
 import { PrintButton } from '@/components/print';
@@ -71,21 +71,19 @@ export function PartnerBalancesPage({ preset }: { preset?: PartnerBalancesPreset
           <>
             <form className="rp-form" onSubmit={(e) => { e.preventDefault(); set({ account: account.trim() }); }}>
               <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
-              <div className="field">
-                <label>Số tài khoản</label>
-                <AccountPicker className="input w-md" value={all ? '' : account} disabled={all} onChange={(v) => { setAccount(v); set({ account: v }); }} placeholder={all ? 'Tất cả' : '131'} />
-              </div>
-              <div className="field">
-                <label>Kiểu báo cáo</label>
-                <select className="select input" value={kind} onChange={(e) => { setKind(e.target.value); set({ byBranch: e.target.value === '1' || e.target.value === '3' }); }}>
-                  <option value="1">Xem chi tiết từng CN</option>
-                  <option value="2">Xem tổng các CN</option>
-                  <option value="3">Xem chi tiết từng CN (Bỏ tổng hợp)</option>
-                  <option value="4">Xem tổng các CN (Bỏ tổng hợp)</option>
-                </select>
-              </div>
-              <div className="field"><label>Nhóm KH</label><ListPicker items={groups} value={groupCode} onChange={setGroupCode} placeholder="Tất cả" /></div>
-              <div className="field"><label>KH/NCC</label><PartnerPicker value={partnerCode} onChange={setPartnerCode} placeholder="Tất cả" /></div>
+              <Field label="Số tài khoản">
+                                    <AccountPicker className="input w-md" value={all ? '' : account} disabled={all} onChange={(v) => { setAccount(v); set({ account: v }); }} placeholder={all ? 'Tất cả' : '131'} />
+                                  </Field>
+              <Field label="Kiểu báo cáo">
+                                    <select className="select input" value={kind} onChange={(e) => { setKind(e.target.value); set({ byBranch: e.target.value === '1' || e.target.value === '3' }); }}>
+                                      <option value="1">Xem chi tiết từng CN</option>
+                                      <option value="2">Xem tổng các CN</option>
+                                      <option value="3">Xem chi tiết từng CN (Bỏ tổng hợp)</option>
+                                      <option value="4">Xem tổng các CN (Bỏ tổng hợp)</option>
+                                    </select>
+                                  </Field>
+              <Field label="Nhóm KH"><ListPicker items={groups} value={groupCode} onChange={setGroupCode} placeholder="Tất cả" /></Field>
+              <Field label="KH/NCC"><PartnerPicker value={partnerCode} onChange={setPartnerCode} placeholder="Tất cả" /></Field>
               <div className="field">
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                   <label className="checkbox"><input type="checkbox" checked={all} onChange={(e) => { const v = e.target.checked ? '*' : '131'; setAccount(v); set({ account: v }); }} /> Tất cả TK công nợ</label>
@@ -98,41 +96,41 @@ export function PartnerBalancesPage({ preset }: { preset?: PartnerBalancesPreset
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Dư Nợ cuối kỳ</div><div className="value"><Money value={d.totals.closingDebit} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Dư Có cuối kỳ</div><div className="value"><Money value={d.totals.closingCredit} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Số đối tượng</div><div className="value">{partners.toLocaleString('vi-VN')}</div></div>
-          </div>
+          <Kpis>
+                              <Kpi label="Dư Nợ cuối kỳ" value={<Money value={d.totals.closingDebit} blankZero={false} />} />
+                              <Kpi label="Dư Có cuối kỳ" value={<Money value={d.totals.closingCredit} blankZero={false} />} />
+                              <Kpi label="Số đối tượng" value={partners.toLocaleString('vi-VN')} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
-            <DataGrid
-              storageKey={`${preset?.code ?? 'acc38'}-v2`}
-              rows={(all ? d.accounts : []).flatMap((acc): GridRow[] => [
-                ...(noSubtotal ? [] : [{ ...acc, kind: 'group' as const, branchCode: '', partnerCode: '', partnerName: `${acc.accountCode} — ${acc.accountName}`, taxCode: '' }]),
-                ...d.rows.filter((r) => r.accountCode === acc.accountCode).map((r): GridRow => ({ ...r, kind: 'data' })),
-              ]).concat(all ? [] : d.rows.map((r): GridRow => ({ ...r, kind: 'data' })))}
-              rowKey={(r, i) => `${r.kind}-${r.accountCode}-${r.partnerCode}-${r.branchCode}-${i}`}
-              rowKind={(r) => r.kind}
-              onRowClick={(r) => openLedger(r)}
-              columns={[
-                { key: 'partnerCode', header: 'Mã khách hàng', type: 'code' },
-                { key: 'partnerName', header: 'Tên khách hàng' },
-                { key: 'openingDebit', header: 'Nợ đầu kỳ', type: 'money', sum: true },
-                { key: 'openingCredit', header: 'Có đầu kỳ', type: 'money', sum: true },
-                { key: 'debit', header: 'Ps Nợ', type: 'money', sum: true },
-                { key: 'credit', header: 'Ps Có', type: 'money', sum: true },
-                { key: 'closingDebit', header: 'Nợ cuối kỳ', type: 'money', sum: true, bold: true },
-                { key: 'closingCredit', header: 'Có cuối kỳ', type: 'money', sum: true, bold: true },
-                { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: !f.byBranch },
-                { key: 'accountCode', header: 'Tài khoản', type: 'code' },
-                { key: 'taxCode', header: 'Mã số thuế', type: 'code', hidden: true },
-                { key: 'groupName', header: 'Mã Nhóm', hidden: true, value: (r) => (r.groupCode ? `${r.groupCode} — ${r.groupName ?? ''}` : '') },
-              ] satisfies Column<GridRow>[]}
-            />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey={`${preset?.code ?? 'acc38'}-v2`}
+                            rows={(all ? d.accounts : []).flatMap((acc): GridRow[] => [
+                              ...(noSubtotal ? [] : [{ ...acc, kind: 'group' as const, branchCode: '', partnerCode: '', partnerName: `${acc.accountCode} — ${acc.accountName}`, taxCode: '' }]),
+                              ...d.rows.filter((r) => r.accountCode === acc.accountCode).map((r): GridRow => ({ ...r, kind: 'data' })),
+                            ]).concat(all ? [] : d.rows.map((r): GridRow => ({ ...r, kind: 'data' })))}
+                            rowKey={(r, i) => `${r.kind}-${r.accountCode}-${r.partnerCode}-${r.branchCode}-${i}`}
+                            rowKind={(r) => r.kind}
+                            onRowClick={(r) => openLedger(r)}
+                            columns={[
+                              { key: 'partnerCode', header: 'Mã khách hàng', type: 'code' },
+                              { key: 'partnerName', header: 'Tên khách hàng' },
+                              { key: 'openingDebit', header: 'Nợ đầu kỳ', type: 'money', sum: true },
+                              { key: 'openingCredit', header: 'Có đầu kỳ', type: 'money', sum: true },
+                              { key: 'debit', header: 'Ps Nợ', type: 'money', sum: true },
+                              { key: 'credit', header: 'Ps Có', type: 'money', sum: true },
+                              { key: 'closingDebit', header: 'Nợ cuối kỳ', type: 'money', sum: true, bold: true },
+                              { key: 'closingCredit', header: 'Có cuối kỳ', type: 'money', sum: true, bold: true },
+                              { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: !f.byBranch },
+                              { key: 'accountCode', header: 'Tài khoản', type: 'code' },
+                              { key: 'taxCode', header: 'Mã số thuế', type: 'code', hidden: true },
+                              { key: 'groupName', header: 'Mã Nhóm', hidden: true, value: (r) => (r.groupCode ? `${r.groupCode} — ${r.groupName ?? ''}` : '') },
+                            ] satisfies Column<GridRow>[]}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
     </>
   );

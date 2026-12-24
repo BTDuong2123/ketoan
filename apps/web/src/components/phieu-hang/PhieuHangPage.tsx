@@ -16,7 +16,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { DateRange, BranchSelect } from '@/components/filters';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { khoLabel, useKho } from './ChonKho';
-import { ErrorBox, Loading, openNextInEdit } from '@/components/ui';
+import { ErrorBox, Loading, openNextInEdit, Button, Card, Alert } from '@/components/ui';
 import { PhieuHangForm } from './PhieuHangForm';
 import { TRADE_TEMPLATES } from './printTemplates';
 import { PrintButton } from '@/components/print';
@@ -66,39 +66,39 @@ export function PhieuHangPage({ kind, code, seed, helpKey = 'phieu-hang', subtit
       <PageHeader title={info.label} code={code} helpKey={helpKey}
         subtitle={subtitle ?? `Thêm, sửa, xoá, duyệt ${info.label.toLowerCase()}`} />
       {svc.source === 'mock' && (
-        <div className="alert alert-info" style={{ marginBottom: 8 }}>
-          <b>DỮ LIỆU GIẢ</b> — màn đang chạy bằng dữ liệu mẫu lưu ở trình duyệt này (chưa vào sổ kế toán), chờ API thật.
-          Đổi nguồn ở <Link to="/tich-hop/nguon-du-lieu">API → Nguồn dữ liệu màn hình</Link>.
-        </div>
+        <Alert style={{ marginBottom: 8 }}>
+                        <b>DỮ LIỆU GIẢ</b> — màn đang chạy bằng dữ liệu mẫu lưu ở trình duyệt này (chưa vào sổ kế toán), chờ API thật.
+                        Đổi nguồn ở <Link to="/tich-hop/nguon-du-lieu">API → Nguồn dữ liệu màn hình</Link>.
+                      </Alert>
       )}
-      <div className="card">
-        <div className="filters">
-          <DateRange from={f.from} to={f.to} onChange={(from, to) => setF((x) => ({ ...x, from, to }))} />
-          <BranchSelect value={f.branchCodes} onChange={(v) => setF((x) => ({ ...x, branchCodes: v }))} />
-          <select className="select input" style={{ height: 30, width: 130 }} value={f.status} onChange={(e) => setF((x) => ({ ...x, status: e.target.value }))}>
-            <option value="">Mọi trạng thái</option><option value="draft">Nháp</option><option value="approved">Đã duyệt</option>
-          </select>
-          <form className="row" style={{ gap: 4 }} onSubmit={(e) => { e.preventDefault(); setF((x) => ({ ...x, search: search.trim() })); }}>
-            <input className="input" style={{ width: 220, height: 30 }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm: số phiếu, đối tượng, hoá đơn" />
-            <button className="btn btn-sm" type="submit">Tìm</button>
-          </form>
-        </div>
-        <div className="row" style={{ gap: 6, padding: '6px 0', flexWrap: 'wrap' }}>
-          <button className="btn btn-sm btn-primary" onClick={() => setEditing(emptyDoc(kind, workBranch.get() || (f.branchCodes.split(',')[0] ?? '')))}>+ Thêm</button>
-          <button className="btn btn-sm" disabled={!sel} onClick={() => { if (!sel) return; if (sel.status !== 'approved') openNextInEdit(); void open(sel); }}>{sel?.status === 'approved' ? 'Xem' : 'Sửa'}</button>
-          <button className="btn btn-sm" disabled={!sel || sel.status === 'approved' || del.isPending} onClick={() => { if (sel && window.confirm(`Xoá ${info.label.toLowerCase()} ${sel.docNo}?`)) del.mutate(sel.id); }}>Xoá</button>
-          <button className="btn btn-sm" disabled={!sel || status.isPending} onClick={() => sel && status.mutate({ id: sel.id, s: sel.status === 'approved' ? 'draft' : 'approved' })}>{sel?.status === 'approved' ? 'Bỏ duyệt' : 'Duyệt'}</button>
-          {TRADE_TEMPLATES[kind] && <PrintButton small screen={code} templates={TRADE_TEMPLATES[kind]!} disabled={!sel} title="In phiếu đang chọn" getDocs={async () => (sel ? [await svc.get(sel.id)] : [])} />}
-          <button className="btn btn-sm" onClick={() => void q.refetch()}>Nạp</button>
-          <button className="btn btn-sm" onClick={() => exportRef.current?.()}>Xuất Excel</button>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : status.error ? errorText(status.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid storageKey={`phieu-${kind}-v1`} exportName={`phieu-${kind}`} exportRef={exportRef} rows={q.data?.data ?? []} rowKey={(r) => r.id}
-            onSelect={setSel} onRowDoubleClick={(r) => void open(r)} rowClassName={(r) => (r.status === 'approved' ? '' : 'muted')} footerLabel="Cộng"
-            emptyText={`Chưa có ${info.label.toLowerCase()} trong khoảng này — bấm "+ Thêm"`} columns={columns} />
-        )}
-      </div>
+      <Card>
+                  <div className="filters">
+                    <DateRange from={f.from} to={f.to} onChange={(from, to) => setF((x) => ({ ...x, from, to }))} />
+                    <BranchSelect value={f.branchCodes} onChange={(v) => setF((x) => ({ ...x, branchCodes: v }))} />
+                    <select className="select input" style={{ height: 30, width: 130 }} value={f.status} onChange={(e) => setF((x) => ({ ...x, status: e.target.value }))}>
+                      <option value="">Mọi trạng thái</option><option value="draft">Nháp</option><option value="approved">Đã duyệt</option>
+                    </select>
+                    <form className="row" style={{ gap: 4 }} onSubmit={(e) => { e.preventDefault(); setF((x) => ({ ...x, search: search.trim() })); }}>
+                      <input className="input" style={{ width: 220, height: 30 }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm: số phiếu, đối tượng, hoá đơn" />
+                      <Button size="sm" type="submit">Tìm</Button>
+                    </form>
+                  </div>
+                  <div className="row" style={{ gap: 6, padding: '6px 8px', flexWrap: 'wrap' }}>
+                    <Button variant="primary" size="sm" onClick={() => setEditing(emptyDoc(kind, workBranch.get() || (f.branchCodes.split(',')[0] ?? '')))}>+ Thêm</Button>
+                    <Button size="sm" disabled={!sel} onClick={() => { if (!sel) return; if (sel.status !== 'approved') openNextInEdit(); void open(sel); }}>{sel?.status === 'approved' ? 'Xem' : 'Sửa'}</Button>
+                    <Button size="sm" disabled={!sel || sel.status === 'approved' || del.isPending} onClick={() => { if (sel && window.confirm(`Xoá ${info.label.toLowerCase()} ${sel.docNo}?`)) del.mutate(sel.id); }}>Xoá</Button>
+                    <Button size="sm" disabled={!sel || status.isPending} onClick={() => sel && status.mutate({ id: sel.id, s: sel.status === 'approved' ? 'draft' : 'approved' })}>{sel?.status === 'approved' ? 'Bỏ duyệt' : 'Duyệt'}</Button>
+                    {TRADE_TEMPLATES[kind] && <PrintButton small screen={code} templates={TRADE_TEMPLATES[kind]!} disabled={!sel} title="In phiếu đang chọn" getDocs={async () => (sel ? [await svc.get(sel.id)] : [])} />}
+                    <Button size="sm" onClick={() => void q.refetch()}>Nạp</Button>
+                    <Button size="sm" onClick={() => exportRef.current?.()}>Xuất Excel</Button>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : status.error ? errorText(status.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid storageKey={`phieu-${kind}-v1`} exportName={`phieu-${kind}`} exportRef={exportRef} rows={q.data?.data ?? []} rowKey={(r) => r.id}
+                      onSelect={setSel} onRowDoubleClick={(r) => void open(r)} rowClassName={(r) => (r.status === 'approved' ? '' : 'muted')} footerLabel="Cộng"
+                      emptyText={`Chưa có ${info.label.toLowerCase()} trong khoảng này — bấm "+ Thêm"`} columns={columns} />
+                  )}
+                </Card>
       {editing && <PhieuHangForm key={formKey} printScreen={code} value={editing} readOnly={editing.status === 'approved'} saving={save.isPending} error={save.error} onSave={(d) => save.mutate(d)} onClose={() => { setEditing(null); save.reset(); }} />}
     </>
   );

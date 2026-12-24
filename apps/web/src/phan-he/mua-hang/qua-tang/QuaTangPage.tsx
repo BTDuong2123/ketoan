@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { giftPlan } from '@ketoan/contracts/mua-hang';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Card, Tab, Tabs, Kpi, Kpis } from '@/components/ui';
 import { GIFT_SOURCE, P, useMuaHang, useNames, vnd } from '../du-lieu';
 import { dmy } from '../chung';
 import '../mua-hang.css';
@@ -49,44 +49,44 @@ export function QuaTangPage() {
       </div>
       <ErrorBox error={q.error ? errorText(q.error) : null} />
       {q.isLoading ? <Loading /> : <>
-        <div className="kpis">
-          <div className="card kpi"><div className="label" title="Quà NCC tặng theo chương trình, ngoài hợp đồng và quà kèm hoá đơn mua (KM người tiêu dùng)">Quà NCC tặng (chương trình, ngoài HĐ, kèm HĐ mua)</div><div className="value">{rows.filter((r) => r.source.startsWith('ncc') || r.source === 'promo_consumer').reduce((s, r) => s + r.inQty, 0)}</div></div>
-          <div className="card kpi"><div className="label">công ty tự mua — có VAT / không VAT</div><div className="value">{rows.filter((r) => r.source === 'self_buy' && r.hasVat).reduce((s, r) => s + r.inQty, 0)} / {rows.filter((r) => r.source === 'self_buy' && !r.hasVat).reduce((s, r) => s + r.inQty, 0)}</div></div>
-          <div className="card kpi"><div className="label">Đã xuất tặng</div><div className="value">{rows.reduce((s, r) => s + r.outQty, 0)}</div></div>
-          <div className="card kpi"><div className="label">Giá trị tồn quà</div><div className="value">{vnd(rows.reduce((s, r) => s + Math.max(0, r.onHand) * r.unitValue, 0))}</div></div>
-        </div>
+        <Kpis>
+                        <div className="card kpi"><div className="label" title="Quà NCC tặng theo chương trình, ngoài hợp đồng và quà kèm hoá đơn mua (KM người tiêu dùng)">Quà NCC tặng (chương trình, ngoài HĐ, kèm HĐ mua)</div><div className="value">{rows.filter((r) => r.source.startsWith('ncc') || r.source === 'promo_consumer').reduce((s, r) => s + r.inQty, 0)}</div></div>
+                        <Kpi label="công ty tự mua — có VAT / không VAT" value={<>{rows.filter((r) => r.source === 'self_buy' && r.hasVat).reduce((s, r) => s + r.inQty, 0)} / {rows.filter((r) => r.source === 'self_buy' && !r.hasVat).reduce((s, r) => s + r.inQty, 0)}</>} />
+                        <Kpi label="Đã xuất tặng" value={rows.reduce((s, r) => s + r.outQty, 0)} />
+                        <Kpi label="Giá trị tồn quà" value={vnd(rows.reduce((s, r) => s + Math.max(0, r.onHand) * r.unitValue, 0))} />
+                      </Kpis>
         {budgets.length > 0 && (
-          <div className="card card-body" style={{ marginBottom: 8 }}>
-            <h4 style={{ margin: '0 0 6px' }}>Ngân sách quà theo chương trình</h4>
-            <table className="mh-mini"><thead><tr><th>Chương trình</th><th className="num">Ngân sách</th><th className="num">Đã mua / nhận</th><th className="num">Đã xuất tặng</th><th className="num">Còn lại</th><th style={{ width: '30%' }} /></tr></thead><tbody>
-              {budgets.map((b) => <tr key={b.policy}><td className="mono">{b.program} <span className="muted">{b.name}</span></td><td className="num">{vnd(b.amount)}</td><td className="num">{vnd(b.bought)}</td><td className="num">{vnd(b.used)}</td><td className={`num ${b.left < 0 ? 'mh-bad' : ''}`}>{vnd(b.left)}</td><td><div className="mh-bar"><span className={b.pct > 100 ? 'over' : 'used'} style={{ width: `${Math.min(100, b.pct)}%` }} /></div></td></tr>)}
-            </tbody></table>
-          </div>
+          <Card pad style={{ marginBottom: 8 }}>
+                              <h4 style={{ margin: '0 0 6px' }}>Ngân sách quà theo chương trình</h4>
+                              <table className="mh-mini"><thead><tr><th>Chương trình</th><th className="num">Ngân sách</th><th className="num">Đã mua / nhận</th><th className="num">Đã xuất tặng</th><th className="num">Còn lại</th><th style={{ width: '30%' }} /></tr></thead><tbody>
+                                {budgets.map((b) => <tr key={b.policy}><td className="mono">{b.program} <span className="muted">{b.name}</span></td><td className="num">{vnd(b.amount)}</td><td className="num">{vnd(b.bought)}</td><td className="num">{vnd(b.used)}</td><td className={`num ${b.left < 0 ? 'mh-bad' : ''}`}>{vnd(b.left)}</td><td><div className="mh-bar"><span className={b.pct > 100 ? 'over' : 'used'} style={{ width: `${Math.min(100, b.pct)}%` }} /></div></td></tr>)}
+                              </tbody></table>
+                            </Card>
         )}
         {over.map((r, i) => <div key={i} className="mh-check error">⛔ Xuất vượt tồn: {r.name} tại {names.branchName(r.branchCode)} ({r.program || 'không chương trình'}) — nhập {r.inQty}, xuất {r.outQty}. Kiểm tra phiếu nhập quà chưa duyệt hoặc xuất sai chương trình.</div>)}
         {entitlement.filter((e) => e.expected !== e.got).map((e, i) => <div key={i} className="mh-check warn">⚠ {e.doc}: {e.name} — được hưởng {e.expected}, ghi nhận {e.got} ({e.got < e.expected ? `thiếu ${e.expected - e.got}` : `thừa ${e.got - e.expected}`})</div>)}
-        <div className="card" style={{ marginTop: 8 }}>
-          <div className="tabs">{([['detail', 'Chi tiết theo mã / chi nhánh'], ['source', 'Tổng hợp theo nguồn & VAT'], ['program', 'Tổng hợp theo chương trình']] as const).map(([k, l]) => <button key={k} className={`tab ${group === k ? 'active' : ''}`} onClick={() => setGroup(k)}>{l}</button>)}</div>
-          <div className="table-wrap">
-            {grouped ? (
-              <table className="grid"><thead><tr><th>Nhóm</th><th className="num">Nhập</th><th className="num">Xuất</th><th className="num">Tồn</th><th className="num">Giá trị tồn</th></tr></thead><tbody>
-                {grouped.map((g) => <tr key={g.key}><td>{g.key}</td><td className="num">{g.inQty}</td><td className="num">{g.outQty}</td><td className={`num ${g.inQty - g.outQty < 0 ? 'mh-bad' : ''}`}>{g.inQty - g.outQty}</td><td className="num">{vnd(g.value)}</td></tr>)}
-              </tbody></table>
-            ) : (
-              <table className="grid"><thead><tr><th>Mã quà</th><th>Tên</th><th>Chi nhánh</th><th>Nguồn</th><th>Chương trình</th><th>VAT</th><th className="num">Đầu kỳ</th><th className="num">Nhập</th><th className="num">Xuất</th><th className="num">Tồn</th><th className="num">Đơn giá trị</th><th>Chứng từ</th></tr></thead><tbody>
-                {rows.map((r, i) => <tr key={i}><td className="mono">{r.sku}</td><td>{r.name}</td><td>{names.branchName(r.branchCode)}</td><td>{GIFT_SOURCE[r.source] ?? r.source}</td><td className="mono">{r.program}</td><td>{r.hasVat ? 'Có' : 'Không'}</td><td className="num">{r.openQty || ''}</td><td className="num">{r.inQty}</td><td className="num">{r.outQty}</td><td className={`num ${r.onHand < 0 ? 'mh-bad' : ''}`}><b>{r.onHand}</b></td><td className="num">{vnd(r.unitValue)}</td><td style={{ fontSize: 12 }}>{r.docs.join(', ')}</td></tr>)}
-                {!rows.length && <tr><td colSpan={12} className="muted" style={{ textAlign: 'center', padding: 12 }}>Chưa có quà — ghi bằng phiếu Nhận quà / Xuất quà tặng hoặc dòng quà trên phiếu nhập (MH11)</td></tr>}
-              </tbody></table>
-            )}
-          </div>
-        </div>
+        <Card style={{ marginTop: 8 }}>
+                        <Tabs>{([['detail', 'Chi tiết theo mã / chi nhánh'], ['source', 'Tổng hợp theo nguồn & VAT'], ['program', 'Tổng hợp theo chương trình']] as const).map(([k, l]) => <Tab key={k} active={group === k} onClick={() => setGroup(k)}>{l}</Tab>)}</Tabs>
+                        <div className="table-wrap">
+                          {grouped ? (
+                            <table className="grid"><thead><tr><th>Nhóm</th><th className="num">Nhập</th><th className="num">Xuất</th><th className="num">Tồn</th><th className="num">Giá trị tồn</th></tr></thead><tbody>
+                              {grouped.map((g) => <tr key={g.key}><td>{g.key}</td><td className="num">{g.inQty}</td><td className="num">{g.outQty}</td><td className={`num ${g.inQty - g.outQty < 0 ? 'mh-bad' : ''}`}>{g.inQty - g.outQty}</td><td className="num">{vnd(g.value)}</td></tr>)}
+                            </tbody></table>
+                          ) : (
+                            <table className="grid"><thead><tr><th>Mã quà</th><th>Tên</th><th>Chi nhánh</th><th>Nguồn</th><th>Chương trình</th><th>VAT</th><th className="num">Đầu kỳ</th><th className="num">Nhập</th><th className="num">Xuất</th><th className="num">Tồn</th><th className="num">Đơn giá trị</th><th>Chứng từ</th></tr></thead><tbody>
+                              {rows.map((r, i) => <tr key={i}><td className="mono">{r.sku}</td><td>{r.name}</td><td>{names.branchName(r.branchCode)}</td><td>{GIFT_SOURCE[r.source] ?? r.source}</td><td className="mono">{r.program}</td><td>{r.hasVat ? 'Có' : 'Không'}</td><td className="num">{r.openQty || ''}</td><td className="num">{r.inQty}</td><td className="num">{r.outQty}</td><td className={`num ${r.onHand < 0 ? 'mh-bad' : ''}`}><b>{r.onHand}</b></td><td className="num">{vnd(r.unitValue)}</td><td style={{ fontSize: 12 }}>{r.docs.join(', ')}</td></tr>)}
+                              {!rows.length && <tr><td colSpan={12} className="muted" style={{ textAlign: 'center', padding: 12 }}>Chưa có quà — ghi bằng phiếu Nhận quà / Xuất quà tặng hoặc dòng quà trên phiếu nhập (MH11)</td></tr>}
+                            </tbody></table>
+                          )}
+                        </div>
+                      </Card>
         {outs.length > 0 && (
-          <div className="card card-body">
-            <h4 style={{ margin: '0 0 6px' }}>Phiếu xuất quà tặng đã duyệt</h4>
-            <table className="mh-mini"><thead><tr><th>Ngày</th><th>Phiếu</th><th>Chi nhánh</th><th>Quà</th><th>Ghi chú</th></tr></thead><tbody>
-              {outs.map((d) => <tr key={d.id}><td>{dmy(d.docDate)}</td><td className="mono">{d.docNo}</td><td>{names.branchName(d.branchCode)}</td><td>{d.lines.map((l) => `${l.sku} × ${l.qty}${l.program ? ` (${l.program})` : ''}`).join(', ')}</td><td>{d.note}</td></tr>)}
-            </tbody></table>
-          </div>
+          <Card pad>
+                              <h4 style={{ margin: '0 0 6px' }}>Phiếu xuất quà tặng đã duyệt</h4>
+                              <table className="mh-mini"><thead><tr><th>Ngày</th><th>Phiếu</th><th>Chi nhánh</th><th>Quà</th><th>Ghi chú</th></tr></thead><tbody>
+                                {outs.map((d) => <tr key={d.id}><td>{dmy(d.docDate)}</td><td className="mono">{d.docNo}</td><td>{names.branchName(d.branchCode)}</td><td>{d.lines.map((l) => `${l.sku} × ${l.qty}${l.program ? ` (${l.program})` : ''}`).join(', ')}</td><td>{d.note}</td></tr>)}
+                              </tbody></table>
+                            </Card>
         )}
         <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Hạch toán: quà NCC tặng không hoá đơn Nợ 1561 (kho quà) / Có 711 theo giá trị hợp lý; quà tự mua như hàng mua (có VAT thì 1331); xuất tặng Nợ 641 / Có 1561 theo giá vốn.</div>
       </>}

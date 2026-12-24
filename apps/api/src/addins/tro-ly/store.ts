@@ -85,6 +85,8 @@ export function deleteEntry(tenantId: string, id: string): Promise<boolean> {
   });
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /** Nhập nhiều mục (từ tệp JSONL): mục trùng id thì ghi đè, còn lại thêm mới. */
 export function importEntries(tenantId: string, actor: string, items: Partial<TrainingEntry>[]): Promise<{ added: number; updated: number }> {
   return serial(async () => {
@@ -102,7 +104,7 @@ export function importEntries(tenantId: string, actor: string, items: Partial<Tr
       };
       const old = it.id ? byId.get(it.id) : undefined;
       if (old) { byId.set(old.id, { ...old, ...base, updatedBy: actor, updatedAt: now }); updated++; }
-      else { const e = { id: it.id || randomUUID(), ...base, createdBy: actor, createdAt: now, updatedBy: actor, updatedAt: now }; byId.set(e.id, e); added++; }
+      else { const e = { id: UUID.test(String(it.id)) ? String(it.id) : randomUUID(), ...base, createdBy: actor, createdAt: now, updatedBy: actor, updatedAt: now }; byId.set(e.id, e); added++; }
     }
     await writeEntries(tenantId, [...byId.values()]);
     return { added, updated };

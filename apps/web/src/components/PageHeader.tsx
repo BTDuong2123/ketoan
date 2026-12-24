@@ -9,6 +9,7 @@ import { HelpCircle, Printer } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { HelpDrawer } from './HelpDrawer';
 import { DEFAULT_DATA_SCREENS, RestoreDefaultsButton } from '@/features/flow/DefaultDataPages';
+import { Button } from '@/components/ui';
 
 export function PageHeader({ title, code, subtitle, actions, helpKey }: { title: string; code?: string; subtitle?: string; actions?: ReactNode; helpKey?: string }) {
   const [help, setHelp] = useState(false);
@@ -28,14 +29,14 @@ export function PageHeader({ title, code, subtitle, actions, helpKey }: { title:
         {actions}
         {code && DEFAULT_DATA_SCREENS[code] && <RestoreDefaultsButton datasetKey={DEFAULT_DATA_SCREENS[code]!.key} title={DEFAULT_DATA_SCREENS[code]!.title} />}
         {code && (
-          <button className="btn" onClick={() => window.print()} title="In màn hình đang xem">
-            <Printer size={16} /> In
-          </button>
+          <Button onClick={() => window.print()} title="In màn hình đang xem">
+                              <Printer size={16} /> In
+                            </Button>
         )}
         {helpKey && (
-          <button className="btn btn-help" onClick={() => setHelp(true)}>
-            <HelpCircle size={16} /> Hướng dẫn
-          </button>
+          <Button variant="help" onClick={() => setHelp(true)}>
+                              <HelpCircle size={16} /> Hướng dẫn
+                            </Button>
         )}
       </div>
       {help && helpKey && <HelpDrawer guideKey={helpKey} onClose={() => setHelp(false)} />}

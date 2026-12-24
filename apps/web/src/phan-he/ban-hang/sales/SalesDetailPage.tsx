@@ -9,7 +9,7 @@ import { date, defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Badge, Card, Kpi, Kpis, Button, Field } from '@/components/ui';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
 import { KindSelect, Qty, ScopeSelect } from '../../../components/salesFilters';
 import { DataGrid, type Column } from '@/components/DataGrid';
@@ -54,56 +54,55 @@ export function SalesDetailPage() {
               <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
               <KindSelect value={f.kind} onChange={(kind) => set({ kind })} />
               <ScopeSelect value={f.scope} onChange={(scope) => set({ scope })} />
-              <div className="field">
-                <label>Tìm kiếm</label>
-                <input className="input w-lg" placeholder="Mã hàng, tên hàng, số chứng từ, khách…" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-              </div>
-              <button className="btn btn-primary" type="submit">Tìm</button>
+              <Field label="Tìm kiếm">
+                                    <input className="input w-lg" placeholder="Mã hàng, tên hàng, số chứng từ, khách…" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+                                  </Field>
+              <Button variant="primary" type="submit">Tìm</Button>
             </form>
           </>
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Số chứng từ</div><div className="value">{d.totals.documents.toLocaleString('vi-VN')}</div></div>
-            <div className="card kpi"><div className="label">Tiền hàng (chưa thuế)</div><div className="value"><Money value={d.totals.amount} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Thuế GTGT</div><div className="value"><Money value={d.totals.tax} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Tổng thanh toán</div><div className="value"><Money value={d.totals.total} blankZero={false} /></div></div>
-          </div>
+          <Kpis>
+                              <Kpi label="Số chứng từ" value={d.totals.documents.toLocaleString('vi-VN')} />
+                              <Kpi label="Tiền hàng (chưa thuế)" value={<Money value={d.totals.amount} blankZero={false} />} />
+                              <Kpi label="Thuế GTGT" value={<Money value={d.totals.tax} blankZero={false} />} />
+                              <Kpi label="Tổng thanh toán" value={<Money value={d.totals.total} blankZero={false} />} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có dòng hàng nào trong khoảng này" /> : (
-            <>
-              <DataGrid
-                storageKey="bh01"
-                rows={d.rows}
-                rowKey={(r) => String(r.id)}
-                onRowClick={(r) => setDocId(r.sourceDocumentId)}
-                note={`Cả kỳ: ${d.totals.lines.toLocaleString('vi-VN')} dòng`}
-                columns={[
-                  { key: 'docDate', header: 'Ngày', type: 'date' },
-                  { key: 'docNo', header: 'Số chứng từ', type: 'code', render: (r) => <>{r.docNo}{r.isReturn && <span className="badge badge-warn" style={{ marginLeft: 6 }}>Trả lại</span>}</> },
-                  { key: 'invoiceSerial', header: 'Ký hiệu', type: 'code' },
-                  { key: 'invoiceNo', header: 'Số hoá đơn', type: 'code' },
-                  { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
-                  { key: 'partnerCode', header: 'Mã khách', type: 'code', hidden: true },
-                  { key: 'partnerName', header: 'Khách hàng' },
-                  { key: 'sku', header: 'Mã hàng', type: 'code' },
-                  { key: 'name', header: 'Tên hàng', render: (r) => <>{r.name}{r.isGift && <span className="badge badge-gray" style={{ marginLeft: 6 }}>Tặng</span>}</> },
-                  { key: 'unit', header: 'ĐVT' },
-                  { key: 'qty', header: 'Số lượng', type: 'qty', sum: true },
-                  { key: 'unitPrice', header: 'Đơn giá', type: 'money' },
-                  { key: 'discount', header: 'Chiết khấu', type: 'money', sum: true, hidden: true },
-                  { key: 'amount', header: 'Tiền hàng', type: 'money', sum: true },
-                  { key: 'taxRate', header: 'Thuế suất', value: (r) => (r.taxRate === null ? r.taxCode : r.taxCode === 'KCT' ? 'KCT' : `${r.taxRate}%`) },
-                  { key: 'tax', header: 'Tiền thuế', type: 'money', sum: true },
-                  { key: 'total', header: 'Tổng tiền', type: 'money', sum: true },
-                ] satisfies Column<Row>[]}
-              />
-            </>
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có dòng hàng nào trong khoảng này" /> : (
+                          <>
+                            <DataGrid
+                              storageKey="bh01"
+                              rows={d.rows}
+                              rowKey={(r) => String(r.id)}
+                              onRowClick={(r) => setDocId(r.sourceDocumentId)}
+                              note={`Cả kỳ: ${d.totals.lines.toLocaleString('vi-VN')} dòng`}
+                              columns={[
+                                { key: 'docDate', header: 'Ngày', type: 'date' },
+                                { key: 'docNo', header: 'Số chứng từ', type: 'code', render: (r) => <>{r.docNo}{r.isReturn && <Badge tone="warn" style={{ marginLeft: 6 }}>Trả lại</Badge>}</> },
+                                { key: 'invoiceSerial', header: 'Ký hiệu', type: 'code' },
+                                { key: 'invoiceNo', header: 'Số hoá đơn', type: 'code' },
+                                { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
+                                { key: 'partnerCode', header: 'Mã khách', type: 'code', hidden: true },
+                                { key: 'partnerName', header: 'Khách hàng' },
+                                { key: 'sku', header: 'Mã hàng', type: 'code' },
+                                { key: 'name', header: 'Tên hàng', render: (r) => <>{r.name}{r.isGift && <Badge style={{ marginLeft: 6 }}>Tặng</Badge>}</> },
+                                { key: 'unit', header: 'ĐVT' },
+                                { key: 'qty', header: 'Số lượng', type: 'qty', sum: true },
+                                { key: 'unitPrice', header: 'Đơn giá', type: 'money' },
+                                { key: 'discount', header: 'Chiết khấu', type: 'money', sum: true, hidden: true },
+                                { key: 'amount', header: 'Tiền hàng', type: 'money', sum: true },
+                                { key: 'taxRate', header: 'Thuế suất', value: (r) => (r.taxRate === null ? r.taxCode : r.taxCode === 'KCT' ? 'KCT' : `${r.taxRate}%`) },
+                                { key: 'tax', header: 'Tiền thuế', type: 'money', sum: true },
+                                { key: 'total', header: 'Tổng tiền', type: 'money', sum: true },
+                              ] satisfies Column<Row>[]}
+                            />
+                          </>
+                        )}
+                      </Card>
       </FilterLayout>
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}
     </>

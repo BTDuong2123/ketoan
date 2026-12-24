@@ -9,11 +9,11 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import { jsonSchemaTransform, serializerCompiler } from 'fastify-type-provider-zod';
 import { env } from './config/env.js';
 import { db } from './db/client.js';
 import { authPlugin } from './core/auth.js';
-import { registerErrorHandler } from './core/http.js';
+import { registerErrorHandler, zodValidator } from './core/http.js';
 import { selectEnabled } from './core/addins.js';
 import { BUILTIN_ADDINS } from './addins/index.js';
 
@@ -26,11 +26,19 @@ export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL },
     bodyLimit: 20 * 1024 * 1024,
+    // hop 0 = máy nối trực tiếp tới API; chỉ tin đúng số lớp proxy đã khai, không thì ai cũng giả được X-Forwarded-For.
+    trustProxy: (_addr, hop) => hop < env.TRUST_PROXY,
   });
 
-  app.setValidatorCompiler(validatorCompiler);
+  app.setValidatorCompiler(zodValidator);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandler(app);
+
+  // Đầu mục bảo mật cho mọi phản hồi; dữ liệu sổ sách không lưu đệm (route tự đặt cache-control thì giữ nguyên).
+  app.addHook('onSend', async (req, reply) => {
+    reply.header('x-content-type-options', 'nosniff').header('x-frame-options', 'SAMEORIGIN').header('referrer-policy', 'same-origin');
+    if (!reply.hasHeader('cache-control') && req.routeOptions.url?.startsWith('/api/v1/')) reply.header('cache-control', 'no-store');
+  });
 
   await app.register(cors, {
     origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()),

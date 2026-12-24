@@ -48,7 +48,7 @@ export async function accessRoutes(app: FastifyInstance): Promise<void> {
 
   r.post('/api/v1/auth/change-password', {
     schema: { tags, summary: 'Tự đổi mật khẩu', body: changePasswordSchema },
-    handler: async (req) => ok(await accessService.changeOwnPassword(authOf(req), req.body.currentPassword, req.body.newPassword, reissueFor(req))),
+    handler: async (req) => ok(await accessService.changeOwnPassword(authOf(req), req.body.currentPassword, req.body.newPassword, reissueFor(req), req.ip)),
   });
 
   r.post('/api/v1/auth/logout-others', {

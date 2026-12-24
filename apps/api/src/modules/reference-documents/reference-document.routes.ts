@@ -31,7 +31,7 @@ const item = z.object({
   total: z.number().finite().min(0).default(0),
   dueDate: day.optional(),
   description: z.string().trim().max(1000).default(''),
-  payload: z.record(z.unknown()).default({}).describe('Nội dung gốc (dòng hàng…) lưu nguyên để xem'),
+  payload: z.record(z.string(), z.unknown()).default({}).describe('Nội dung gốc (dòng hàng…) lưu nguyên để xem'),
   status: z.enum(['open', 'closed']).optional().describe('closed = đơn đã huỷ / đóng ở hệ thống nguồn'),
 });
 

@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Field, Loading, Modal } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, Alert, Button, Badge, Card, Kpi, Kpis } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 
 interface Patch { invoice: Record<string, string>; declareMonth: string; deductible: boolean; paymentRef: string; note: string; updatedBy: string; updatedAt: string }
@@ -49,66 +49,64 @@ export function TaxInfoPage() {
           <>
             <form className="rp-form" onSubmit={(e) => { e.preventDefault(); set({ search: search.trim() }); }}>
               <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
-              <div className="field">
-                <label>Hoá đơn</label>
-                <select className="select input" value={f.direction} onChange={(e) => set({ direction: e.target.value })}>
-                  <option value="input">Mua vào</option>
-                  <option value="output">Bán ra</option>
-                  <option value="">Mua vào và bán ra</option>
-                </select>
-              </div>
+              <Field label="Hoá đơn">
+                                          <select className="select input" value={f.direction} onChange={(e) => set({ direction: e.target.value })}>
+                                            <option value="input">Mua vào</option>
+                                            <option value="output">Bán ra</option>
+                                            <option value="">Mua vào và bán ra</option>
+                                          </select>
+                                        </Field>
               <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-              <div className="field">
-                <label>Hiện</label>
-                <select className="select input" value={f.show} onChange={(e) => set({ show: e.target.value })}>
-                  {SHOW.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
-                </select>
-              </div>
-              <div className="field"><label>Tìm</label><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} onBlur={() => set({ search: search.trim() })} placeholder="Số chứng từ, số hoá đơn, tên, MST…" /></div>
+              <Field label="Hiện">
+                                          <select className="select input" value={f.show} onChange={(e) => set({ show: e.target.value })}>
+                                            {SHOW.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
+                                          </select>
+                                        </Field>
+              <Field label="Tìm"><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} onBlur={() => set({ search: search.trim() })} placeholder="Số chứng từ, số hoá đơn, tên, MST…" /></Field>
             </form>
           </>
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Chứng từ, hoá đơn trong kỳ</div><div className="value">{d.counts.all.toLocaleString('vi-VN')}</div></div>
-            <div className="card kpi"><div className="label">Cần bổ sung</div><div className={`value ${d.counts.issues ? 'text-bad' : ''}`}>{d.counts.issues.toLocaleString('vi-VN')}</div></div>
-            <div className="card kpi"><div className="label">Đã bổ sung</div><div className="value">{d.counts.patched.toLocaleString('vi-VN')}</div></div>
-          </div>
+          <Kpis>
+                              <Kpi label="Chứng từ, hoá đơn trong kỳ" value={d.counts.all.toLocaleString('vi-VN')} />
+                              <div className="card kpi"><div className="label">Cần bổ sung</div><div className={`value ${d.counts.issues ? 'text-bad' : ''}`}>{d.counts.issues.toLocaleString('vi-VN')}</div></div>
+                              <Kpi label="Đã bổ sung" value={d.counts.patched.toLocaleString('vi-VN')} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {d?.truncated && <div className="alert alert-warn" style={{ margin: '0 12px 8px' }}>Chỉ hiện 5.000 dòng đầu: thu hẹp khoảng ngày hoặc chi nhánh.</div>}
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text={f.show === 'issues' ? 'Không có chứng từ nào cần bổ sung trong khoảng này' : 'Không có chứng từ trong khoảng này'} /> : (
-            <DataGrid
-              storageKey="acc78"
-              rows={d.rows}
-              rowKey={(r) => `${r.eventId}-${r.invoiceNo}`}
-              onRowClick={(r) => setEditing(r)}
-              columns={[
-                { key: 'docDate', header: 'Ngày CT', type: 'date' },
-                { key: 'docNo', header: 'Số chứng từ', type: 'code' },
-                { key: 'docType', header: 'Loại', value: (r) => DOC_TYPE_LABELS[r.docType as DocType] ?? r.docType },
-                { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
-                { key: 'invoiceNo', header: 'Số HĐ', type: 'code' },
-                { key: 'serial', header: 'Ký hiệu', type: 'code' },
-                { key: 'invoiceDate', header: 'Ngày HĐ', type: 'date' },
-                { key: 'name', header: f.direction === 'output' ? 'Người mua' : 'Người bán', value: (r) => r.name || r.partnerName },
-                { key: 'taxCode', header: 'Mã số thuế', type: 'code' },
-                { key: 'amount', header: 'Tiền hàng', type: 'money', sum: true, value: (r) => (r.hasInvoice ? r.amount : r.docTotal) },
-                { key: 'tax', header: 'Thuế GTGT', type: 'money', sum: true },
-                { key: 'declareMonth', header: 'Kỳ kê khai', value: (r) => (r.declareMonth ? `${r.declareMonth.slice(5)}/${r.declareMonth.slice(0, 4)}` : '') },
-                { key: 'deductible', header: 'Khấu trừ', value: (r) => (r.direction === 'input' && r.hasInvoice ? (r.deductible ? 'Được' : 'Không') : ''), render: (r) => (r.direction === 'input' && r.hasInvoice ? <span className={r.deductible ? '' : 'text-bad'}>{r.deductible ? 'Được' : 'Không'}</span> : null) },
-                { key: 'issues', header: 'Cần bổ sung', value: (r) => r.issues.join('; '), render: (r) => <span className="text-bad">{r.issues.join('; ')}</span> },
-                { key: 'patch', header: 'Đã bổ sung', value: (r) => (r.patch ? 'Có' : ''), render: (r) => (r.patch ? <span className="badge badge-ok">Đã bổ sung</span> : null) },
-              ] satisfies Column<Row>[]}
-            />
-          )}
-          <p className="muted" style={{ margin: 12 }}>
-            Bấm một dòng để bổ sung. Bổ sung hoá đơn cho chứng từ chưa có hoá đơn thì chứng từ chuyển về chờ định khoản lại (ACC14); định khoản lại thì lên sổ hoá đơn, bảng kê và tờ khai.
-            Phần bổ sung được giữ khi hệ thống bán hàng gửi lại chứng từ.
-          </p>
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {d?.truncated && <Alert tone="warn" style={{ margin: '0 12px 8px' }}>Chỉ hiện 5.000 dòng đầu: thu hẹp khoảng ngày hoặc chi nhánh.</Alert>}
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text={f.show === 'issues' ? 'Không có chứng từ nào cần bổ sung trong khoảng này' : 'Không có chứng từ trong khoảng này'} /> : (
+                          <DataGrid
+                            storageKey="acc78"
+                            rows={d.rows}
+                            rowKey={(r) => `${r.eventId}-${r.invoiceNo}`}
+                            onRowClick={(r) => setEditing(r)}
+                            columns={[
+                              { key: 'docDate', header: 'Ngày CT', type: 'date' },
+                              { key: 'docNo', header: 'Số chứng từ', type: 'code' },
+                              { key: 'docType', header: 'Loại', value: (r) => DOC_TYPE_LABELS[r.docType as DocType] ?? r.docType },
+                              { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
+                              { key: 'invoiceNo', header: 'Số HĐ', type: 'code' },
+                              { key: 'serial', header: 'Ký hiệu', type: 'code' },
+                              { key: 'invoiceDate', header: 'Ngày HĐ', type: 'date' },
+                              { key: 'name', header: f.direction === 'output' ? 'Người mua' : 'Người bán', value: (r) => r.name || r.partnerName },
+                              { key: 'taxCode', header: 'Mã số thuế', type: 'code' },
+                              { key: 'amount', header: 'Tiền hàng', type: 'money', sum: true, value: (r) => (r.hasInvoice ? r.amount : r.docTotal) },
+                              { key: 'tax', header: 'Thuế GTGT', type: 'money', sum: true },
+                              { key: 'declareMonth', header: 'Kỳ kê khai', value: (r) => (r.declareMonth ? `${r.declareMonth.slice(5)}/${r.declareMonth.slice(0, 4)}` : '') },
+                              { key: 'deductible', header: 'Khấu trừ', value: (r) => (r.direction === 'input' && r.hasInvoice ? (r.deductible ? 'Được' : 'Không') : ''), render: (r) => (r.direction === 'input' && r.hasInvoice ? <span className={r.deductible ? '' : 'text-bad'}>{r.deductible ? 'Được' : 'Không'}</span> : null) },
+                              { key: 'issues', header: 'Cần bổ sung', value: (r) => r.issues.join('; '), render: (r) => <span className="text-bad">{r.issues.join('; ')}</span> },
+                              { key: 'patch', header: 'Đã bổ sung', value: (r) => (r.patch ? 'Có' : ''), render: (r) => (r.patch ? <Badge tone="ok">Đã bổ sung</Badge> : null) },
+                            ] satisfies Column<Row>[]}
+                          />
+                        )}
+                        <p className="muted" style={{ margin: 12 }}>
+                          Bấm một dòng để bổ sung. Bổ sung hoá đơn cho chứng từ chưa có hoá đơn thì chứng từ chuyển về chờ định khoản lại (ACC14); định khoản lại thì lên sổ hoá đơn, bảng kê và tờ khai.
+                          Phần bổ sung được giữ khi hệ thống bán hàng gửi lại chứng từ.
+                        </p>
+                      </Card>
       </FilterLayout>
       {editing && <TaxInfoDialog row={editing} onClose={() => setEditing(null)} />}
     </>
@@ -145,9 +143,9 @@ function TaxInfoDialog({ row, onClose }: { row: Row; onClose: () => void }) {
   return (
     <Modal wide title={`Bổ sung thông tin thuế — ${DOC_TYPE_LABELS[row.docType as DocType] ?? row.docType} ${row.docNo}`} onClose={onClose}
       footer={<>
-        {p && !readOnly && <button className="btn btn-danger" style={{ marginRight: 'auto' }} disabled={remove.isPending} onClick={() => window.confirm('Bỏ toàn bộ phần đã bổ sung, trở về thông tin gốc của chứng từ?') && remove.mutate()}>Bỏ phần bổ sung</button>}
-        <button className="btn" onClick={onClose}>Đóng</button>
-        {!readOnly && <button className="btn btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>Ghi</button>}
+        {p && !readOnly && <Button variant="danger" style={{ marginRight: 'auto' }} disabled={remove.isPending} onClick={() => window.confirm('Bỏ toàn bộ phần đã bổ sung, trở về thông tin gốc của chứng từ?') && remove.mutate()}>Bỏ phần bổ sung</Button>}
+        <Button onClick={onClose}>Đóng</Button>
+        {!readOnly && <Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>Ghi</Button>}
       </>}>
       <div className="full muted">
         Chứng từ ngày {date(row.docDate)}, chi nhánh {row.branchCode}{row.partnerName ? `, đối tượng ${row.partnerCode} — ${row.partnerName}` : ''}, tổng tiền {money(row.docTotal)}.
@@ -156,7 +154,7 @@ function TaxInfoDialog({ row, onClose }: { row: Row; onClose: () => void }) {
       <div className="full field-title">Hoá đơn</div>
       {!row.trade || row.manual
         ? <div className="full muted">Phiếu nhập tay: sửa hoá đơn ngay trên phiếu (mở phiếu, sửa dòng thuế, ghi lại). Ở đây chỉ chọn kỳ kê khai, khấu trừ, chứng từ thanh toán.</div>
-        : !row.hasInvoice && <div className="full alert alert-warn">Chứng từ chưa có hoá đơn. Nhập ít nhất số và ngày hoá đơn: chứng từ chuyển về chờ định khoản lại, định khoản lại thì lên bảng kê, tờ khai.</div>}
+        : !row.hasInvoice && <Alert tone="warn" className="full">Chứng từ chưa có hoá đơn. Nhập ít nhất số và ngày hoá đơn: chứng từ chuyển về chờ định khoản lại, định khoản lại thì lên bảng kê, tờ khai.</Alert>}
       {invField('no', 'Số hoá đơn', row.invoiceNo, { mono: true })}
       {invField('serial', 'Ký hiệu', row.serial, { mono: true })}
       {invField('form', 'Mẫu số', row.form, { mono: true })}

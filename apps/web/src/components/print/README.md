@@ -12,7 +12,7 @@ Mọi mẫu in phiếu, chứng từ đều dựng trên thư mục này. In b�
 
 Căn cứ in dưới mẫu số: `FORM_NOTE` trong `blocks.tsx` (chế độ kế toán hiện hành, TT99/2025); mẫu thuế truyền `formNote` riêng.
 
-Kiểu chữ, khổ giấy: `styles/theme.css`, mục "Khung in dùng chung" (lớp `.pd-*`, trang có tên `pA4`, `pA5L`, `pRoll`…).
+Kiểu chữ, khổ giấy: `styles/tai-lieu-in.css` (lớp `.pd-*`, trang có tên `pA4`, `pA5L`, `pRoll`…).
 
 ## Mẫu của từng màn ở đâu
 
@@ -39,7 +39,7 @@ Kiểu chữ, khổ giấy: `styles/theme.css`, mục "Khung in dùng chung" (l�
 
 - Mẫu chuẩn (phiếu thu / chi, nhập / xuất kho, ủy nhiệm chi, bill 80mm): sửa trong `forms.tsx` — mọi màn dùng mẫu đó đổi theo.
 - Mẫu riêng của một màn: sửa trong tệp mẫu của màn (bảng trên).
-- Đổi khổ giấy, lề: `paper` của mẫu; lề từng khổ ở `@page` trong `theme.css`.
+- Đổi khổ giấy, lề: `paper` của mẫu; lề từng khổ ở `@page` trong `tai-lieu-in.css`.
 
 ## Thêm mẫu cho một màn đã có nút In
 

@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { AccountPicker, ListPicker, PartnerPicker } from '@/components/pickers';
@@ -27,46 +27,46 @@ export function PaymentMethodsPage() {
   return (
     <>
       <PageHeader title="Hình thức thanh toán" code="DM05" subtitle="Mỗi hình thức ứng với một tài khoản tiền (tiền mặt, tài khoản ngân hàng…)" helpKey="hinh-thuc-thanh-toan" />
-      <div className="card">
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá hình thức ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="dm05-v2"
-            exportName="hinh-thuc-thanh-toan"
-            groupable
-            exportRef={exportRef}
-            rows={q.data ?? []}
-            rowKey={(m) => m.code}
-            onSelect={setSel}
-            onRowDoubleClick={(m) => canWrite && setEditing(m)}
-            rowClassName={(m) => (m.isActive ? '' : 'muted')}
-            footerLabel={false}
-            columns={[
-              { key: 'code', header: 'Mã', type: 'code', width: 110 },
-              { key: 'name', header: 'Tên', width: 240 },
-              { key: 'viaBank', header: 'HTTT qua ngân hàng', type: 'check', width: 130, value: (m) => Boolean(m.bankAccountCode) || m.accountCode.startsWith('112') },
-              { key: 'note', header: 'Ghi chú', width: 200 },
-              { key: 'discountRate', header: 'Tỉ lệ chiết khấu', type: 'number', width: 110 },
-              { key: 'sortOrder', header: 'Thứ tự', type: 'number', width: 70 },
-              { key: 'accountCode', header: 'Tài khoản tiền', type: 'code', width: 110 },
-              { key: 'bankAccountCode', header: 'Tài khoản ngân hàng', type: 'code', width: 140 },
-              { key: 'partnerCode', header: 'Đối tượng nhận hộ', type: 'code', width: 120 },
-              { key: 'isReceivable', header: 'Ghi công nợ', type: 'check', width: 90 },
-              { key: 'inactive', header: 'Ngừng dùng', type: 'check', width: 85, hidden: true, value: (m) => !m.isActive },
-            ] satisfies Column<Method>[]}
-          />
-        )}
-      </div>
+      <Card>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá hình thức ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="dm05-v2"
+                      exportName="hinh-thuc-thanh-toan"
+                      groupable
+                      exportRef={exportRef}
+                      rows={q.data ?? []}
+                      rowKey={(m) => m.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(m) => canWrite && setEditing(m)}
+                      rowClassName={(m) => (m.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      columns={[
+                        { key: 'code', header: 'Mã', type: 'code', width: 110 },
+                        { key: 'name', header: 'Tên', width: 240 },
+                        { key: 'viaBank', header: 'HTTT qua ngân hàng', type: 'check', width: 130, value: (m) => Boolean(m.bankAccountCode) || m.accountCode.startsWith('112') },
+                        { key: 'note', header: 'Ghi chú', width: 200 },
+                        { key: 'discountRate', header: 'Tỉ lệ chiết khấu', type: 'number', width: 110 },
+                        { key: 'sortOrder', header: 'Thứ tự', type: 'number', width: 70 },
+                        { key: 'accountCode', header: 'Tài khoản tiền', type: 'code', width: 110 },
+                        { key: 'bankAccountCode', header: 'Tài khoản ngân hàng', type: 'code', width: 140 },
+                        { key: 'partnerCode', header: 'Đối tượng nhận hộ', type: 'code', width: 120 },
+                        { key: 'isReceivable', header: 'Ghi công nợ', type: 'check', width: 90 },
+                        { key: 'inactive', header: 'Ngừng dùng', type: 'check', width: 85, hidden: true, value: (m) => !m.isActive },
+                      ] satisfies Column<Method>[]}
+                    />
+                  )}
+                </Card>
       {editing && <MethodForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -85,7 +85,7 @@ function MethodForm({ value, onClose }: { value: Partial<Method> & { isNew?: boo
   });
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} title="Thông tin hình thức thanh toán" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <Field label="Mã (*)"><input className="input mono" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} autoFocus /></Field>
       <Field label="Tên (*)"><input className="input" value={v.name ?? ''} onChange={(e) => set({ name: e.target.value })} /></Field>
       <Field label="Mô tả" full><input className="input" value={v.note ?? ''} onChange={(e) => set({ note: e.target.value })} /></Field>
@@ -108,7 +108,7 @@ function MethodForm({ value, onClose }: { value: Partial<Method> & { isNew?: boo
         <label className="checkbox"><input type="checkbox" checked={Boolean(v.isReceivable)} onChange={(e) => set({ isReceivable: e.target.checked })} /> Ghi công nợ (không thu tiền)</label>
         <label className="checkbox"><input type="checkbox" checked={v.isActive !== false} onChange={(e) => set({ isActive: e.target.checked })} /> Đang sử dụng</label>
       </Field>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

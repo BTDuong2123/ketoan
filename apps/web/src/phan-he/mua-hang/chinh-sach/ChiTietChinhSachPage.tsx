@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { POLICY_LABEL, termFromRule, termText, type ItemDiscount, type Policy, type PolicyKind, giftItemsOf } from '@ketoan/contracts/mua-hang';
 import { PageHeader } from '@/components/PageHeader';
-import { Loading } from '@/components/ui';
+import { Loading, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { PartnerPicker } from '@/components/pickers';
 import { ALL_KINDS, PolicyForm } from './PolicyForm';
@@ -121,19 +121,19 @@ export function ChiTietChinhSachPage() {
     <>
       <PageHeader title="Báo cáo chi tiết chính sách mua hàng" code="MH14" helpKey="mua-hang-chi-tiet-chinh-sach"
         subtitle="Mỗi chính sách trải ra từng dòng ưu đãi: từng mã hàng, từng bậc, từng chi nhánh — lọc, xuất Excel; bấm đúp một dòng để mở chính sách" />
-      <div className="card">
-        <div className="row" style={{ gap: 8, padding: '8px 12px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ width: 260 }}><PartnerPicker value={partner} onChange={setPartner} placeholder="Lọc theo nhà cung cấp" /></div>
-          <select className="select input" style={{ width: 230 }} value={kind} onChange={(e) => setKind(e.target.value as PolicyKind | '')}><option value="">Mọi loại chính sách</option>{ALL_KINDS.map((k) => <option key={k} value={k}>{POLICY_LABEL[k]}</option>)}</select>
-          <select className="select input" style={{ width: 170 }} value={state} onChange={(e) => setState(e.target.value)}><option value="">Mọi trạng thái</option><option>Đang áp</option><option>Hết hiệu lực</option><option>Chưa tới hiệu lực</option><option>Tắt</option></select>
-          <span className="muted" style={{ fontSize: 12 }}>{rows.length.toLocaleString('vi-VN')} dòng ưu đãi của {policies} chính sách · bấm đúp một dòng để mở chính sách · khai báo / sửa ở <Link to="/mua-hang/chinh-sach">Chính sách mua hàng (MH04)</Link></span>
-        </div>
-        {isLoading || !data ? <Loading /> : (
-          <DataGrid storageKey="mh-chi-tiet-chinh-sach-v2" exportName="bao-cao-chi-tiet-chinh-sach-mua-hang" exportTitle="BÁO CÁO CHI TIẾT CHÍNH SÁCH MUA HÀNG"
-            rows={rows} rowKey={(r) => r.key} columns={columns} onRowDoubleClick={(r) => setEditing(r.p)} groupable
-            rowClassName={(r) => (r.state === 'Đang áp' ? '' : 'muted')} footerLabel={false} emptyText="Chưa có chính sách khớp bộ lọc" />
-        )}
-      </div>
+      <Card>
+                  <div className="row" style={{ gap: 8, padding: '8px 12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div style={{ width: 260 }}><PartnerPicker value={partner} onChange={setPartner} placeholder="Lọc theo nhà cung cấp" /></div>
+                    <select className="select input" style={{ width: 230 }} value={kind} onChange={(e) => setKind(e.target.value as PolicyKind | '')}><option value="">Mọi loại chính sách</option>{ALL_KINDS.map((k) => <option key={k} value={k}>{POLICY_LABEL[k]}</option>)}</select>
+                    <select className="select input" style={{ width: 170 }} value={state} onChange={(e) => setState(e.target.value)}><option value="">Mọi trạng thái</option><option>Đang áp</option><option>Hết hiệu lực</option><option>Chưa tới hiệu lực</option><option>Tắt</option></select>
+                    <span className="muted" style={{ fontSize: 12 }}>{rows.length.toLocaleString('vi-VN')} dòng ưu đãi của {policies} chính sách · bấm đúp một dòng để mở chính sách · khai báo / sửa ở <Link to="/mua-hang/chinh-sach">Chính sách mua hàng (MH04)</Link></span>
+                  </div>
+                  {isLoading || !data ? <Loading /> : (
+                    <DataGrid storageKey="mh-chi-tiet-chinh-sach-v2" exportName="bao-cao-chi-tiet-chinh-sach-mua-hang" exportTitle="BÁO CÁO CHI TIẾT CHÍNH SÁCH MUA HÀNG"
+                      rows={rows} rowKey={(r) => r.key} columns={columns} onRowDoubleClick={(r) => setEditing(r.p)} groupable
+                      rowClassName={(r) => (r.state === 'Đang áp' ? '' : 'muted')} footerLabel={false} emptyText="Chưa có chính sách khớp bộ lọc" />
+                  )}
+                </Card>
       {editing && <PolicyForm value={editing} all={data?.policies ?? []} onClose={() => setEditing(null)} onSaved={(_code, stay) => { if (!stay) setEditing(null); void refresh(); }} />}
     </>
   );

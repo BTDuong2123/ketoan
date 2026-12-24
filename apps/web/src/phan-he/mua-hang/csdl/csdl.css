@@ -14,7 +14,7 @@
 .db-flow > div:not(:last-child)::after { content: '→'; position: absolute; right: -9px; top: 40%; color: var(--ink-500); font-weight: 700; }
 .db-flow b { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--brand-700); }
 .db-flow small { color: var(--ink-500); }
-.db-code { background: var(--surface-2, #f4f6f9); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; overflow: auto; max-height: 420px; }
+.db-code { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; overflow: auto; max-height: 420px; }
 .db-split { display: grid; grid-template-columns: 260px 1fr; gap: 10px; margin-top: 10px; align-items: start; }
 @media (max-width: 900px) { .db-split { grid-template-columns: 1fr; } }
 .db-side { padding: 6px 0; position: sticky; top: 8px; }
@@ -23,7 +23,7 @@
 .db-side-i:hover { background: var(--brand-50); }
 .db-side-i.on { background: var(--brand-100); font-weight: 700; }
 .db-main { padding: 12px 16px; min-width: 0; overflow-x: auto; }
-.db-l-module { color: #1f66a3; }
+.db-l-module { color: var(--brand-700); }
 .db-l-catalog { color: #2f855a; }
 .db-l-core { color: #9a5b13; }
 .db-l-file { color: var(--ink-500); }

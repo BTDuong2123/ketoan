@@ -6,6 +6,7 @@
  * Trang chủ phân hệ (/app/<key>): phân hệ có lưu đồ (phan-he/flows.tsx) mở thẻ "Quy trình" — sơ đồ nghiệp vụ + việc cần
  * làm; thẻ "Tất cả chức năng" là các nhóm chức năng dạng thẻ, bấm chức năng để mở màn.
  */
+import type { CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BarChart3, LayoutGrid, Workflow } from 'lucide-react';
 import type { MenuItem } from '@ketoan/contracts';
@@ -16,6 +17,7 @@ import { useAppMenu, useEnabledModules } from '../../layout/useAppMenu';
 import { ModuleIcon } from '../../phan-he/icons';
 import { MODULE_FLOWS } from '../../phan-he/flows';
 import '@/components/quy-trinh/quy-trinh.css';
+import { Card, Tab, Tabs } from '@/components/ui';
 
 /** Số chức năng đã có (có đường dẫn) trong các nhóm của phân hệ. */
 const countOf = (groups: MenuItem[]) => new Set(groups.flatMap((g) => (g.children ?? []).filter((c) => c.path && !isSection(c)).map((c) => c.path))).size;
@@ -31,8 +33,8 @@ export function LauncherPage() {
       <PageHeader title={`Xin chào${user?.fullName ? `, ${user.fullName}` : ''}`} subtitle={user?.tenant.name ? `${user.tenant.name} — chọn phân hệ để làm việc` : 'Chọn phân hệ để làm việc'} helpKey="trang-chu" />
       <div className="launcher-grid">
         {apps.map(({ m, n }) => (
-          <button key={m.key} type="button" className="launcher-app" onClick={() => navigate(`/app/${m.key}`)}>
-            <span className="launcher-icon" style={{ background: `linear-gradient(135deg, ${m.color}, ${m.color}cc)` }}><ModuleIcon name={m.icon} size={30} color="#fff" /></span>
+          <button key={m.key} type="button" className="launcher-app" style={{ '--mod': m.color } as CSSProperties} onClick={() => navigate(`/app/${m.key}`)}>
+            <span className="launcher-icon"><ModuleIcon name={m.icon} size={24} /></span>
             <span className="launcher-name">{m.label}</span>
             <span className="launcher-desc">{m.description}</span>
             <span className="launcher-count">{n} chức năng</span>
@@ -53,7 +55,7 @@ export function ModuleHomePage() {
   const mod = MODULES.find((m) => m.key === key);
   const Flow = MODULE_FLOWS[key];
   const view = Flow && sp.get('xem') !== 'chuc-nang' ? 'flow' : 'all';
-  if (!mod) return <div className="card card-body">Không có phân hệ "{key}". <Link to="/">Về trang Tổng quan</Link></div>;
+  if (!mod) return <Card pad>Không có phân hệ "{key}". <Link to="/">Về trang Tổng quan</Link></Card>;
   const own = moduleMenu(menu, mod.key).filter((g) => g.children?.some((c) => c.path) || g.path);
   // Phân hệ chỉ một nhóm có các mục con (vd Danh mục: Tài khoản · Đối tượng · Mặt hàng…): mỗi mục con một thẻ cho dễ nhìn.
   const groups = own.length === 1 && own[0]!.children?.some(isSection)
@@ -62,30 +64,30 @@ export function ModuleHomePage() {
   return (
     <>
       <div className="module-home-head">
-        <span className="launcher-icon small" style={{ background: `linear-gradient(135deg, ${mod.color}, ${mod.color}cc)` }}><ModuleIcon name={mod.icon} size={22} color="#fff" /></span>
+        <span className="launcher-icon small" style={{ '--mod': mod.color } as CSSProperties}><ModuleIcon name={mod.icon} size={21} /></span>
         <div style={{ flex: 1 }}>
           <PageHeader title={mod.label} subtitle={mod.description} helpKey={Flow ? `${mod.key}-quy-trinh` : 'trang-chu'} />
         </div>
       </div>
       {Flow && (
-        <div className="tabs module-home-tabs" role="tablist">
-          <button role="tab" className={`tab ${view === 'flow' ? 'active' : ''}`} onClick={() => setSp({}, { replace: true })}><Workflow size={14} style={{ verticalAlign: -2 }} /> Quy trình</button>
-          <button role="tab" className={`tab ${view === 'all' ? 'active' : ''}`} onClick={() => setSp({ xem: 'chuc-nang' }, { replace: true })}><LayoutGrid size={14} style={{ verticalAlign: -2 }} /> Tất cả chức năng</button>
-        </div>
+        <Tabs className="module-home-tabs">
+                        <Tab active={view === 'flow'} onClick={() => setSp({}, { replace: true })}><Workflow size={14} style={{ verticalAlign: -2 }} /> Quy trình</Tab>
+                        <Tab active={view === 'all'} onClick={() => setSp({ xem: 'chuc-nang' }, { replace: true })}><LayoutGrid size={14} style={{ verticalAlign: -2 }} /> Tất cả chức năng</Tab>
+                      </Tabs>
       )}
       {view === 'flow' && Flow ? <Flow /> : <>
-      {!groups.length && <div className="card card-body muted">Bạn chưa được cấp chức năng nào trong phân hệ này.</div>}
+      {!groups.length && <Card pad className="muted">Bạn chưa được cấp chức năng nào trong phân hệ này.</Card>}
       <div className="module-home-grid">
         {groups.map((g) => (
-          <div key={g.key} className="card module-home-card">
-            <div className="module-home-card-head" style={{ borderColor: mod.color }}>{g.path ? <Link to={g.path}>{g.label}</Link> : g.label}</div>
-            <div className="module-home-card-body">
-              {(g.children ?? []).map((c) => (isSection(c) ? <div key={c.key} className="module-home-section">{c.label}</div>
-                : c.path ? (
-                  <Link key={c.key} to={c.path} className="module-home-item"><span>{c.label}</span>{c.code && <small>{c.code}</small>}</Link>
-                ) : null))}
-            </div>
-          </div>
+          <Card key={g.key} className="module-home-card">
+                        <div className="module-home-card-head">{g.path ? <Link to={g.path}>{g.label}</Link> : g.label}</div>
+                        <div className="module-home-card-body">
+                          {(g.children ?? []).map((c) => (isSection(c) ? <div key={c.key} className="module-home-section">{c.label}</div>
+                            : c.path ? (
+                              <Link key={c.key} to={c.path} className="module-home-item"><span>{c.label}</span>{c.code && <small>{c.code}</small>}</Link>
+                            ) : null))}
+                        </div>
+                      </Card>
         ))}
       </div>
       </>}

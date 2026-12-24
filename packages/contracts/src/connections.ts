@@ -20,6 +20,7 @@
  * Cấu hình lưu trong cài đặt của đơn vị (không có bảng riêng); khoá bí mật chỉ trả về dạng che.
  */
 import { z } from 'zod';
+import { isHttpUrl } from './url.js';
 
 export const CONNECTION_KINDS = ['standard', 'woocommerce'] as const;
 export type ConnectionKind = (typeof CONNECTION_KINDS)[number];
@@ -35,7 +36,7 @@ export const connectionSchema = z
     name: z.string().trim().min(1, 'Chưa nhập tên').max(120),
     kind: z.enum(CONNECTION_KINDS),
     /** standard: đường dẫn cổng trả chứng từ; woocommerce: địa chỉ cửa hàng (https://shop.vn). */
-    url: z.string().trim().url('Đường dẫn không hợp lệ').max(500),
+    url: z.string().trim().url('Đường dẫn không hợp lệ').max(500).refine(isHttpUrl, 'Đường dẫn phải bắt đầu bằng http:// hoặc https://'),
     /** standard: khoá gửi kèm "Authorization: Bearer"; woocommerce: consumer key. */
     apiKey: z.string().trim().max(500).default(''),
     /** woocommerce: consumer secret. */
@@ -43,7 +44,7 @@ export const connectionSchema = z
     /** woocommerce: chi nhánh nhận đơn, loại thuế mặc định của dòng hàng, mã hình thức thanh toán theo cổng thanh toán. */
     branchCode: z.string().trim().max(32).default(''),
     taxCode: z.string().trim().max(16).default('KCT'),
-    methodMap: z.record(z.string().trim().max(32)).default({}),
+    methodMap: z.record(z.string(), z.string().trim().max(32)).default({}),
     enabled: z.boolean().default(true),
     /** Kết nối chính tới hệ thống bán hàng (đầu chuẩn): cầu nối website ↔ chi nhánh ở danh mục Chi nhánh. Chỉ một kết nối. */
     primary: z.boolean().default(false),

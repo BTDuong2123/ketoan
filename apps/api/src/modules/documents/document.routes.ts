@@ -164,7 +164,7 @@ export async function documentRoutes(app: FastifyInstance): Promise<void> {
   // Phiếu chuyển tiền: kế toán xác nhận nơi nhận đã nhận tiền (thay bước duyệt của phần mềm cũ; không qua khoá API).
   r.post('/api/v1/documents/:id/confirm-receipt', {
     preHandler: requirePermission('documents:write'),
-    schema: { tags, summary: 'Xác nhận đã nhận tiền (phiếu chuyển tiền): định khoản thêm bút toán nơi nhận', params: idParamSchema, body: z.object({ note: z.string().trim().max(500).default('') }).default({}) },
+    schema: { tags, summary: 'Xác nhận đã nhận tiền (phiếu chuyển tiền): định khoản thêm bút toán nơi nhận', params: idParamSchema, body: z.object({ note: z.string().trim().max(500).default('') }).prefault({}) },
     handler: async (req) => ok(await documentService.confirmReceipt(authOf(req), req.params.id, req.body.note)),
   });
 

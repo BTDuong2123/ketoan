@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { ListPicker } from '@/components/pickers';
 import { lastParent, useHierarchy, type BranchNode } from './api';
 import './ton-max.css';
+import { Alert } from '@/components/ui';
 
 /** Chọn chi nhánh cha. Chưa chọn thì tự lấy lần trước / chi nhánh cha đầu tiên. */
 export function ChonChiNhanhCha({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -57,7 +58,7 @@ export function ChonShop({ parent, value, onChange, width = 300 }: { parent: str
 /** Chưa xếp phân cấp thì chỉ đường sang MH15. */
 export function ChuaPhanCap({ branches }: { branches: BranchNode[] | undefined }) {
   if (!branches || branches.some((b) => b.level === 'branch')) return null;
-  return <div className="alert alert-warn" style={{ margin: 12 }}>Chưa có chi nhánh cha nào. Mở <Link to="/mua-hang/phan-cap">Phân cấp chi nhánh – shop (MH15)</Link> → bấm <b>Tự xếp theo mã</b> hoặc chọn tay.</div>;
+  return <Alert tone="warn" style={{ margin: 12 }}>Chưa có chi nhánh cha nào. Mở <Link to="/mua-hang/phan-cap">Phân cấp chi nhánh – shop (MH15)</Link> → bấm <b>Tự xếp theo mã</b> hoặc chọn tay.</Alert>;
 }
 
 /** Ô số liệu tóm tắt (khối màu) — bấm được để lọc. */

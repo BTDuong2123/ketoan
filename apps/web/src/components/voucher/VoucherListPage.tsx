@@ -13,7 +13,7 @@ import { api, errorText } from '@/lib/api';
 import { defaultFrom, today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { BranchCheckList, ReportSideLayout, SideField, branchesPicked } from '@/components/ReportPanel';
-import { Empty, ErrorBox, Loading, openNextInEdit } from '@/components/ui';
+import { Empty, ErrorBox, Loading, openNextInEdit, Alert, Card, Button } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import type { ToolButton } from './VoucherModal';
 
@@ -107,7 +107,7 @@ export function VoucherListPage<R extends { id: string; docKey: string }>({
       <span className="muted" style={{ fontSize: 12, marginTop: 2 }}>Chi nhánh</span>
       <BranchCheckList value={draft.branchCodes} onChange={(branchCodes) => setDraft((x) => ({ ...x, branchCodes }))} onRestore={(branchCodes) => { setDraft((x) => ({ ...x, branchCodes })); setF((x) => ({ ...x, branchCodes })); }} />
       <div className="rp-actions">
-        <button type="button" className="btn btn-primary" onClick={search} disabled={query.isFetching}><Search size={14} /> Tìm kiếm</button>
+        <Button type="button" variant="primary" onClick={search} disabled={query.isFetching}><Search size={14} /> Tìm kiếm</Button>
         {extraPanel?.(picked, run)}
       </div>
     </>
@@ -117,30 +117,30 @@ export function VoucherListPage<R extends { id: string; docKey: string }>({
     <>
       <PageHeader title={title} code={code} subtitle={subtitle} helpKey={helpKey} />
       <ReportSideLayout panel={panel}>
-        <div className="card" style={{ padding: 0 }}>
-          <div className="vf-toolbar">
-            {addButtons.map((b) => <button key={b.key} disabled={!canWrite || b.disabled} title={b.title} onClick={() => { setNotice(null); b.onClick(); }}>{b.icon}{b.label}</button>)}
-            <button disabled={busy} onClick={() => { const r = one(); if (r) run(async () => { openNextInEdit(); await onOpen(r); }); }}><Pencil size={15} /> Sửa</button>
-            {onCopy && <button disabled={!canWrite || busy} onClick={() => { const r = one(); if (r) run(async () => { setNotice(null); await onCopy(r); }); }}><Copy size={15} /> Copy</button>}
-            <button disabled={!canWrite || busy} onClick={remove}><X size={15} className="text-bad" /> Xóa</button>
-            <button onClick={() => void query.refetch()}><RefreshCw size={15} /> Nạp</button>
-            <button disabled={!rows.length} onClick={() => exportRef.current?.()}><Download size={15} /> Xuất</button>
-            {extraToolbar?.(picked, run)}
-          </div>
-          {notice && <div className="alert alert-ok" style={{ margin: 8 }}>{notice}</div>}
-          <ErrorBox error={query.error ? errorText(query.error) : problem} />
-          {query.isLoading ? <Loading /> : rows.length === 0 ? <Empty text={emptyText ?? `Chưa có ${title.toLowerCase()} nào trong khoảng này`} /> : (
-            <DataGrid
-              storageKey={storageKey}
-              rows={rows}
-              rowKey={(r) => r.id}
-              onRowClick={(r) => run(async () => { await onOpen(r); })}
-              exportRef={exportRef}
-              exportName={`${code}-${f.from}-${f.to}`}
-              columns={[pickCol, ...columns]}
-            />
-          )}
-        </div>
+        <Card style={{ padding: 0 }}>
+                        <div className="vf-toolbar">
+                          {addButtons.map((b) => <button key={b.key} disabled={!canWrite || b.disabled} title={b.title} onClick={() => { setNotice(null); b.onClick(); }}>{b.icon}{b.label}</button>)}
+                          <button disabled={busy} onClick={() => { const r = one(); if (r) run(async () => { openNextInEdit(); await onOpen(r); }); }}><Pencil size={15} /> Sửa</button>
+                          {onCopy && <button disabled={!canWrite || busy} onClick={() => { const r = one(); if (r) run(async () => { setNotice(null); await onCopy(r); }); }}><Copy size={15} /> Copy</button>}
+                          <button disabled={!canWrite || busy} onClick={remove}><X size={15} className="text-bad" /> Xóa</button>
+                          <button onClick={() => void query.refetch()}><RefreshCw size={15} /> Nạp</button>
+                          <button disabled={!rows.length} onClick={() => exportRef.current?.()}><Download size={15} /> Xuất</button>
+                          {extraToolbar?.(picked, run)}
+                        </div>
+                        {notice && <Alert tone="ok" style={{ margin: 8 }}>{notice}</Alert>}
+                        <ErrorBox error={query.error ? errorText(query.error) : problem} />
+                        {query.isLoading ? <Loading /> : rows.length === 0 ? <Empty text={emptyText ?? `Chưa có ${title.toLowerCase()} nào trong khoảng này`} /> : (
+                          <DataGrid
+                            storageKey={storageKey}
+                            rows={rows}
+                            rowKey={(r) => r.id}
+                            onRowClick={(r) => run(async () => { await onOpen(r); })}
+                            exportRef={exportRef}
+                            exportName={`${code}-${f.from}-${f.to}`}
+                            columns={[pickCol, ...columns]}
+                          />
+                        )}
+                      </Card>
       </ReportSideLayout>
       {children}
     </>

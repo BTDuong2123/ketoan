@@ -2,26 +2,22 @@
  * Thanh menu bên trái (bảng điều khiển kế toán): các nhóm thu gọn / mở ra, mỗi chức năng một dòng kèm mã.
  *  - Nhóm chứa màn đang mở tự mở ra; các nhóm người dùng đã mở được nhớ lại (localStorage).
  *  - Chức năng chưa làm hiện mờ, ghi "chưa có", bấm không mở gì.
- *  - Nút thu gọn ở đáy để dành chỗ cho bảng số liệu rộng.
+ *  - Nút thu gọn cạnh tên phân hệ để dành chỗ cho bảng số liệu rộng.
  */
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { isSection } from './menu';
-import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, Pin, PinOff } from 'lucide-react';
+import { ChevronDown, ChevronRight, PanelLeftClose, Pin, PinOff } from 'lucide-react';
 import type { MenuItem } from '@ketoan/contracts';
+import { readLocal, writeLocal } from '@/lib/localStore';
 import { usePins } from './pins';
 
 const OPEN_KEY = 'ketoan.sidenav.open';
-const COLLAPSED_KEY = 'ketoan.sidenav.collapsed';
-const read = <T,>(key: string, fallback: T): T => {
-  try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; }
-};
-const write = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
 
-export function SideNav({ title, items, collapsed, onCollapse, onResizeStart }: { title: React.ReactNode; items: MenuItem[]; collapsed: boolean; onCollapse: (v: boolean) => void; onResizeStart?: (e: React.MouseEvent) => void }) {
+export function SideNav({ title, items, onCollapse, onResizeStart }: { title: React.ReactNode; items: MenuItem[]; onCollapse: () => void; onResizeStart?: (e: React.MouseEvent) => void }) {
   const location = useLocation();
   const { isPinned, toggle: togglePin } = usePins();
-  const [open, setOpen] = useState<string[]>(() => read<string[]>(OPEN_KEY, ['nghiep-vu']));
+  const [open, setOpen] = useState<string[]>(() => readLocal<string[]>(OPEN_KEY, ['nghiep-vu']));
   const active = (path?: string) => Boolean(path && (path === '/' ? location.pathname === '/' : location.pathname === path || location.pathname.startsWith(`${path}/`)));
 
   // Mở sẵn nhóm chứa màn đang xem.
@@ -30,7 +26,7 @@ export function SideNav({ title, items, collapsed, onCollapse, onResizeStart }: 
     if (g && !open.includes(g.key)) setOpen((x) => [...x, g.key]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
-  useEffect(() => write(OPEN_KEY, open), [open]);
+  useEffect(() => writeLocal(OPEN_KEY, open), [open]);
   // Đổi sang phân hệ chưa mở nhóm nào: mở sẵn mọi nhóm của phân hệ đó.
   const groupKeys = items.filter((m) => m.children?.length).map((m) => m.key).join(',');
   useEffect(() => {
@@ -41,24 +37,19 @@ export function SideNav({ title, items, collapsed, onCollapse, onResizeStart }: 
 
   const toggle = (key: string) => setOpen((x) => (x.includes(key) ? x.filter((k) => k !== key) : [...x, key]));
 
-  if (collapsed) {
-    return (
-      <aside className="sidenav collapsed" aria-label="Menu chức năng">
-        <button className="sidenav-toggle" title="Mở menu" onClick={() => onCollapse(false)}><PanelLeftOpen size={18} /></button>
-      </aside>
-    );
-  }
-
   return (
     <aside className="sidenav" aria-label="Menu chức năng">
-      <div className="sidenav-title">{title}</div>
+      <div className="sidenav-title">
+        {title}
+        <button type="button" className="icon-btn" title="Thu gọn menu" aria-label="Thu gọn menu" onClick={onCollapse}><PanelLeftClose size={17} /></button>
+      </div>
       <nav className="sidenav-body">
         {items.map((m) =>
           m.children?.length ? (
             <div key={m.key} className={`sidenav-group ${open.includes(m.key) ? 'open' : ''}`}>
               <button className="sidenav-group-head" onClick={() => toggle(m.key)} aria-expanded={open.includes(m.key)}>
-                {open.includes(m.key) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                 <span>{m.label}</span>
+                {open.includes(m.key) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
               </button>
               {open.includes(m.key) && (
                 <div className="sidenav-items">
@@ -93,19 +84,7 @@ export function SideNav({ title, items, collapsed, onCollapse, onResizeStart }: 
           ),
         )}
       </nav>
-      <button className="sidenav-toggle" title="Thu gọn menu" onClick={() => onCollapse(true)}><PanelLeftClose size={16} /> Thu gọn</button>
       {onResizeStart && <div className="sidenav-resize" onMouseDown={onResizeStart} title="Kéo để đổi bề rộng menu" />}
     </aside>
   );
 }
-
-const WIDTH_KEY = 'ketoan.sidenav.width';
-export const sideNavWidth = {
-  get: () => { const w = read<number>(WIDTH_KEY, 268); return w >= 200 && w <= 520 ? w : 268; },
-  set: (v: number) => write(WIDTH_KEY, v),
-};
-
-export const sideNavCollapsed = {
-  get: () => read<boolean>(COLLAPSED_KEY, false),
-  set: (v: boolean) => write(COLLAPSED_KEY, v),
-};

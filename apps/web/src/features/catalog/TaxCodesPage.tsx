@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { AccountPicker } from '@/components/pickers';
@@ -38,34 +38,34 @@ export function TaxCodesPage() {
   return (
     <>
       <PageHeader title="Loại thuế" code="ACC43" subtitle="Mã loại thuế dùng trên dòng hàng của chứng từ (taxCode)" helpKey="loai-thue" />
-      <div className="card">
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, direction: 'output', reportGroup: '8', rate: 8, accountCode: '33311' })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá loại thuế ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="acc43-v2"
-            exportName="loai-thue"
-            groupable
-            exportRef={exportRef}
-            rows={q.data ?? []}
-            rowKey={(t) => t.code}
-            onSelect={setSel}
-            onRowDoubleClick={(t) => canWrite && setEditing(t)}
-            rowClassName={(t) => (t.isActive ? '' : 'muted')}
-            footerLabel={false}
-            columns={COLUMNS}
-          />
-        )}
-      </div>
+      <Card>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, direction: 'output', reportGroup: '8', rate: 8, accountCode: '33311' })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá loại thuế ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="acc43-v2"
+                      exportName="loai-thue"
+                      groupable
+                      exportRef={exportRef}
+                      rows={q.data ?? []}
+                      rowKey={(t) => t.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(t) => canWrite && setEditing(t)}
+                      rowClassName={(t) => (t.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      columns={COLUMNS}
+                    />
+                  )}
+                </Card>
       {editing && <TaxForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -85,7 +85,7 @@ function TaxForm({ value, onClose }: { value: Partial<TaxCode> & { isNew?: boole
   });
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} title="Loại thuế" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code || !v.name} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Đóng</Button></>}>
       <Field label="Mã thuế (*)"><input className="input mono" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} /></Field>
       <Field label="Tên thuế (*)" full><input className="input" value={v.name ?? ''} onChange={(e) => set({ name: e.target.value })} /></Field>
       <Field label="Chiều"><select className="select input" value={v.direction} onChange={(e) => set({ direction: e.target.value })}><option value="output">Đầu ra (bán)</option><option value="input">Đầu vào (mua)</option></select></Field>
@@ -93,7 +93,7 @@ function TaxForm({ value, onClose }: { value: Partial<TaxCode> & { isNew?: boole
       <Field label="Tài khoản"><AccountPicker postingOnly value={v.accountCode ?? ''} onChange={(accountCode) => set({ accountCode })} /></Field>
       <Field label="Nhóm trên bảng kê"><select className="select input" value={v.reportGroup} onChange={(e) => set({ reportGroup: e.target.value })}>{GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
       {!value.isNew && <Field label="Trạng thái"><label className="checkbox"><input type="checkbox" checked={v.isActive !== false} onChange={(e) => set({ isActive: e.target.checked })} /> Đang sử dụng</label></Field>}
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

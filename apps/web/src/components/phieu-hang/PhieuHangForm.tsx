@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { KIND_INFO, TAX_OPTIONS, TAX_RATES, recompute, type TradeDoc, type TradeLine } from '@/lib/tradeDocs';
-import { Field, Modal } from '@/components/ui';
+import { Field, Modal, Alert, Button } from '@/components/ui';
 import { BranchPicker } from '@/components/filters';
 import { ItemPicker, ListPicker, PartnerPicker } from '@/components/pickers';
 import { HelpDrawer } from '@/components/HelpDrawer';
@@ -76,11 +76,11 @@ export function PhieuHangForm({ value, readOnly, saving, error, onSave, onClose,
     <Modal viewFirst={Boolean(value.docNo) && !readOnly} wide title={`${info.label}${v.docNo ? ` ${v.docNo}` : ' (mới)'}${v.status === 'approved' ? ' — đã duyệt' : ''}`} onClose={onClose}
       footer={<>
         {printScreen && TRADE_TEMPLATES[v.docType] && value.id && <span data-view-ok style={{ marginRight: 'auto' }}><PrintButton screen={printScreen} templates={TRADE_TEMPLATES[v.docType]!} title="In phiếu theo nội dung đã ghi (sửa xong bấm Ghi rồi mới in)" getDocs={() => [value]} /></span>}
-        {!readOnly && <button className="btn btn-primary" disabled={saving || problems.length > 0} title={problems.join('; ')} onClick={() => onSave(v)}>Ghi</button>}
-        <button className="btn" onClick={onClose}>Thoát</button>
+        {!readOnly && <Button variant="primary" disabled={saving || problems.length > 0} title={problems.join('; ')} onClick={() => onSave(v)}>Ghi</Button>}
+        <Button onClick={onClose}>Thoát</Button>
       </>}>
       <div className="full row" style={{ justifyContent: 'flex-end' }}>
-        <button type="button" className="btn btn-sm btn-help" onClick={() => setHelp(true)}>? Hướng dẫn</button>
+        <Button type="button" variant="help" size="sm" onClick={() => setHelp(true)}>? Hướng dẫn</Button>
       </div>
       {help && <HelpDrawer guideKey="phieu-hang" onClose={() => setHelp(false)} />}
       <fieldset className="fgroup" disabled={readOnly}>
@@ -144,7 +144,7 @@ export function PhieuHangForm({ value, readOnly, saving, error, onSave, onClose,
                     <td><select className="select input" value={l.taxCode ?? ''} disabled={readOnly} onChange={(e) => setLine(i, { taxCode: e.target.value })}>{taxOptions.map(([c, t]) => <option key={c} value={c}>{t}</option>)}</select></td>
                     <td className="num">{money(l.taxAmount)}</td>
                   </>}
-                  <td>{!readOnly && <button type="button" className="btn btn-xs" title="Bỏ dòng" onClick={() => set({ lines: v.lines.filter((_, j) => j !== i) })}>×</button>}</td>
+                  <td>{!readOnly && <Button type="button" size="xs" title="Bỏ dòng" onClick={() => set({ lines: v.lines.filter((_, j) => j !== i) })}>×</Button>}</td>
                 </tr>
               ))}
               {!v.lines.length && <tr><td colSpan={info.isTransfer ? 8 : 13} className="muted" style={{ textAlign: 'center', padding: 12 }}>Chưa có dòng hàng — bấm "+ Thêm dòng"</td></tr>}
@@ -157,7 +157,7 @@ export function PhieuHangForm({ value, readOnly, saving, error, onSave, onClose,
             )}
           </table>
         </div>
-        {!readOnly && <button type="button" className="btn btn-sm" style={{ marginTop: 6 }} onClick={addLine}>+ Thêm dòng</button>}
+        {!readOnly && <Button type="button" size="sm" style={{ marginTop: 6 }} onClick={addLine}>+ Thêm dòng</Button>}
       </div>
 
       {info.hasPayments && (
@@ -169,16 +169,16 @@ export function PhieuHangForm({ value, readOnly, saving, error, onSave, onClose,
                 <div style={{ width: 240 }}><ListPicker items={methods.filter((m) => m.isActive !== false).map((m) => ({ code: m.code, name: m.name }))} value={p.methodCode} onChange={(c) => set({ payments: (v.payments ?? []).map((x, j) => (j === i ? { ...x, methodCode: c } : x)) })} placeholder="Hình thức" /></div>
                 <input className="input num" style={{ width: 160 }} value={money(p.amount)} onChange={(e) => set({ payments: (v.payments ?? []).map((x, j) => (j === i ? { ...x, amount: num(e.target.value) } : x)) })} />
                 <input className="input" style={{ flex: 1 }} placeholder="Mã giao dịch (nếu có)" value={p.reference ?? ''} onChange={(e) => set({ payments: (v.payments ?? []).map((x, j) => (j === i ? { ...x, reference: e.target.value || undefined } : x)) })} />
-                {!readOnly && <button type="button" className="btn btn-xs" onClick={() => set({ payments: (v.payments ?? []).filter((_, j) => j !== i) })}>×</button>}
+                {!readOnly && <Button type="button" size="xs" onClick={() => set({ payments: (v.payments ?? []).filter((_, j) => j !== i) })}>×</Button>}
               </div>
             ))}
-            {!readOnly && <button type="button" className="btn btn-sm" onClick={() => set({ payments: [...(v.payments ?? []), { methodCode: 'TM', amount: Math.max(0, v.totals.total - paid) }] })}>+ Thêm khoản {v.docType === 'sale_return' ? 'trả' : 'thu'}</button>}
+            {!readOnly && <Button type="button" size="sm" onClick={() => set({ payments: [...(v.payments ?? []), { methodCode: 'TM', amount: Math.max(0, v.totals.total - paid) }] })}>+ Thêm khoản {v.docType === 'sale_return' ? 'trả' : 'thu'}</Button>}
             <span className="muted" style={{ marginLeft: 10, fontSize: 12 }}>Đã {v.docType === 'sale_return' ? 'trả' : 'thu'} {money(paid) || 0} · còn công nợ {money(Math.max(0, v.totals.total - paid)) || 0}</span>
           </div>
         </fieldset>
       )}
       {problems.length > 0 && !readOnly && <div className="full muted" style={{ fontSize: 12 }}>Chưa ghi được: {problems.join(' · ')}</div>}
-      {Boolean(error) && <div className="alert alert-bad full">{errorText(error)}</div>}
+      {Boolean(error) && <Alert tone="bad" className="full">{errorText(error)}</Alert>}
     </Modal>
   );
 }

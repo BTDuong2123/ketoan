@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth';
 import { date as fmtDate, dateTime, today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Tab, Tabs, Card } from '@/components/ui';
 
 interface RiskRow { key: string; serial: string; no: string; date: string; taxCode: string; name: string; beforeTax: number; tax: number; inBooks: boolean; docNo: string; eventId: string | null; branchCode: string; reasons: { code: string; text: string }[] }
 interface Risky { id: string; taxCode: string; name: string; risk: RiskKind; effectiveDate: string | null; source: string; note: string; updatedBy: string; updatedAt: string }
@@ -31,13 +31,13 @@ export function InvoiceRisksPage() {
   return (
     <>
       <PageHeader title="Cảnh báo hoá đơn rủi ro" code="THUE02" subtitle="Hoá đơn mua vào của người bán rủi ro, sai mã số thuế, đã huỷ trên cổng, lệch với cổng hoá đơn điện tử" helpKey="hoa-don-co-quan-thue" />
-      <div className="card">
-        <div className="tabs" role="tablist">
-          <button role="tab" className={`tab ${tab === 'risks' ? 'active' : ''}`} onClick={() => setTab('risks')}>Hoá đơn rủi ro</button>
-          <button role="tab" className={`tab ${tab === 'list' ? 'active' : ''}`} onClick={() => setTab('list')}>Người nộp thuế rủi ro</button>
-        </div>
-        {tab === 'risks' ? <RisksTab /> : <RiskyListTab />}
-      </div>
+      <Card>
+                  <Tabs>
+                                  <Tab active={tab === 'risks'} onClick={() => setTab('risks')}>Hoá đơn rủi ro</Tab>
+                                  <Tab active={tab === 'list'} onClick={() => setTab('list')}>Người nộp thuế rủi ro</Tab>
+                                </Tabs>
+                  {tab === 'risks' ? <RisksTab /> : <RiskyListTab />}
+                </Card>
     </>
   );
 }
@@ -63,14 +63,14 @@ function RisksTab() {
   return (
     <div>
       <div className="filters">
-        <div className="field"><label>Từ ngày</label><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div className="field"><label>Đến ngày</label><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-        <div className="field"><label>Loại cảnh báo</label>
-          <select className="select input" value={reason} onChange={(e) => setReason(e.target.value)}>
-            <option value="">Tất cả</option>
-            {Object.entries(REASON_LABEL).map(([k, v]) => <option key={k} value={k}>{v}{q.data?.byReason[k] ? ` (${q.data.byReason[k]})` : ''}</option>)}
-          </select>
-        </div>
+        <Field label="Từ ngày"><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+        <Field label="Đến ngày"><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+        <Field label="Loại cảnh báo">
+                        <select className="select input" value={reason} onChange={(e) => setReason(e.target.value)}>
+                          <option value="">Tất cả</option>
+                          {Object.entries(REASON_LABEL).map(([k, v]) => <option key={k} value={k}>{v}{q.data?.byReason[k] ? ` (${q.data.byReason[k]})` : ''}</option>)}
+                        </select>
+                      </Field>
       </div>
       <div style={{ padding: '0 16px 16px' }}>
         <ErrorBox error={q.error ? errorText(q.error) : null} />
@@ -152,7 +152,7 @@ function RiskyListTab() {
     { key: 'source', header: 'Nguồn / căn cứ', width: 220 },
     { key: 'note', header: 'Ghi chú', width: 200 },
     { key: 'updatedBy', header: 'Người ghi', width: 120, value: (r) => `${r.updatedBy} · ${dateTime(r.updatedAt)}` },
-    ...(editable ? [{ key: 'del', header: '', width: 40, noFilter: true, noSort: true, render: (r: Risky) => <button className="btn btn-sm" title="Bỏ khỏi danh sách" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Bỏ ${r.taxCode} khỏi danh sách rủi ro?`)) del.mutate(r.id); }}><Trash2 size={14} /></button> } as Column<Risky>] : []),
+    ...(editable ? [{ key: 'del', header: '', width: 40, noFilter: true, noSort: true, render: (r: Risky) => <Button size="sm" title="Bỏ khỏi danh sách" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Bỏ ${r.taxCode} khỏi danh sách rủi ro?`)) del.mutate(r.id); }}><Trash2 size={14} /></Button> } as Column<Risky>] : []),
   ];
   return (
     <div style={{ padding: 16 }}>
@@ -161,7 +161,7 @@ function RiskyListTab() {
       </div>
       {editable && (
         <div className="row" style={{ gap: 8, marginBottom: 10 }}>
-          <button className="btn" onClick={() => setEditing({ taxCode: '', name: '', risk: 'absconded', effectiveDate: null, source: '', note: '' })}><Plus size={16} /> Thêm</button>
+          <Button onClick={() => setEditing({ taxCode: '', name: '', risk: 'absconded', effectiveDate: null, source: '', note: '' })}><Plus size={16} /> Thêm</Button>
           <label className="btn" title="Cột: Mã số thuế, Tên, Loại rủi ro, Từ ngày, Nguồn, Ghi chú">
             <FileSpreadsheet size={16} /> Nhập từ Excel
             <input type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -176,14 +176,14 @@ function RiskyListTab() {
       )}
       {editing && (
         <Modal viewAgain={viewAgain} viewFirst={Boolean(editing.name || editing.source)} title="Người nộp thuế rủi ro" onClose={() => setEditing(null)}
-          footer={<><button className="btn" onClick={() => setEditing(null)}>Huỷ</button><button className="btn btn-primary" disabled={save.isPending || editing.taxCode.trim().length < 10} onClick={() => save.mutate([editing])}>Ghi</button></>}>
+          footer={<><Button onClick={() => setEditing(null)}>Huỷ</Button><Button variant="primary" disabled={save.isPending || editing.taxCode.trim().length < 10} onClick={() => save.mutate([editing])}>Ghi</Button></>}>
           <Field label="Mã số thuế (*)" hint={taxCodeProblem(editing.taxCode) ?? undefined}><input className="input mono" value={editing.taxCode} onChange={(e) => setEditing({ ...editing, taxCode: e.target.value.trim() })} /></Field>
           <Field label="Tên"><input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
           <Field label="Loại rủi ro"><select className="select input" value={editing.risk} onChange={(e) => setEditing({ ...editing, risk: e.target.value as RiskKind })}>{(Object.keys(RISK_KINDS) as RiskKind[]).map((k) => <option key={k} value={k}>{RISK_KINDS[k]}</option>)}</select></Field>
           <Field label="Từ ngày" hint="Trống = cảnh báo mọi hoá đơn của người bán này"><input type="date" className="input" value={editing.effectiveDate ?? ''} onChange={(e) => setEditing({ ...editing, effectiveDate: e.target.value || null })} /></Field>
           <Field label="Nguồn / căn cứ" full><input className="input" value={editing.source} onChange={(e) => setEditing({ ...editing, source: e.target.value })} placeholder="Ví dụ: Thông báo số … của Cục thuế …" /></Field>
           <Field label="Ghi chú" full><input className="input" value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })} /></Field>
-          {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+          {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
         </Modal>
       )}
     </div>

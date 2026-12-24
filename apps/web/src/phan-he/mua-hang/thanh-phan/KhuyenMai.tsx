@@ -10,7 +10,7 @@
  */
 import { useEffect } from 'react';
 import { POLICY_LABEL, type PromoRow, type PromoStatus } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Button, Badge } from '@/components/ui';
 
 const GROUP: Record<PromoStatus, { title: string; cls: string; badge: string }> = {
   fix: { title: 'Cần xem', cls: 'km-fix', badge: 'badge-warn' },
@@ -37,12 +37,12 @@ export function KhuyenMaiBar({ rows, note, onOpen }: { rows: PromoRow[]; note: s
   return (
     <div className={`km-bar ${fix ? 'has-fix' : ''}`}>
       <b>Khuyến mại</b>
-      <span className="badge badge-ok">{count(rows, 'applied')} đã tự áp</span>
-      {fix > 0 && <span className="badge badge-warn">{fix} cần xem</span>}
-      {count(rows, 'hint') > 0 && <span className="badge badge-info">{count(rows, 'hint')} gợi ý</span>}
-      {count(rows, 'off') > 0 && <span className="badge badge-gray">{count(rows, 'off')} đã bỏ</span>}
+      <Badge tone="ok">{count(rows, 'applied')} đã tự áp</Badge>
+      {fix > 0 && <Badge tone="warn">{fix} cần xem</Badge>}
+      {count(rows, 'hint') > 0 && <Badge tone="info">{count(rows, 'hint')} gợi ý</Badge>}
+      {count(rows, 'off') > 0 && <Badge>{count(rows, 'off')} đã bỏ</Badge>}
       {note.length > 0 && <span className="km-note" title={note.join('\n')}>Vừa tự làm: {note.slice(0, 2).join('; ')}{note.length > 2 ? ` (+${note.length - 2})` : ''}</span>}
-      <button type="button" className="btn btn-xs" data-view-ok style={{ marginLeft: 'auto' }} onClick={onOpen}>Xem bảng khuyến mại</button>
+      <Button type="button" size="xs" data-view-ok style={{ marginLeft: 'auto' }} onClick={onOpen}>Xem bảng khuyến mại</Button>
     </div>
   );
 }
@@ -52,7 +52,7 @@ function Row({ r, onAction, onToggle, readOnly }: { r: PromoRow; onAction: (r: P
     <div className={`km-row ${GROUP[r.status].cls}`}>
       <span className="km-text"><Tick r={r} onToggle={onToggle} readOnly={readOnly} />{r.text}</span>
       <span className="km-pol mono" title={r.name}>{r.policy === 'Trên phiếu' ? 'ghi trên phiếu' : r.policy}</span>
-      {r.action && !readOnly && <button type="button" className="btn btn-xs" onClick={() => onAction(r)}>{r.action.label}</button>}
+      {r.action && !readOnly && <Button type="button" size="xs" onClick={() => onAction(r)}>{r.action.label}</Button>}
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Row({ r, onAction, onToggle, readOnly }: { r: PromoRow; onAction: (r: P
 export function KhuyenMaiPanel({ rows, onAction, onToggle, onOpen, readOnly }: { rows: PromoRow[]; onAction: (r: PromoRow) => void; onToggle?: Toggle; onOpen: () => void; readOnly?: boolean }) {
   return (
     <div className="mh-panel km-panel">
-      <h4>Khuyến mại & chiết khấu {rows.length ? <button type="button" className="btn btn-xs" data-view-ok style={{ marginLeft: 'auto' }} onClick={onOpen}>Bảng đầy đủ</button> : null}</h4>
+      <h4>Khuyến mại & chiết khấu {rows.length ? <Button type="button" size="xs" data-view-ok style={{ marginLeft: 'auto' }} onClick={onOpen}>Bảng đầy đủ</Button> : null}</h4>
       {!rows.length && <div className="muted" style={{ fontSize: 12 }}>Chưa có chương trình nào khớp phiếu này (theo NCC, nhãn của mặt hàng, mã, chi nhánh, ngày). Thêm hàng là phần mềm tự áp.</div>}
       {(['fix', 'applied', 'hint', 'blocked', 'off'] as PromoStatus[]).map((s) => {
         const list = rows.filter((r) => r.status === s);
@@ -80,13 +80,13 @@ export function BangKhuyenMai({ rows, onAction, onToggle, onClose, readOnly }: {
   }, [onClose]);
   return (
     <Modal wide title="Khuyến mại của phiếu — phần mềm tự áp khi bảng hàng thay đổi" onClose={onClose}
-      footer={<><span className="muted" style={{ marginRight: 'auto', fontSize: 12 }}>Enter để đóng · quà tự thêm có chữ "tự", sửa số lượng quà (NCC giao thiếu / thừa) thì phần mềm giữ nguyên và báo ở đây</span><button className="btn btn-primary" onClick={onClose}>Đóng</button></>}>
+      footer={<><span className="muted" style={{ marginRight: 'auto', fontSize: 12 }}>Enter để đóng · quà tự thêm có chữ "tự", sửa số lượng quà (NCC giao thiếu / thừa) thì phần mềm giữ nguyên và báo ở đây</span><Button variant="primary" onClick={onClose}>Đóng</Button></>}>
       <div className="full row" style={{ gap: 6, marginBottom: 6 }}>
-        <span className="badge badge-ok">{count(rows, 'applied')} đã tự áp</span>
-        <span className="badge badge-warn">{count(rows, 'fix')} cần xem</span>
-        <span className="badge badge-info">{count(rows, 'hint')} gợi ý mua thêm</span>
-        {count(rows, 'blocked') > 0 && <span className="badge badge-gray">{count(rows, 'blocked')} không áp (đang áp riêng)</span>}
-        {count(rows, 'off') > 0 && <span className="badge badge-gray">{count(rows, 'off')} đã bỏ trên phiếu</span>}
+        <Badge tone="ok">{count(rows, 'applied')} đã tự áp</Badge>
+        <Badge tone="warn">{count(rows, 'fix')} cần xem</Badge>
+        <Badge tone="info">{count(rows, 'hint')} gợi ý mua thêm</Badge>
+        {count(rows, 'blocked') > 0 && <Badge>{count(rows, 'blocked')} không áp (đang áp riêng)</Badge>}
+        {count(rows, 'off') > 0 && <Badge>{count(rows, 'off')} đã bỏ trên phiếu</Badge>}
         <span className="muted" style={{ fontSize: 12 }}>Cột <b>Áp</b>: bỏ tích = không áp chương trình cho phiếu này (NCC hết quà, không cho CK lần này…), tích lại = áp lại</span>
       </div>
       <div className="full ckma-scroll" style={{ maxHeight: 460 }}>
@@ -104,7 +104,7 @@ export function BangKhuyenMai({ rows, onAction, onToggle, onClose, readOnly }: {
                 <td className="mono">{r.sku ?? ''}</td>
                 <td>{r.text}</td>
                 {hasGift && <><td className="num">{r.expected ?? ''}</td><td className={`num ${r.expected !== undefined && r.got !== r.expected ? 'mh-bad' : ''}`}>{r.got ?? ''}</td></>}
-                {!readOnly && <td>{r.action && <button type="button" className="btn btn-xs" onClick={() => onAction(r)}>{r.action.label}</button>}</td>}
+                {!readOnly && <td>{r.action && <Button type="button" size="xs" onClick={() => onAction(r)}>{r.action.label}</Button>}</td>}
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={8} className="muted">Chưa có chương trình nào khớp phiếu này.</td></tr>}

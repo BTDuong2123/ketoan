@@ -1,3 +1,5 @@
+import { Field } from '@/components/ui';
+
 /**
  * Ô lọc riêng của các báo cáo bán hàng: loại chứng từ (bán / trả lại) và phạm vi sổ.
  */
@@ -11,27 +13,25 @@ export interface SalesFilterValue {
 
 export function KindSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="field">
-      <label>Loại</label>
-      <select className="select input w-md" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="all">Bán và trả lại</option>
-        <option value="sale">Chỉ bán hàng</option>
-        <option value="return">Chỉ hàng trả lại</option>
-      </select>
-    </div>
+    <Field label="Loại">
+            <select className="select input w-md" value={value} onChange={(e) => onChange(e.target.value)}>
+              <option value="all">Bán và trả lại</option>
+              <option value="sale">Chỉ bán hàng</option>
+              <option value="return">Chỉ hàng trả lại</option>
+            </select>
+          </Field>
   );
 }
 
 export function ScopeSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="field">
-      <label>Phạm vi</label>
-      <select className="select input w-md" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="all">Tất cả chứng từ</option>
-        <option value="invoiced">Có hoá đơn</option>
-        <option value="internal">Chỉ nội bộ</option>
-      </select>
-    </div>
+    <Field label="Phạm vi">
+            <select className="select input w-md" value={value} onChange={(e) => onChange(e.target.value)}>
+              <option value="all">Tất cả chứng từ</option>
+              <option value="invoiced">Có hoá đơn</option>
+              <option value="internal">Chỉ nội bộ</option>
+            </select>
+          </Field>
   );
 }
 

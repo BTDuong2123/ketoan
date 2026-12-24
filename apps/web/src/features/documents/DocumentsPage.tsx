@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCheck, CloudDownload, Plug, RefreshCcw, Settings2, X } from 'lucide-react';
-import { APPROVABLE_DOC_TYPES, DOC_TYPE_LABELS, type DocType, type PostingModes } from '@ketoan/contracts';
+import { APPROVABLE_DOC_TYPES, DOC_TYPE_LABELS, isHttpUrl, type DocType, type PostingModes } from '@ketoan/contracts';
 import { api, errorText, ALL_ROWS } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { defaultFrom, defaultTo } from '@/lib/format';
@@ -25,7 +25,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout, BRANCH_NONE } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
 import { FormTabs } from '@/components/FormBlocks';
-import { Empty, ErrorBox, Loading, Modal, StatusBadge } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Modal, StatusBadge, Button, Alert, Card, Field } from '@/components/ui';
 import { dateTimeShort } from '@/components/voucher/VoucherListPage';
 import { DocumentDetail } from './DocumentDetail';
 import { DataGrid, type Column } from '@/components/DataGrid';
@@ -150,7 +150,7 @@ export function DocumentsPage() {
     { key: 'total', header: 'Tổng tiền', type: 'money', sum: true, value: (r) => (r.docType === 'sale_return' ? -r.total : r.total) },
     { key: 'status', header: 'Trạng thái', value: statusText, render: (r) => (r.status === 'pending' && r.cancelRequestedAt ? <b className="text-bad" title={r.cancelReason ?? ''}>{statusText(r)}</b> : r.status === 'pending' && r.postedVersion ? <b className="text-warn" title={`Sổ đang theo phiên bản ${r.postedVersion}, chứng từ đã có phiên bản ${r.version}`}>{statusText(r)}</b> : <span title={r.errorMessage ?? ''}><StatusBadge status={r.status} /></span>) },
     { key: 'source', header: 'Nguồn', value: (r) => sourceName(r.sourceSystem) },
-    { key: 'sourceLabel', header: 'Phiếu nguồn', value: (r) => r.sourceLabel ?? '', render: (r) => (r.sourceUrl ? <a href={r.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{r.sourceLabel ?? 'Mở'}</a> : r.sourceLabel ?? '') },
+    { key: 'sourceLabel', header: 'Phiếu nguồn', value: (r) => r.sourceLabel ?? '', render: (r) => (r.sourceUrl && isHttpUrl(r.sourceUrl) ? <a href={r.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{r.sourceLabel ?? 'Mở'}</a> : r.sourceLabel ?? '') },
     ...(tab === 'error' ? [{ key: 'errorMessage', header: 'Lỗi', value: (r: DocRow) => r.errorMessage ?? '' } as Column<DocRow>] : []),
   ];
   const logColumns: Column<LogRow>[] = [
@@ -174,9 +174,9 @@ export function DocumentsPage() {
         title="Định khoản tự động" code="ACC14" helpKey="chung-tu"
         subtitle="Trạm điều khiển: chứng từ từ mọi nguồn lưu ở đây trước; lọc, tích chọn rồi định khoản vào sổ nhật ký chung theo lô"
         actions={<>
-          <button className="btn" disabled={!canPost} onClick={() => setPullOpen(true)} title="Kéo các phiếu đang chờ đẩy sang từ hệ thống kết nối"><CloudDownload size={15} /> Kéo chứng từ</button>
-          <button className="btn" onClick={() => setConnOpen(true)}><Plug size={15} /> Kết nối</button>
-          <button className="btn" onClick={() => setModes(true)}><Settings2 size={15} /> Chế độ định khoản</button>
+          <Button disabled={!canPost} onClick={() => setPullOpen(true)} title="Kéo các phiếu đang chờ đẩy sang từ hệ thống kết nối"><CloudDownload size={15} /> Kéo chứng từ</Button>
+          <Button onClick={() => setConnOpen(true)}><Plug size={15} /> Kết nối</Button>
+          <Button onClick={() => setModes(true)}><Settings2 size={15} /> Chế độ định khoản</Button>
         </>}
       />
       <FilterLayout
@@ -184,70 +184,67 @@ export function DocumentsPage() {
           <>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-            <div className="field">
-              <label>Loại chứng từ</label>
-              <select className="select input w-md" value={f.docType} onChange={(e) => set({ docType: e.target.value })}>
-                <option value="">Tất cả</option>
-                {(Object.keys(DOC_TYPE_LABELS) as DocType[]).map((t) => <option key={t} value={t}>{DOC_TYPE_LABELS[t]}</option>)}
-                <option value={EXPORT_ADJUST}>Phiếu xuất điều chỉnh</option>
-              </select>
-            </div>
+            <Field label="Loại chứng từ">
+                                    <select className="select input w-md" value={f.docType} onChange={(e) => set({ docType: e.target.value })}>
+                                      <option value="">Tất cả</option>
+                                      {(Object.keys(DOC_TYPE_LABELS) as DocType[]).map((t) => <option key={t} value={t}>{DOC_TYPE_LABELS[t]}</option>)}
+                                      <option value={EXPORT_ADJUST}>Phiếu xuất điều chỉnh</option>
+                                    </select>
+                                  </Field>
             {tab !== 'log' && (
-              <div className="field">
-                <label>Nguồn</label>
-                <select className="select input w-md" value={f.sourceSystem} onChange={(e) => set({ sourceSystem: e.target.value })}>
-                  <option value="">Tất cả</option>
-                  {connections.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                  <option value="manual">Lập tay</option>
-                </select>
-              </div>
+              <Field label="Nguồn">
+                                          <select className="select input w-md" value={f.sourceSystem} onChange={(e) => set({ sourceSystem: e.target.value })}>
+                                            <option value="">Tất cả</option>
+                                            {connections.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                            <option value="manual">Lập tay</option>
+                                          </select>
+                                        </Field>
             )}
             {tab !== 'log' && (
-              <div className="field">
-                <label>Tìm số chứng từ, số hoá đơn, khách</label>
-                <input className="input w-lg" value={f.search} onChange={(e) => set({ search: e.target.value })} placeholder="Gõ để tìm…" />
-              </div>
+              <Field label="Tìm số chứng từ, số hoá đơn, khách">
+                                          <input className="input w-lg" value={f.search} onChange={(e) => set({ search: e.target.value })} placeholder="Gõ để tìm…" />
+                                        </Field>
             )}
           </>
         }
       >
-        <div className="card">
-          <FormTabs<Tab>
-            tabs={[
-              ['pending', `Chờ định khoản${pendingCount ? ` (${pendingCount.toLocaleString('vi-VN')})` : ''}`],
-              ['error', `Lỗi định khoản${errorCount ? ` (${errorCount.toLocaleString('vi-VN')})` : ''}`],
-              ['auto', 'Tự động định khoản'], ['posted', 'Đã định khoản'], ['', 'Tất cả chứng từ'], ['log', 'Nhật ký định khoản'],
-            ]}
-            value={tab} onChange={changeTab}
-          />
-          {tab !== 'log' && (
-            <div className="vf-toolbar" style={{ marginTop: 6 }}>
-              {tab !== 'posted' && tab !== 'auto' && (
-                <>
-                  <button disabled={!canPost || busy || !picked.length} onClick={() => doPost(picked, false)} title="Định khoản các chứng từ đã tích vào sổ nhật ký chung"><CheckCheck size={15} className="text-ok" /> Định khoản {picked.length ? `${picked.length} chứng từ đã chọn` : 'các chứng từ đã chọn'}</button>
-                  <button disabled={!canPost || busy || !rows.length} onClick={() => doPost(rows.filter((r) => r.status === 'pending' || r.status === 'error'), false)}><CheckCheck size={15} className="text-ok" /> Định khoản tất cả đang hiện</button>
-                </>
-              )}
-              {tab !== 'pending' && (
-                <button disabled={!canPost || busy || !picked.length} onClick={() => doPost(picked, true)} title="Đảo bút toán cũ (ghi số âm), ghi lại theo cấu hình hạch toán hiện tại"><RefreshCcw size={15} /> Định khoản lại {picked.length ? `${picked.length} chứng từ` : 'các chứng từ đã chọn'}</button>
-              )}
-              <button disabled={!canPost || busy || !picked.length} onClick={doRemove}><X size={15} className="text-bad" /> Huỷ chứng từ</button>
-              {progress && <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>Đang định khoản {progress.done.toLocaleString('vi-VN')} / {progress.total.toLocaleString('vi-VN')}…</span>}
-            </div>
-          )}
-          {notice && <div className="alert alert-ok" style={{ margin: '6px 0' }}>{notice}</div>}
-          {tab === 'auto' && <div className="muted" style={{ margin: '4px 0', fontSize: 12 }}>Phiếu hệ thống nguồn đẩy vào ngay khi lưu / sửa và tự ghi sổ theo Chế độ định khoản "Tự động". Bấm một dòng để xem chứng từ và thẻ Bút toán.</div>}
-          <ErrorBox error={(tab === 'log' ? logQ.error : q.error) ? errorText(tab === 'log' ? logQ.error : q.error) : post.error ? errorText(post.error) : remove.error ? errorText(remove.error) : null} />
-          {tab === 'log' ? (
-            logQ.isLoading ? <Loading /> : !(logQ.data ?? []).length ? <Empty text="Chưa có lần định khoản nào trong khoảng này" /> : (
-              <DataGrid storageKey="acc14-log" rows={logQ.data!} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.eventId)} columns={logColumns} exportName={`ACC14-nhat-ky-${f.from}-${f.to}`} />
-            )
-          ) : q.isLoading ? <Loading /> : rows.length === 0 ? (
-            <Empty text={tab === 'pending' ? 'Không có chứng từ nào chờ định khoản' : tab === 'error' ? 'Không có chứng từ lỗi định khoản' : tab === 'auto' ? 'Chưa có chứng từ tự động định khoản trong khoảng này' : undefined} />
-          ) : (
-            <DataGrid storageKey={`acc14-${tab || 'all'}`} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} columns={columns} exportName={`ACC14-${f.from}-${f.to}`} />
-          )}
-        </div>
+        <Card>
+                        <FormTabs<Tab>
+                          tabs={[
+                            ['pending', `Chờ định khoản${pendingCount ? ` (${pendingCount.toLocaleString('vi-VN')})` : ''}`],
+                            ['error', `Lỗi định khoản${errorCount ? ` (${errorCount.toLocaleString('vi-VN')})` : ''}`],
+                            ['auto', 'Tự động định khoản'], ['posted', 'Đã định khoản'], ['', 'Tất cả chứng từ'], ['log', 'Nhật ký định khoản'],
+                          ]}
+                          value={tab} onChange={changeTab}
+                        />
+                        {tab !== 'log' && (
+                          <div className="vf-toolbar" style={{ marginTop: 6 }}>
+                            {tab !== 'posted' && tab !== 'auto' && (
+                              <>
+                                <button disabled={!canPost || busy || !picked.length} onClick={() => doPost(picked, false)} title="Định khoản các chứng từ đã tích vào sổ nhật ký chung"><CheckCheck size={15} className="text-ok" /> Định khoản {picked.length ? `${picked.length} chứng từ đã chọn` : 'các chứng từ đã chọn'}</button>
+                                <button disabled={!canPost || busy || !rows.length} onClick={() => doPost(rows.filter((r) => r.status === 'pending' || r.status === 'error'), false)}><CheckCheck size={15} className="text-ok" /> Định khoản tất cả đang hiện</button>
+                              </>
+                            )}
+                            {tab !== 'pending' && (
+                              <button disabled={!canPost || busy || !picked.length} onClick={() => doPost(picked, true)} title="Đảo bút toán cũ (ghi số âm), ghi lại theo cấu hình hạch toán hiện tại"><RefreshCcw size={15} /> Định khoản lại {picked.length ? `${picked.length} chứng từ` : 'các chứng từ đã chọn'}</button>
+                            )}
+                            <button disabled={!canPost || busy || !picked.length} onClick={doRemove}><X size={15} className="text-bad" /> Huỷ chứng từ</button>
+                            {progress && <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>Đang định khoản {progress.done.toLocaleString('vi-VN')} / {progress.total.toLocaleString('vi-VN')}…</span>}
+                          </div>
+                        )}
+                        {notice && <Alert tone="ok" style={{ margin: '6px 0' }}>{notice}</Alert>}
+                        {tab === 'auto' && <div className="muted" style={{ margin: '4px 0', fontSize: 12 }}>Phiếu hệ thống nguồn đẩy vào ngay khi lưu / sửa và tự ghi sổ theo Chế độ định khoản "Tự động". Bấm một dòng để xem chứng từ và thẻ Bút toán.</div>}
+                        <ErrorBox error={(tab === 'log' ? logQ.error : q.error) ? errorText(tab === 'log' ? logQ.error : q.error) : post.error ? errorText(post.error) : remove.error ? errorText(remove.error) : null} />
+                        {tab === 'log' ? (
+                          logQ.isLoading ? <Loading /> : !(logQ.data ?? []).length ? <Empty text="Chưa có lần định khoản nào trong khoảng này" /> : (
+                            <DataGrid storageKey="acc14-log" rows={logQ.data!} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.eventId)} columns={logColumns} exportName={`ACC14-nhat-ky-${f.from}-${f.to}`} />
+                          )
+                        ) : q.isLoading ? <Loading /> : rows.length === 0 ? (
+                          <Empty text={tab === 'pending' ? 'Không có chứng từ nào chờ định khoản' : tab === 'error' ? 'Không có chứng từ lỗi định khoản' : tab === 'auto' ? 'Chưa có chứng từ tự động định khoản trong khoảng này' : undefined} />
+                        ) : (
+                          <DataGrid storageKey={`acc14-${tab || 'all'}`} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} columns={columns} exportName={`ACC14-${f.from}-${f.to}`} />
+                        )}
+                      </Card>
       </FilterLayout>
       {openId && <DocumentDetail id={openId} onClose={() => setOpenId(null)} />}
       {connOpen && <ConnectionsModal onClose={() => setConnOpen(false)} canEdit={can('settings:write')} />}
@@ -269,7 +266,7 @@ function PostingModesModal({ onClose, canEdit }: { onClose: () => void; canEdit:
   });
   return (
     <Modal title="Chế độ định khoản theo loại chứng từ" onClose={onClose}
-      footer={<>{canEdit && <button className="btn btn-primary" disabled={!draft || save.isPending} onClick={() => draft && save.mutate(draft)}>Ghi</button>}<button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<>{canEdit && <Button variant="primary" disabled={!draft || save.isPending} onClick={() => draft && save.mutate(draft)}>Ghi</Button>}<Button onClick={onClose}>Đóng</Button></>}>
       <div className="full muted" style={{ fontSize: 12, marginBottom: 8 }}>
         <b>Vào cổng chờ</b> (mặc định): phiếu hệ thống bán hàng đẩy sang chỉ được lưu, hiện ở thẻ Chờ định khoản; chưa vào sổ, kho, bán hàng, sổ hoá đơn cho tới khi kế toán định khoản. Phiếu bị xoá ở nguồn vào Chờ huỷ.
         <b> Tự động định khoản</b>: phiếu đẩy sang (ngay khi lưu / sửa ở cửa hàng) là vào sổ luôn; phiếu sửa thì tự định khoản lại phần thay đổi; phiếu bị xoá / bỏ duyệt thì tự huỷ (ghi số âm). Xem ở thẻ Tự động định khoản.

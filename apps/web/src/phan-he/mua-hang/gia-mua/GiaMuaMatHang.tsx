@@ -18,6 +18,7 @@ import { TonMinMaxForm } from './TonMinMaxForm';
 import { stockApi, type LevelRow } from '../ton-max/api';
 import { BangGiaMua } from '../thanh-phan/BangGiaMua';
 import '../mua-hang.css';
+import { Button } from '@/components/ui';
 
 type Hist = { date: string; partnerCode: string; docNo: string; unitPrice: number; includesVat: boolean; unit?: string; qty?: number };
 const num = (s: string) => { const v = s.replace(/\./g, '').replace(',', '.').trim(); return v === '' ? null : Number(v) || 0; };
@@ -42,12 +43,12 @@ export function GiaMuaMatHang({ sku, name }: { sku: string; name: string; units:
       </section>
       <section className="blk blk-orange">
         <header><div><b>③ Tồn max theo chi nhánh – kho</b><span>Mức hàng muốn có ở từng shop / kho: shop dưới max thì được chia thêm (MH19), kho dưới max thì tính vào cần nhập (MH02).</span></div>
-          <span className="row" style={{ gap: 6 }}><Link className="btn btn-sm" to={`/mua-hang/ton-max?sku=${encodeURIComponent(sku)}`}>Xem mọi shop (MH16)</Link><button type="button" className="btn btn-sm" onClick={() => setEditing('new')}>+ Thêm tồn max</button></span></header>
+          <span className="row" style={{ gap: 6 }}><Link className="btn btn-sm" to={`/mua-hang/ton-max?sku=${encodeURIComponent(sku)}`}>Xem mọi shop (MH16)</Link><Button type="button" size="sm" onClick={() => setEditing('new')}>+ Thêm tồn max</Button></span></header>
         <div className="blk-body">
           <table className="mh-mini">
             <thead><tr><th>Chi nhánh / shop</th><th>Kho</th><th className="num">Tồn max</th><th className="num">Tồn min</th><th>Nguồn</th><th /></tr></thead>
             <tbody>
-              {(lv.data ?? []).map((l) => <tr key={`${l.branchCode}|${l.warehouseCode}`}><td>{l.branchCode} · {names.branchName(l.branchCode)}</td><td className="mono">{l.warehouseCode}</td><td className="num"><b>{l.max.toLocaleString('vi-VN')}</b></td><td className="num">{l.min ? l.min.toLocaleString('vi-VN') : ''}</td><td className="muted" style={{ fontSize: 11.5 }}>{l.source === 'request' ? 'phiếu đăng ký' : l.source === 'import' ? 'nhập Excel' : 'khai tay'} · {l.updatedBy}</td><td><button type="button" className="btn btn-xs" onClick={() => setEditing(l)}>Mở</button></td></tr>)}
+              {(lv.data ?? []).map((l) => <tr key={`${l.branchCode}|${l.warehouseCode}`}><td>{l.branchCode} · {names.branchName(l.branchCode)}</td><td className="mono">{l.warehouseCode}</td><td className="num"><b>{l.max.toLocaleString('vi-VN')}</b></td><td className="num">{l.min ? l.min.toLocaleString('vi-VN') : ''}</td><td className="muted" style={{ fontSize: 11.5 }}>{l.source === 'request' ? 'phiếu đăng ký' : l.source === 'import' ? 'nhập Excel' : 'khai tay'} · {l.updatedBy}</td><td><Button type="button" size="xs" onClick={() => setEditing(l)}>Mở</Button></td></tr>)}
               {!lv.isLoading && !(lv.data ?? []).length && <tr><td colSpan={6} className="muted">Chưa khai.</td></tr>}
             </tbody>
           </table>
@@ -115,7 +116,7 @@ function GiaThamKhao({ sku, hist }: { sku: string; hist: Hist[] }) {
     <section className="blk blk-purple">
       <header>
         <div><b>① Giá mua riêng của sản phẩm</b><span>Giá mua cố định (tham khảo) cho mã này — có giá vốn chuẩn thì điền vào đây; NCC chưa khai giá riêng thì phiếu nhập so với giá này.</span></div>
-        {!form && <button type="button" className="btn btn-sm btn-primary" onClick={() => start()}>{cur ? 'Sửa giá mua riêng' : 'Khai giá mua riêng'}</button>}
+        {!form && <Button type="button" variant="primary" size="sm" onClick={() => start()}>{cur ? 'Sửa giá mua riêng' : 'Khai giá mua riêng'}</Button>}
       </header>
       <div className="blk-body">
         {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-bad'}`} style={{ marginBottom: 8 }}>{msg.text}</div>}
@@ -140,12 +141,12 @@ function GiaThamKhao({ sku, hist }: { sku: string; hist: Hist[] }) {
             <label>Hiệu lực từ<input className="input" type="date" value={form.validFrom ?? ''} onChange={(e) => setForm({ ...form, validFrom: e.target.value || undefined })} /></label>
             <div className="gtk-quick">
               <span className="muted">Lấy nhanh (chưa thuế, theo {form.unit}):</span>
-              {cost.data?.monthly && <button type="button" className="btn btn-xs" onClick={() => setForm({ ...form, price: Math.round(cost.data!.monthly!.unitCost * (ratioOf(units, form.unit) || 1)), priceIncludesVat: false })}>Giá vốn bình quân</button>}
-              {hist[0] && <button type="button" className="btn btn-xs" onClick={() => setForm({ ...form, price: Math.round(net(hist[0]!.unitPrice, hist[0]!.includesVat) / (ratioOf(units, hist[0]!.unit) || 1) * (ratioOf(units, form.unit) || 1)), priceIncludesVat: false })}>Giá nhập gần nhất</button>}
+              {cost.data?.monthly && <Button type="button" size="xs" onClick={() => setForm({ ...form, price: Math.round(cost.data!.monthly!.unitCost * (ratioOf(units, form.unit) || 1)), priceIncludesVat: false })}>Giá vốn bình quân</Button>}
+              {hist[0] && <Button type="button" size="xs" onClick={() => setForm({ ...form, price: Math.round(net(hist[0]!.unitPrice, hist[0]!.includesVat) / (ratioOf(units, hist[0]!.unit) || 1) * (ratioOf(units, form.unit) || 1)), priceIncludesVat: false })}>Giá nhập gần nhất</Button>}
             </div>
             <div className="gtk-actions">
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => void save()}>Lưu giá mua riêng</button>
-              <button type="button" className="btn btn-sm" onClick={() => { setForm(null); setMsg(null); }}>Huỷ</button>
+              <Button type="button" variant="primary" size="sm" onClick={() => void save()}>Lưu giá mua riêng</Button>
+              <Button type="button" size="sm" onClick={() => { setForm(null); setMsg(null); }}>Huỷ</Button>
               <span className="muted" style={{ fontSize: 12 }}>{cur && form.validFrom && form.validFrom !== cur.validFrom ? `Giá cũ (từ ${dmy(cur.validFrom) || 'trước đây'}) giữ làm lịch sử.` : 'Cùng ngày hiệu lực thì ghi đè giá hiện hành.'}</span>
             </div>
           </div>

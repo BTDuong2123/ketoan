@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useHierarchy } from '../ton-max/api';
+import { Button } from '@/components/ui';
 
 export interface KhoFilter { branches: string[]; warehouses: string[] }
 
@@ -47,7 +48,7 @@ export function LocKho({ value, onChange }: { value: KhoFilter; onChange: (v: Kh
         <div className="multi-drop" style={{ width: 360 }}>
           <div className="multi-tools">
             <input className="input" placeholder="Tìm mã, tên chi nhánh…" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
-            <button type="button" className="btn btn-sm" onClick={() => onChange({ branches: [], warehouses: [] })}>Tất cả</button>
+            <Button type="button" size="sm" onClick={() => onChange({ branches: [], warehouses: [] })}>Tất cả</Button>
           </div>
           <div className="multi-list" style={{ maxHeight: 220 }}>
             {shown.slice(0, 300).map((b) => (

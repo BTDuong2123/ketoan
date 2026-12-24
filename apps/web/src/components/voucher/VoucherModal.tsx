@@ -13,6 +13,7 @@ import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { Download, LogOut, Printer, Save, X } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
+import { Alert, Button } from '@/components/ui';
 
 /** Phần chung của phiếu đã lưu (GET /api/v1/documents/:id). */
 export interface SavedVoucher {
@@ -56,7 +57,7 @@ export function VoucherModal({ title, existing, readOnly, saving, onSave, onSave
       <div className="modal wide vf" role="dialog" aria-modal="true">
         <div className="modal-head vf-head">
           <span>{title}{existing ? ` ${existing.docNo}` : ''}{cancelled ? ' (đã huỷ)' : ''}</span>
-          <button className="btn btn-sm btn-ghost" title="Đóng" onClick={onClose}><X size={16} /></button>
+          <Button variant="ghost" size="sm" title="Đóng" onClick={onClose}><X size={16} /></Button>
         </div>
         <div className="vf-toolbar">
           <button disabled={readOnly || saving} onClick={onSave}><Save size={15} /> Ghi</button>
@@ -69,8 +70,8 @@ export function VoucherModal({ title, existing, readOnly, saving, onSave, onSave
         </div>
         <div className="vf-body">
           {children}
-          {error && <div className="alert alert-bad" style={{ margin: '6px 0 0' }}>{error}</div>}
-          {readOnlyText && !cancelled && <div className="alert alert-warn" style={{ margin: '6px 0 0' }}>{readOnlyText}</div>}
+          {error && <Alert tone="bad" style={{ margin: '6px 0 0' }}>{error}</Alert>}
+          {readOnlyText && !cancelled && <Alert tone="warn" style={{ margin: '6px 0 0' }}>{readOnlyText}</Alert>}
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@
  *   - <PrintButton> (PrintButton.tsx) cho người dùng chọn mẫu, nhớ mẫu mặc định theo mã màn.
  *   - <PrintJob> dựng các tờ vào cuối <body>, ẩn ứng dụng, gọi hộp thoại in của trình duyệt; in xong thì gỡ.
  *
- * Khổ giấy dùng trang có tên (@page pA4, pA5L…) khai ở styles/theme.css, mục "Khung in dùng chung".
+ * Khổ giấy dùng trang có tên (@page pA4, pA5L…) khai ở styles/tai-lieu-in.css.
  * Nhiều chứng từ in một lần: mỗi chứng từ một trang (hoặc nhiều trang nếu mẫu có `copies` > 1, ví dụ phiếu 2 liên).
  */
 import { useEffect, type ReactNode } from 'react';

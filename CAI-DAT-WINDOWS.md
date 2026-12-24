@@ -14,6 +14,6 @@ docker compose up -d --build
 
 Thêm `DATABASE_URL=postgres://ketoan:<DB_PASSWORD>@127.0.0.1:5434/ketoan` vào `.env`, rồi nhấp đúp `start-ketoan.cmd`. Tắt bằng `stop-ketoan.cmd`.
 
-Giao diện: http://localhost:8088, đơn vị `demo`, email `admin@ketoan.local`, mật khẩu lấy từ `SEED_ADMIN_PASSWORD`. Đổi mật khẩu sau khi đăng nhập.
+Giao diện: http://localhost:8088, đơn vị `demo`, email `admin@ketoan.local`, mật khẩu lấy từ `SEED_ADMIN_PASSWORD` trong `.env`. Đổi mật khẩu sau khi đăng nhập.
 
 Không chạy `docker compose down -v` nếu cần giữ dữ liệu.

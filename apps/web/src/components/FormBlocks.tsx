@@ -5,7 +5,7 @@
  *   InputField một ô nhập: nhãn bên trái, ô nhập / ô chọn bên phải (form lập phiếu)
  *   FormGrid  lưới chia cột cho các ô
  *   FormTabs  dải thẻ (Phiếu xuất | Thuế, Chi tiết hóa đơn | Nợ khuyến mãi | …)
- * Cỡ chữ, chiều cao ô, khoảng cách nằm ở lớp .fb-* trong styles/theme.css: sửa một lần, mọi form đổi theo.
+ * Cỡ chữ, chiều cao ô, khoảng cách nằm ở lớp .fb-* trong styles/form-phieu.css: sửa một lần, mọi form đổi theo.
  */
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -39,7 +39,7 @@ export function InputField({ label, children, labelWidth = 84, span, req }: { la
 }
 
 export function FormGrid({ cols, children, gap = '4px 10px' }: { cols: number; children: ReactNode; gap?: number | string }) {
-  // Màn hẹp: dồn còn 2 cột rồi 1 cột (theme.css, .fb-grid).
+  // Màn hẹp: dồn còn 2 cột rồi 1 cột (form-phieu.css, .fb-grid).
   return <div className="fb-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap }}>{children}</div>;
 }
 

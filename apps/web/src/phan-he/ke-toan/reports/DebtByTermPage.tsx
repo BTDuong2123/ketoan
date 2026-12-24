@@ -14,7 +14,7 @@ import { date, defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Card, Field } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ListPicker, PartnerPicker } from '@/components/pickers';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
@@ -77,27 +77,27 @@ export function DebtByTermPage() {
         filters={
           <>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
-            <div className="field"><label>Số tài khoản</label><AccountPicker className="input" value={f.account} onChange={(account) => set({ account })} /></div>
-            <div className="field"><label>Nhóm KH</label><ListPicker items={groups} value={f.groupCode} onChange={(groupCode) => set({ groupCode })} placeholder="Tất cả" /></div>
-            <div className="field"><label>Khách hàng / Nhà cung cấp</label><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></div>
+            <Field label="Số tài khoản"><AccountPicker className="input" value={f.account} onChange={(account) => set({ account })} /></Field>
+            <Field label="Nhóm KH"><ListPicker items={groups} value={f.groupCode} onChange={(groupCode) => set({ groupCode })} placeholder="Tất cả" /></Field>
+            <Field label="Khách hàng / Nhà cung cấp"><PartnerPicker value={f.partnerCode} onChange={(partnerCode) => set({ partnerCode })} placeholder="Tất cả" /></Field>
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
           </>
         }
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
-            <DataGrid
-              storageKey="acc39-v2"
-              rows={d.rows}
-              rowKey={(r, i) => `${r.kind}-${r.partnerCode}-${r.docNo}-${r.payNo}-${i}`}
-              rowKind={(r) => (isP(r) ? 'group' : 'data')}
-              exportName={`ACC39-${f.from}-${f.to}`}
-              columns={columns}
-              onRowClick={(r) => { if (r.kind === 'doc') void openByNo(r.docNo, r.branchCode); else if (r.kind === 'pay') void openByNo(r.payNo, r.branchCode); }}
-            />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có công nợ trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey="acc39-v2"
+                            rows={d.rows}
+                            rowKey={(r, i) => `${r.kind}-${r.partnerCode}-${r.docNo}-${r.payNo}-${i}`}
+                            rowKind={(r) => (isP(r) ? 'group' : 'data')}
+                            exportName={`ACC39-${f.from}-${f.to}`}
+                            columns={columns}
+                            onRowClick={(r) => { if (r.kind === 'doc') void openByNo(r.docNo, r.branchCode); else if (r.kind === 'pay') void openByNo(r.payNo, r.branchCode); }}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
       {finding && <div className="muted" style={{ position: 'fixed', bottom: 12, right: 16 }}>Đang mở phiếu {finding}…</div>}
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}

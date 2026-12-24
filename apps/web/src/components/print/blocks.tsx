@@ -1,6 +1,6 @@
 /**
  * Các khối dựng mẫu in (dùng trong render của PrintTemplate): đầu trang đơn vị + mẫu số, tiêu đề, dòng thông tin,
- * bảng hàng, số tiền bằng chữ, hàng chữ ký. Kiểu chữ, khoảng cách ở styles/theme.css (lớp .pd-*).
+ * bảng hàng, số tiền bằng chữ, hàng chữ ký. Kiểu chữ, khoảng cách ở styles/tai-lieu-in.css (lớp .pd-*).
  */
 import type { ReactNode } from 'react';
 import { date, money } from '@/lib/format';

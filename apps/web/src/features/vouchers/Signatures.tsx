@@ -8,6 +8,7 @@ import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { dateTime } from '@/lib/format';
 import type { SignatureInfo } from './VoucherPrint';
+import { Alert, Badge, Button } from '@/components/ui';
 
 export const SIGN_ROLES: { role: SignatureInfo['role']; label: string }[] = [
   { role: 'preparer', label: 'Người lập phiếu' },
@@ -50,21 +51,21 @@ export function SignaturePanel({ id, roles }: { id: string; roles: SignatureInfo
               <div className="muted" style={{ fontSize: 12 }}>{r.label}</div>
               {s ? (
                 <div className="row" style={{ gap: 6 }}>
-                  <span className="badge badge-ok">Đã ký</span>
+                  <Badge tone="ok">Đã ký</Badge>
                   <span>{s.signerName} · {dateTime(s.signedAt)}</span>
-                  <button className="btn btn-sm" title="Huỷ chữ ký" disabled={unsign.isPending} onClick={() => window.confirm(`Huỷ chữ ký ${r.label.toLowerCase()}?`) && unsign.mutate(r.role)}><X size={12} /></button>
+                  <Button size="sm" title="Huỷ chữ ký" disabled={unsign.isPending} onClick={() => window.confirm(`Huỷ chữ ký ${r.label.toLowerCase()}?`) && unsign.mutate(r.role)}><X size={12} /></Button>
                 </div>
               ) : (
                 <div className="row" style={{ gap: 6 }}>
                   {old && <span className="muted" title={`${old.signerName} đã ký phiên bản ${old.version}`}>đã ký bản cũ</span>}
-                  {mine.includes(r.role) ? <button className="btn btn-sm" disabled={sign.isPending} onClick={() => sign.mutate(r.role)}><PenLine size={12} /> Ký</button> : !old && <span className="muted">Chưa ký</span>}
+                  {mine.includes(r.role) ? <Button size="sm" disabled={sign.isPending} onClick={() => sign.mutate(r.role)}><PenLine size={12} /> Ký</Button> : !old && <span className="muted">Chưa ký</span>}
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      {err && <div className="alert alert-bad" style={{ marginTop: 6 }}>{errorText(err)}</div>}
+      {err && <Alert tone="bad" style={{ marginTop: 6 }}>{errorText(err)}</Alert>}
     </div>
   );
 }

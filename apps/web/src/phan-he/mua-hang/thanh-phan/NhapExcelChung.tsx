@@ -6,7 +6,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { FileUp } from 'lucide-react';
 import { readTable } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Alert, Button } from '@/components/ui';
 import { ExcelGuide, type GuideColumn } from './ExcelGuide';
 
 export interface ExcelImportSpec<K extends string, T> {
@@ -54,14 +54,14 @@ export function NhapExcelChung<K extends string, T>({ s, onClose, onAdd }: { s: 
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); setRows([]); }
   };
   return (
-    <Modal wide title={s.title} onClose={onClose} footer={<><button className="btn btn-primary" disabled={!ok.length} onClick={() => onAdd(ok)}>Đưa {ok.length.toLocaleString('vi-VN')} dòng hợp lệ vào</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+    <Modal wide title={s.title} onClose={onClose} footer={<><Button variant="primary" disabled={!ok.length} onClick={() => onAdd(ok)}>Đưa {ok.length.toLocaleString('vi-VN')} dòng hợp lệ vào</Button><Button onClick={onClose}>Thoát</Button></>}>
       <div className="full"><ExcelGuide columns={s.columns} file={s.file} defaultOpen={!rows.length} /></div>
       <div className="full mh-drop" style={{ marginTop: 8 }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
         <FileUp size={18} /> <span>{file ? `Tệp: ${file}` : 'Kéo thả tệp Excel vào đây hoặc'}</span>
-        <button type="button" className="btn btn-sm" onClick={() => input.current?.click()}>Chọn tệp…</button>
+        <Button type="button" size="sm" onClick={() => input.current?.click()}>Chọn tệp…</Button>
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
       </div>
-      {err && <div className="alert alert-bad full" style={{ marginTop: 6 }}>{err}</div>}
+      {err && <Alert tone="bad" className="full" style={{ marginTop: 6 }}>{err}</Alert>}
       {s.note && <div className="full muted" style={{ fontSize: 12, marginTop: 6 }}>{s.note}</div>}
       {rows.length > 0 && <>
         <div className="full muted" style={{ fontSize: 12, margin: '6px 0' }}>{rows.length.toLocaleString('vi-VN')} dòng — {ok.length.toLocaleString('vi-VN')} hợp lệ, {(rows.length - ok.length).toLocaleString('vi-VN')} dòng đỏ bị bỏ qua.</div>

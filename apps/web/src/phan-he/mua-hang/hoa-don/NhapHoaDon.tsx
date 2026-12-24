@@ -8,7 +8,7 @@
 import { useRef, useState } from 'react';
 import { FileUp, ScanLine } from 'lucide-react';
 import { invoiceLabel, readTable, type ParsedInvoice } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Badge, Card, Alert, Button } from '@/components/ui';
 import { PartnerPicker } from '@/components/pickers';
 import { errorText } from '@/lib/api';
 import { useNames, vnd } from '../du-lieu';
@@ -142,30 +142,30 @@ export function NhapHoaDon({ mode, partnerCode = '', lockPartner, onClose, onDon
   return (
     <Modal wide title={mode === 'excel' ? 'Nhập hoá đơn NCC từ Excel' : 'Quét ảnh / PDF hoá đơn NCC (AI)'} onClose={onClose}
       footer={<>
-        {!!ok.length && <button className="btn btn-primary" disabled={busy} onClick={() => void save()}>{busy ? 'Đang ghi…' : `Ghi ${ok.length} hoá đơn`}</button>}
-        <button className="btn" onClick={onClose}>Đóng</button>
+        {!!ok.length && <Button variant="primary" disabled={busy} onClick={() => void save()}>{busy ? 'Đang ghi…' : `Ghi ${ok.length} hoá đơn`}</Button>}
+        <Button onClick={onClose}>Đóng</Button>
       </>}>
       <div className="full">
       <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ fontSize: 13 }}>Nhà cung cấp</span>
         <div style={{ width: 280 }}><PartnerPicker value={partner} onChange={setPartner} disabled={lockPartner} /></div>
-        <button className="btn" disabled={busy || !partner} onClick={() => input.current?.click()}>{mode === 'excel' ? <FileUp size={14} /> : <ScanLine size={14} />} {busy ? 'Đang đọc…' : mode === 'excel' ? 'Chọn tệp Excel…' : 'Chọn ảnh / PDF…'}</button>
+        <Button disabled={busy || !partner} onClick={() => input.current?.click()}>{mode === 'excel' ? <FileUp size={14} /> : <ScanLine size={14} />} {busy ? 'Đang đọc…' : mode === 'excel' ? 'Chọn tệp Excel…' : 'Chọn ảnh / PDF…'}</Button>
         <input ref={input} type="file" hidden accept={mode === 'excel' ? '.xlsx,.xls,.csv' : 'image/*,application/pdf'} onChange={(e) => e.target.files?.[0] && void pick(e.target.files[0])} />
         {file && <span className="muted" style={{ fontSize: 12 }}>{file}</span>}
       </div>
       {mode === 'excel' && !list.length && <ExcelGuide columns={COLS} file="mau-hoa-don-ncc.xlsx" defaultOpen={false} />}
       {mode === 'scan' && !list.length && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Ảnh chụp / PDF hoá đơn được gửi tới dịch vụ đọc hoá đơn đơn vị đã cấu hình. Kết quả hiện ở đây để kiểm tra, sửa mã rồi mới ghi. Nhớ đính kèm tệp gốc vào hoá đơn sau khi ghi (thẻ Tệp đính kèm).</div>}
-      {err && <div className="alert alert-bad" style={{ marginTop: 6 }}>{err}</div>}
-      {done && <div className="alert alert-ok" style={{ marginTop: 6 }}>{done} Mở từng hoá đơn ở danh sách để chọn mã còn thiếu, xem đối soát.</div>}
-      {!!readErr.length && <div className="alert alert-warn" style={{ marginTop: 6 }}>{readErr.slice(0, 8).map((x, i) => <div key={i}>{x}</div>)}{readErr.length > 8 && <div>… và {readErr.length - 8} lỗi khác</div>}</div>}
+      {err && <Alert tone="bad" style={{ marginTop: 6 }}>{err}</Alert>}
+      {done && <Alert tone="ok" style={{ marginTop: 6 }}>{done} Mở từng hoá đơn ở danh sách để chọn mã còn thiếu, xem đối soát.</Alert>}
+      {!!readErr.length && <Alert tone="warn" style={{ marginTop: 6 }}>{readErr.slice(0, 8).map((x, i) => <div key={i}>{x}</div>)}{readErr.length > 8 && <div>… và {readErr.length - 8} lỗi khác</div>}</Alert>}
       {!!list.length && <div style={{ marginTop: 8, fontSize: 13 }}>Đọc được {list.length} hoá đơn của {names.partnerName(partner)} · ghi được {ok.length}{unmatched ? ` · ${unmatched} dòng chưa nhận diện mã (chọn ngay hoặc để sau)` : ''}</div>}
       {list.map((x, k) => (
-        <div key={k} className="card" style={{ marginTop: 8, padding: 8, opacity: x.duplicateOf ? 0.6 : 1 }}>
-          <div style={{ fontWeight: 600 }}>Hoá đơn {invoiceLabel(x)} · {dmy(x.date)} · tiền hàng {vnd(x.totalBeforeTax)} · thuế {vnd(x.totalTax)} · tổng {vnd(x.total)}{x.duplicateOf && <span className="badge badge-gray" style={{ marginLeft: 6 }}>Đã có — bỏ qua</span>}</div>
-          {!x.date && !x.duplicateOf && <div style={{ fontSize: 12, margin: '4px 0' }}>Ngày hoá đơn (tệp không có): <input className="input" type="date" style={{ height: 26, width: 150 }} onChange={(e) => setList(list.map((y, i) => (i === k ? { ...y, date: e.target.value, warnings: y.warnings.filter((w) => w !== 'Thiếu ngày hoá đơn') } : y)))} /></div>}
-          {!!x.warnings.length && <div className="mh-warn" style={{ fontSize: 12 }}>{x.warnings.join(' · ')}</div>}
-          <BangDongHoaDon lines={x.lines} partnerCode={partner} readOnly={Boolean(x.duplicateOf)} onChange={(lines) => setList(list.map((y, i) => (i === k ? { ...y, lines } : y)))} />
-        </div>
+        <Card key={k} style={{ marginTop: 8, padding: 8, opacity: x.duplicateOf ? 0.6 : 1 }}>
+                    <div style={{ fontWeight: 600 }}>Hoá đơn {invoiceLabel(x)} · {dmy(x.date)} · tiền hàng {vnd(x.totalBeforeTax)} · thuế {vnd(x.totalTax)} · tổng {vnd(x.total)}{x.duplicateOf && <Badge style={{ marginLeft: 6 }}>Đã có — bỏ qua</Badge>}</div>
+                    {!x.date && !x.duplicateOf && <div style={{ fontSize: 12, margin: '4px 0' }}>Ngày hoá đơn (tệp không có): <input className="input" type="date" style={{ height: 26, width: 150 }} onChange={(e) => setList(list.map((y, i) => (i === k ? { ...y, date: e.target.value, warnings: y.warnings.filter((w) => w !== 'Thiếu ngày hoá đơn') } : y)))} /></div>}
+                    {!!x.warnings.length && <div className="mh-warn" style={{ fontSize: 12 }}>{x.warnings.join(' · ')}</div>}
+                    <BangDongHoaDon lines={x.lines} partnerCode={partner} readOnly={Boolean(x.duplicateOf)} onChange={(lines) => setList(list.map((y, i) => (i === k ? { ...y, lines } : y)))} />
+                  </Card>
       ))}
       </div>
     </Modal>

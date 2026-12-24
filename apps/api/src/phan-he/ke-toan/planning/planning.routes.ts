@@ -25,13 +25,11 @@ import { authOf, requirePermission } from '../../../core/auth.js';
 import { ok, idParamSchema } from '../../../core/http.js';
 import { Errors } from '../../../core/errors.js';
 import { writeAudit } from '../../../core/audit.js';
+import { month, tags, branchIdOf, lastDay } from './planning-common.js';
+import { costNormRoutes } from './cost-norm.routes.js';
+import { alertRoutes } from './alert.routes.js';
 
-const tags = ['Kế hoạch tài chính'];
-const month = z.string().regex(/^\d{4}-\d{2}$/, 'Tháng dạng YYYY-MM');
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const lastDay = (p: string) => new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 0)).toISOString().slice(0, 10);
-const todayVN = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 const planInput = z.object({
   period: month,
@@ -44,12 +42,6 @@ const planInput = z.object({
   amount: z.number().finite().min(0),
 });
 
-async function branchIdOf(trx: Db, tenantId: string, code: string | null | undefined) {
-  if (!code) return null;
-  const b = await trx.selectFrom('branches').select('id').where('tenant_id', '=', tenantId).where('code', '=', code).executeTakeFirst();
-  if (!b) throw Errors.validation(`Chi nhánh ${code} không có`);
-  return b.id;
-}
 async function partnerIdOf(trx: Db, tenantId: string, code: string | null | undefined) {
   if (!code) return null;
   const p = await trx.selectFrom('partners').select('id').where('tenant_id', '=', tenantId).where('code', '=', code).executeTakeFirst();
@@ -57,7 +49,7 @@ async function partnerIdOf(trx: Db, tenantId: string, code: string | null | unde
   return p.id;
 }
 
-export async function planningRoutes(app: FastifyInstance): Promise<void> {
+export async function planningRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
 
   /* ------------------------------------------------------------------ kế hoạch thu chi */
@@ -203,156 +195,6 @@ export async function planningRoutes(app: FastifyInstance): Promise<void> {
     },
   });
 
-  /* ------------------------------------------------------------------ định mức chi phí */
-  r.get('/api/v1/cost-norms', {
-    preHandler: requirePermission('reports:read'),
-    schema: { tags, summary: 'Định mức chi phí của một tháng', querystring: z.object({ period: month }) },
-    handler: async (req) => {
-      const rows = await db.selectFrom('cost_norms as n').leftJoin('branches as b', 'b.id', 'n.branch_id')
-        .select(['n.id', 'n.period', 'b.code as branch_code', 'n.department_code', 'n.cost_item_code', 'n.amount', 'n.note', 'n.updated_by', 'n.updated_at'])
-        .where('n.tenant_id', '=', authOf(req).tenantId).where('n.period', '=', req.query.period).orderBy('b.code').orderBy('n.department_code').orderBy('n.cost_item_code').execute();
-      return ok(rows.map((x) => ({ id: x.id, period: x.period, branchCode: x.branch_code, departmentCode: x.department_code, costItemCode: x.cost_item_code, amount: toNumber(x.amount), note: x.note, updatedBy: x.updated_by, updatedAt: x.updated_at })));
-    },
-  });
-
-  r.put('/api/v1/cost-norms', {
-    preHandler: requirePermission('catalog:write'),
-    schema: {
-      tags, summary: 'Ghi định mức chi phí của một tháng (số tiền 0 = bỏ định mức)',
-      body: z.object({ period: month, items: z.array(z.object({ branchCode: z.string().trim().nullable().default(null), departmentCode: z.string().trim().nullable().default(null), costItemCode: z.string().trim().min(1), amount: z.number().min(0), note: z.string().trim().max(500).default('') })).min(1).max(5000) }),
-    },
-    handler: async (req) => {
-      const auth = authOf(req);
-      const b = req.body;
-      const res = await db.transaction().execute(async (trx) => {
-        const items = await trx.selectFrom('dimensions').select('code').where('tenant_id', '=', auth.tenantId).where('kind', '=', 'cost_item').execute();
-        const known = new Set(items.map((x) => x.code));
-        const bad = [...new Set(b.items.map((x) => x.costItemCode).filter((c) => !known.has(c)))];
-        if (bad.length) throw Errors.validation(`Khoản mục không có trong danh mục: ${bad.join(', ')}`);
-        const deps = new Set((await trx.selectFrom('dimensions').select('code').where('tenant_id', '=', auth.tenantId).where('kind', '=', 'department').execute()).map((x) => x.code));
-        const badDep = [...new Set(b.items.map((x) => x.departmentCode).filter((c): c is string => Boolean(c) && !deps.has(c!)))];
-        if (badDep.length) throw Errors.validation(`Bộ phận không có trong danh mục: ${badDep.join(', ')}`);
-        let saved = 0;
-        let removed = 0;
-        for (const x of b.items) {
-          const bid = await branchIdOf(trx, auth.tenantId, x.branchCode);
-          await trx.deleteFrom('cost_norms').where('tenant_id', '=', auth.tenantId).where('period', '=', b.period).where('cost_item_code', '=', x.costItemCode)
-            .where(bid ? sql<boolean>`branch_id = ${bid}` : sql<boolean>`branch_id IS NULL`)
-            .where(x.departmentCode ? sql<boolean>`department_code = ${x.departmentCode}` : sql<boolean>`department_code IS NULL`).execute();
-          if (x.amount > 0) {
-            await trx.insertInto('cost_norms').values({ tenant_id: auth.tenantId, period: b.period, branch_id: bid, department_code: x.departmentCode || null, cost_item_code: x.costItemCode, amount: x.amount, note: x.note, updated_by: auth.actorName }).execute();
-            saved++;
-          } else removed++;
-        }
-        await writeAudit(trx, { tenantId: auth.tenantId, actor: auth.actor, action: 'cost-norms.save', objectType: 'cost_norm', objectId: b.period, after: { saved, removed } });
-        return { saved, removed };
-      });
-      return ok(res);
-    },
-  });
-
-  r.post('/api/v1/cost-norms/copy', {
-    preHandler: requirePermission('catalog:write'),
-    schema: { tags, summary: 'Chép định mức một tháng sang các tháng khác (ghi đè)', body: z.object({ from: month, to: z.array(month).min(1).max(36) }) },
-    handler: async (req) => {
-      const auth = authOf(req);
-      const b = req.body;
-      const res = await db.transaction().execute(async (trx) => {
-        const src = await trx.selectFrom('cost_norms').selectAll().where('tenant_id', '=', auth.tenantId).where('period', '=', b.from).execute();
-        if (!src.length) throw Errors.validation(`Tháng ${b.from} chưa có định mức`);
-        for (const t of b.to.filter((x) => x !== b.from)) {
-          await trx.deleteFrom('cost_norms').where('tenant_id', '=', auth.tenantId).where('period', '=', t).execute();
-          await trx.insertInto('cost_norms').values(src.map((x) => ({ tenant_id: auth.tenantId, period: t, branch_id: x.branch_id, department_code: x.department_code, cost_item_code: x.cost_item_code, amount: x.amount, note: x.note, updated_by: auth.actorName }))).execute();
-        }
-        await writeAudit(trx, { tenantId: auth.tenantId, actor: auth.actor, action: 'cost-norms.copy', objectType: 'cost_norm', objectId: b.from, after: { to: b.to } });
-        return { copied: src.length, months: b.to.length };
-      });
-      return ok(res);
-    },
-  });
-
-  r.get('/api/v1/reports/cost-vs-norm', {
-    preHandler: requirePermission('reports:read'),
-    schema: {
-      tags, summary: 'Chi phí thực tế so định mức theo chi nhánh × bộ phận × khoản mục',
-      querystring: z.object({ from: month, to: month, account: z.string().trim().default('64').describe('Đầu số tài khoản chi phí (64 = 641, 642)') }),
-    },
-    handler: async (req) => {
-      const { tenantId } = authOf(req);
-      const q = req.query;
-      const norms = await sql<{ branch: string | null; dep: string | null; item: string; amount: string }>`
-        SELECT b.code AS branch, n.department_code AS dep, n.cost_item_code AS item, SUM(n.amount) AS amount
-          FROM cost_norms n LEFT JOIN branches b ON b.id = n.branch_id
-         WHERE n.tenant_id = ${tenantId} AND n.period BETWEEN ${q.from} AND ${q.to}
-         GROUP BY 1, 2, 3`.execute(db);
-      const actual = await sql<{ branch: string; dep: string; item: string; amount: string }>`
-        SELECT b.code AS branch, COALESCE(l.dims->>'department', '') AS dep, COALESCE(l.dims->>'costItem', '') AS item, SUM(l.debit - l.credit) AS amount
-          FROM ledger_lines l JOIN ledger_entries e ON e.id = l.entry_id JOIN branches b ON b.id = l.branch_id
-         WHERE l.tenant_id = ${tenantId} AND l.account_code LIKE ${q.account + '%'} AND e.doc_type <> 'closing'
-           AND l.posting_date BETWEEN ${`${q.from}-01`}::date AND ${lastDay(q.to)}::date
-         GROUP BY 1, 2, 3`.execute(db);
-      const dims = await db.selectFrom('dimensions').select(['kind', 'code', 'name']).where('tenant_id', '=', tenantId).where('kind', 'in', ['cost_item', 'department']).execute();
-      const names = new Map(dims.filter((x) => x.kind === 'cost_item').map((x) => [x.code, x.name]));
-      const depNames = new Map(dims.filter((x) => x.kind === 'department').map((x) => [x.code, x.name]));
-      // Mỗi dòng định mức (chi nhánh | bộ phận | khoản mục, trống = mọi) so với tổng chi phí thực tế khớp với nó.
-      // Chi phí không khớp định mức nào hiện riêng theo chi nhánh × khoản mục, "chưa có định mức".
-      const rows = new Map<string, { branchCode: string; departmentCode: string; costItemCode: string; norm: number | null; actual: number }>();
-      const get = (branch: string, dep: string, item: string) => {
-        const k = `${branch}|${dep}|${item}`;
-        let v = rows.get(k);
-        if (!v) { v = { branchCode: branch, departmentCode: dep, costItemCode: item, norm: null, actual: 0 }; rows.set(k, v); }
-        return v;
-      };
-      const normRows = norms.rows.map((n) => { const v = get(n.branch ?? '', n.dep ?? '', n.item); v.norm = (v.norm ?? 0) + toNumber(n.amount); return v; });
-      const normKeys = [...new Set(normRows)];
-      for (const a of actual.rows) {
-        const hit = normKeys.filter((v) => v.costItemCode === a.item && (!v.branchCode || v.branchCode === a.branch) && (!v.departmentCode || v.departmentCode === a.dep));
-        if (hit.length) for (const v of hit) v.actual += toNumber(a.amount);
-        else get(a.branch, '', a.item).actual += toNumber(a.amount);
-      }
-      const out = [...rows.values()].filter((v) => v.norm !== null || v.actual !== 0).map((v) => {
-        const diff = v.norm === null ? null : fromCents(toCents(v.actual) - toCents(v.norm));
-        return {
-          ...v, costItemName: v.costItemCode ? names.get(v.costItemCode) ?? '' : '(chưa gắn khoản mục)', departmentName: v.departmentCode ? depNames.get(v.departmentCode) ?? '' : '',
-          actual: fromCents(toCents(v.actual)), diff, pct: v.norm ? Math.round((v.actual / v.norm) * 1000) / 10 : null, over: diff !== null && diff > 0,
-        };
-      }).sort((a, b) => a.branchCode.localeCompare(b.branchCode) || a.departmentCode.localeCompare(b.departmentCode) || a.costItemCode.localeCompare(b.costItemCode));
-      return ok({ rows: out });
-    },
-  });
-
-  /* ------------------------------------------------------------------ cảnh báo */
-  r.get('/api/v1/alerts', {
-    preHandler: requirePermission('reports:read'),
-    schema: { tags, summary: 'Cảnh báo: công nợ quá hạn / sắp đến hạn, kỳ thanh toán hợp đồng, hợp đồng sắp hết hạn, chi phí vượt định mức' },
-    handler: async (req) => {
-      const { tenantId } = authOf(req);
-      const today = todayVN();
-      const debt = await sql<{ kind: string; side: string; n: string; amount: string }>`
-        SELECT CASE WHEN due_date < ${today}::date THEN 'overdue' ELSE 'soon' END AS kind, side, COUNT(*) AS n, SUM(amount - settled_amount) AS amount
-          FROM debt_items
-         WHERE tenant_id = ${tenantId} AND amount > settled_amount AND due_date <= ${addDays(today, 7)}::date
-           AND ((side = 'debit' AND account_code LIKE '13%') OR (side = 'credit' AND account_code LIKE '33%'))
-         GROUP BY 1, 2`.execute(db);
-      const pick = (kind: string, side: string) => debt.rows.find((x) => x.kind === kind && x.side === side);
-      const dv = (kind: string, side: string) => ({ count: Number(pick(kind, side)?.n ?? 0), amount: toNumber(pick(kind, side)?.amount ?? 0) });
-      const schedules = await sql<{ contract_code: string; seq: number; due_date: string; amount: string; tax_amount: string; name: string | null }>`
-        SELECT s.contract_code, s.seq, s.due_date::text, s.amount, s.tax_amount, d.name
-          FROM contract_schedules s LEFT JOIN dimensions d ON d.tenant_id = s.tenant_id AND d.kind = 'contract' AND d.code = s.contract_code
-         WHERE s.tenant_id = ${tenantId} AND s.status = 'pending' AND s.due_date <= ${addDays(today, 15)}::date
-         ORDER BY s.due_date LIMIT 20`.execute(db);
-      const expiring = await sql<{ code: string; name: string; end_date: string }>`
-        SELECT code, name, extra->>'endDate' AS end_date FROM dimensions
-         WHERE tenant_id = ${tenantId} AND kind = 'contract' AND is_active AND COALESCE(extra->>'endDate', '') <> ''
-           AND (extra->>'endDate') BETWEEN ${today} AND ${addDays(today, 30)}
-         ORDER BY 3 LIMIT 20`.execute(db);
-      return ok({
-        today,
-        receivable: { overdue: dv('overdue', 'debit'), dueSoon: dv('soon', 'debit') },
-        payable: { overdue: dv('overdue', 'credit'), dueSoon: dv('soon', 'credit') },
-        contractPayments: schedules.rows.map((s) => ({ contractCode: s.contract_code, contractName: s.name ?? '', seq: s.seq, dueDate: s.due_date, amount: toNumber(s.amount) + toNumber(s.tax_amount), overdue: s.due_date < today })),
-        contractsExpiring: expiring.rows.map((c) => ({ code: c.code, name: c.name, endDate: c.end_date })),
-      });
-    },
-  });
+  await costNormRoutes(app);
+  await alertRoutes(app);
 }

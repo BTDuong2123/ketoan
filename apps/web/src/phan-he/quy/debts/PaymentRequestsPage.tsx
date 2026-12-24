@@ -13,7 +13,7 @@ import { date, dateTime, money, today } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
 import { useBranches, BranchPicker } from '@/components/filters';
-import { Empty, ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { Empty, ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, PartnerPicker } from '@/components/pickers';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
@@ -54,48 +54,46 @@ export function PaymentRequestsPage() {
   return (
     <>
       <PageHeader title="Yêu cầu thanh toán" code="CN05" subtitle="Đề nghị chi tiền cho nhà cung cấp, chủ nhà…: lập, duyệt, rồi lập phiếu chi / báo nợ từ yêu cầu đã duyệt" helpKey="yeu-cau-thanh-toan"
-        actions={can('documents:write') ? <button className="btn btn-primary" onClick={() => setEditing({ requestDate: today(), method: 'bank', items: [] })}><Plus size={16} /> Lập yêu cầu</button> : undefined} />
-      <div className="card">
-        <div className="filters">
-          <div className="field"><label>Trạng thái</label><select className="select input" value={status} onChange={(e) => setStatus(e.target.value)}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-          <div className="field"><label>Đối tượng</label><PartnerPicker value={partnerCode} onChange={setPartnerCode} placeholder="Tất cả" /></div>
-          <div className="field">
-            <label>In</label>
-            <div className="row" style={{ height: 34 }}><PrintButton screen="CN05" templates={PAYMENT_REQUEST_TEMPLATES} disabled={!picked.length} label={picked.length ? `In ${picked.length} yêu cầu đã chọn` : 'In (tích chọn dòng)'} getDocs={() => picked} /></div>
-          </div>
-          <div className="field" style={{ marginLeft: 'auto' }}>
-            <label>Cấp duyệt thứ hai</label>
-            <div className="row" style={{ height: 34 }}>
-              <span className="muted">{settings.data?.secondLevelFrom ? `Từ ${money(settings.data.secondLevelFrom)} trở lên` : 'Không dùng (một cấp)'}</span>
-              {can('settings:write') && <button className="btn btn-sm" onClick={editThreshold}>Đổi</button>}
-            </div>
-          </div>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : saveSettings.error ? errorText(saveSettings.error) : null} />
-        {q.isLoading ? <Loading /> : !q.data?.length ? <Empty text="Chưa có yêu cầu thanh toán nào" /> : (
-          <DataGrid storageKey="cn05" rows={q.data} rowKey={(r) => r.id} onRowClick={(r) => setEditing(r)}
-            columns={[
-              {
-                key: 'pick', noFilter: true, noSort: true, width: 46, value: () => '',
-                header: <label className="checkbox" title="Chọn tất cả"><input type="checkbox" checked={rows.length > 0 && rows.every((r) => selected.has(r.id))} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /> Chọn</label>,
-                render: (r) => <input type="checkbox" checked={selected.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSelected((s) => { const n = new Set(s); if (e.target.checked) n.add(r.id); else n.delete(r.id); return n; })} />,
-              },
-              { key: 'requestDate', header: 'Ngày', type: 'date' },
-              { key: 'requestNo', header: 'Số yêu cầu', type: 'code' },
-              { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
-              { key: 'partnerName', header: 'Tên đối tượng' },
-              { key: 'description', header: 'Nội dung' },
-              { key: 'dueDate', header: 'Hạn chi', type: 'date' },
-              { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
-              { key: 'statusLabel', header: 'Trạng thái', render: (r) => <span className={`badge ${r.status === 'paid' ? 'badge-ok' : r.status === 'rejected' || r.status === 'cancelled' ? 'badge-gray' : 'badge-warn'}`}>{r.statusLabel}{r.status === 'submitted' && r.levelsRequired === 2 ? ' (2 cấp)' : ''}</span> },
-              { key: 'createdByName', header: 'Người lập' },
-              { key: 'approved', header: 'Người duyệt', value: (r) => [r.approved1By, r.approved2By].filter(Boolean).join(', ') },
-              { key: 'paidDocNo', header: 'Phiếu chi', type: 'code', render: (r) => (r.paidDocumentId ? <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setDocId(r.paidDocumentId); }}>{r.paidDocNo}</button> : '') },
-              { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
-              { key: 'sourceRef', header: 'Chứng từ nguồn', hidden: true },
-            ] satisfies Column<Req>[]} />
-        )}
-      </div>
+        actions={can('documents:write') ? <Button variant="primary" onClick={() => setEditing({ requestDate: today(), method: 'bank', items: [] })}><Plus size={16} /> Lập yêu cầu</Button> : undefined} />
+      <Card>
+                  <div className="filters">
+                    <Field label="Trạng thái"><select className="select input" value={status} onChange={(e) => setStatus(e.target.value)}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+                    <Field label="Đối tượng"><PartnerPicker value={partnerCode} onChange={setPartnerCode} placeholder="Tất cả" /></Field>
+                    <Field label="In">
+                                        <div className="row" style={{ height: 34 }}><PrintButton screen="CN05" templates={PAYMENT_REQUEST_TEMPLATES} disabled={!picked.length} label={picked.length ? `In ${picked.length} yêu cầu đã chọn` : 'In (tích chọn dòng)'} getDocs={() => picked} /></div>
+                                      </Field>
+                    <Field label="Cấp duyệt thứ hai" style={{ marginLeft: 'auto' }}>
+                                        <div className="row" style={{ height: 34 }}>
+                                          <span className="muted">{settings.data?.secondLevelFrom ? `Từ ${money(settings.data.secondLevelFrom)} trở lên` : 'Không dùng (một cấp)'}</span>
+                                          {can('settings:write') && <Button size="sm" onClick={editThreshold}>Đổi</Button>}
+                                        </div>
+                                      </Field>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : saveSettings.error ? errorText(saveSettings.error) : null} />
+                  {q.isLoading ? <Loading /> : !q.data?.length ? <Empty text="Chưa có yêu cầu thanh toán nào" /> : (
+                    <DataGrid storageKey="cn05" rows={q.data} rowKey={(r) => r.id} onRowClick={(r) => setEditing(r)}
+                      columns={[
+                        {
+                          key: 'pick', noFilter: true, noSort: true, width: 46, value: () => '',
+                          header: <label className="checkbox" title="Chọn tất cả"><input type="checkbox" checked={rows.length > 0 && rows.every((r) => selected.has(r.id))} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /> Chọn</label>,
+                          render: (r) => <input type="checkbox" checked={selected.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSelected((s) => { const n = new Set(s); if (e.target.checked) n.add(r.id); else n.delete(r.id); return n; })} />,
+                        },
+                        { key: 'requestDate', header: 'Ngày', type: 'date' },
+                        { key: 'requestNo', header: 'Số yêu cầu', type: 'code' },
+                        { key: 'partnerCode', header: 'Mã đối tượng', type: 'code' },
+                        { key: 'partnerName', header: 'Tên đối tượng' },
+                        { key: 'description', header: 'Nội dung' },
+                        { key: 'dueDate', header: 'Hạn chi', type: 'date' },
+                        { key: 'amount', header: 'Số tiền', type: 'money', sum: true },
+                        { key: 'statusLabel', header: 'Trạng thái', render: (r) => <span className={`badge ${r.status === 'paid' ? 'badge-ok' : r.status === 'rejected' || r.status === 'cancelled' ? 'badge-gray' : 'badge-warn'}`}>{r.statusLabel}{r.status === 'submitted' && r.levelsRequired === 2 ? ' (2 cấp)' : ''}</span> },
+                        { key: 'createdByName', header: 'Người lập' },
+                        { key: 'approved', header: 'Người duyệt', value: (r) => [r.approved1By, r.approved2By].filter(Boolean).join(', ') },
+                        { key: 'paidDocNo', header: 'Phiếu chi', type: 'code', render: (r) => (r.paidDocumentId ? <Button size="sm" onClick={(e) => { e.stopPropagation(); setDocId(r.paidDocumentId); }}>{r.paidDocNo}</Button> : '') },
+                        { key: 'branchCode', header: 'Chi nhánh', type: 'code', hidden: true },
+                        { key: 'sourceRef', header: 'Chứng từ nguồn', hidden: true },
+                      ] satisfies Column<Req>[]} />
+                  )}
+                </Card>
       {editing && <RequestForm value={editing} onClose={() => { setEditing(null); void qc.invalidateQueries({ queryKey: ['payment-requests'] }); }} onOpenDoc={setDocId} />}
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}
     </>
@@ -139,14 +137,14 @@ function RequestForm({ value, onClose, onOpenDoc }: { value: Partial<Req>; onClo
   return (
     <Modal viewAgain={viewAgain} viewFirst={!isNew} wide title={isNew ? 'Lập yêu cầu thanh toán' : `Yêu cầu thanh toán ${value.requestNo} — ${value.statusLabel}`} onClose={onClose}
       footer={<>
-        {!isNew && !['paid', 'cancelled'].includes(value.status ?? '') && can('documents:write') && <button data-view-ok className="btn btn-danger" style={{ marginRight: 'auto' }} disabled={act.isPending} onClick={() => window.confirm('Huỷ yêu cầu thanh toán này?') && act.mutate({ action: 'cancel' })}>Huỷ yêu cầu</button>}
+        {!isNew && !['paid', 'cancelled'].includes(value.status ?? '') && can('documents:write') && <Button data-view-ok variant="danger" style={{ marginRight: 'auto' }} disabled={act.isPending} onClick={() => window.confirm('Huỷ yêu cầu thanh toán này?') && act.mutate({ action: 'cancel' })}>Huỷ yêu cầu</Button>}
         {!isNew && value.requestNo && <span data-view-ok><PrintButton screen="CN05" templates={PAYMENT_REQUEST_TEMPLATES} title="In yêu cầu theo nội dung đã lưu" getDocs={() => [value as Req]} /></span>}
-        <button className="btn" onClick={onClose}>Đóng</button>
-        {editable && can('documents:write') && <button className="btn" disabled={save.isPending || !v.partnerCode || !(total > 0)} onClick={() => save.mutate(false)}>Lưu nháp</button>}
-        {editable && can('documents:write') && <button className="btn btn-primary" disabled={save.isPending || !v.partnerCode || !(total > 0)} onClick={() => save.mutate(true)}>Gửi duyệt</button>}
-        {canApprove && <button className="btn" disabled={act.isPending} onClick={() => { const reason = window.prompt('Lý do từ chối:'); if (reason) act.mutate({ action: 'reject', body: { reason } }); }}>Từ chối</button>}
-        {canApprove && <button className="btn btn-primary" disabled={act.isPending} onClick={() => act.mutate({ action: 'approve' })}>Duyệt{value.status === 'approved1' ? ' cấp 2' : value.levelsRequired === 2 ? ' cấp 1' : ''}</button>}
-        {value.status === 'approved' && can('documents:write') && <button className="btn btn-primary" disabled={act.isPending || !pay.moneyAccount} onClick={() => act.mutate({ action: 'pay', body: pay })}>Lập phiếu {pay.moneyAccount.startsWith('112') ? 'báo nợ' : 'chi'}</button>}
+        <Button onClick={onClose}>Đóng</Button>
+        {editable && can('documents:write') && <Button disabled={save.isPending || !v.partnerCode || !(total > 0)} onClick={() => save.mutate(false)}>Lưu nháp</Button>}
+        {editable && can('documents:write') && <Button variant="primary" disabled={save.isPending || !v.partnerCode || !(total > 0)} onClick={() => save.mutate(true)}>Gửi duyệt</Button>}
+        {canApprove && <Button disabled={act.isPending} onClick={() => { const reason = window.prompt('Lý do từ chối:'); if (reason) act.mutate({ action: 'reject', body: { reason } }); }}>Từ chối</Button>}
+        {canApprove && <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ action: 'approve' })}>Duyệt{value.status === 'approved1' ? ' cấp 2' : value.levelsRequired === 2 ? ' cấp 1' : ''}</Button>}
+        {value.status === 'approved' && can('documents:write') && <Button variant="primary" disabled={act.isPending || !pay.moneyAccount} onClick={() => act.mutate({ action: 'pay', body: pay })}>Lập phiếu {pay.moneyAccount.startsWith('112') ? 'báo nợ' : 'chi'}</Button>}
       </>}>
       <Field label="Ngày yêu cầu"><input type="date" className="input" value={v.requestDate} disabled={!editable} onChange={(e) => set({ requestDate: e.target.value })} /></Field>
       <Field label="Chi nhánh">
@@ -200,7 +198,7 @@ function RequestForm({ value, onClose, onOpenDoc }: { value: Partial<Req>; onClo
           {value.approved1By ? ` · duyệt${value.levelsRequired === 2 ? ' cấp 1' : ''}: ${value.approved1By} ${dateTime(value.approved1At)}` : ''}
           {value.approved2By ? ` · duyệt cấp 2: ${value.approved2By} ${dateTime(value.approved2At)}` : ''}
           {value.status === 'rejected' ? ` · ${value.rejectedBy} từ chối: ${value.rejectedReason}` : ''}
-          {value.paidDocumentId ? <> · đã chi bằng phiếu <button className="btn btn-sm" onClick={() => onOpenDoc(value.paidDocumentId!)}>{value.paidDocNo}</button></> : null}
+          {value.paidDocumentId ? <> · đã chi bằng phiếu <Button size="sm" onClick={() => onOpenDoc(value.paidDocumentId!)}>{value.paidDocNo}</Button></> : null}
         </div>
       )}
       {value.status === 'approved' && can('documents:write') && (
@@ -214,7 +212,7 @@ function RequestForm({ value, onClose, onOpenDoc }: { value: Partial<Req>; onClo
           </Field>
         </>
       )}
-      {error && <div className="alert alert-bad full">{errorText(error)}</div>}
+      {error && <Alert tone="bad" className="full">{errorText(error)}</Alert>}
     </Modal>
   );
 }

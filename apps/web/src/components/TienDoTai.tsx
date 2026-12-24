@@ -4,6 +4,7 @@
  * Xong thì hiện "Xong trong x giây · n dòng" để người dùng biết lần tìm vừa rồi tốn bao lâu.
  */
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui';
 
 export function TienDoTai({ dangTai, soDong, onHuy, chuaTim }: { dangTai: boolean; soDong?: number; onHuy?: () => void; chuaTim?: boolean }) {
   const [giay, setGiay] = useState(0);
@@ -29,7 +30,7 @@ export function TienDoTai({ dangTai, soDong, onHuy, chuaTim }: { dangTai: boolea
         <div className="tdt-bar"><span /></div>
         <div className="tdt-row">
           <span>Đang tính… <b>{giay}</b> giây{giay >= 20 ? ' — dữ liệu lớn, vui lòng chờ hoặc thu hẹp chi nhánh / kho / kỳ' : ''}</span>
-          {onHuy && <button type="button" className="btn btn-xs" onClick={onHuy}>Huỷ</button>}
+          {onHuy && <Button type="button" size="xs" onClick={onHuy}>Huỷ</Button>}
         </div>
       </div>
     );

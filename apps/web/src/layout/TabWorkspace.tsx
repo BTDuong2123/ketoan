@@ -10,11 +10,13 @@
  * kéo thả thẻ sang vị trí khác để sắp xếp (vạch xanh báo chỗ thả; màn trong thẻ không dựng lại).
  * Danh sách thẻ được nhớ trong phiên (tải lại trang vẫn còn). Tối đa MAX_TABS thẻ: quá thì đóng thẻ cũ nhất.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { X } from 'lucide-react';
 import type { MenuItem } from '@ketoan/contracts';
 import { pageRoutes } from '../pages';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Loading } from '@/components/ui';
 import { inFrame } from '@/lib/auth';
 import { MODULES } from './menu';
 
@@ -99,7 +101,7 @@ export function TabWorkspace({ menu }: { menu: MenuItem[] }) {
   // Cuộn thẻ đang xem vào tầm nhìn.
   useEffect(() => {
     barRef.current?.querySelector('.ws-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [location.pathname, tabs.length]);
+  }, [location.pathname, tabs.length, titles]); // tên thẻ có sau khi menu tải xong làm thẻ rộng ra
 
   useEffect(() => {
     if (!menuAt) return;
@@ -167,7 +169,11 @@ export function TabWorkspace({ menu }: { menu: MenuItem[] }) {
       </div>
       {tabs.map((t) => (
         <div key={t.key} className="ws-panel" hidden={t.pathname !== location.pathname}>
-          <Routes location={{ pathname: t.pathname, search: t.search, hash: '', state: null, key: String(t.key) }}>{pageRoutes}</Routes>
+          <ErrorBoundary>
+            <Suspense fallback={<Loading />}>
+              <Routes location={{ pathname: t.pathname, search: t.search, hash: '', state: null, key: String(t.key) }}>{pageRoutes}</Routes>
+            </Suspense>
+          </ErrorBoundary>
         </div>
       ))}
       {menuAt && (

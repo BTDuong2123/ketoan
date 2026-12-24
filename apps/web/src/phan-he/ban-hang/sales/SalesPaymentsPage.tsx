@@ -9,7 +9,7 @@ import { date, defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading, Money } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Money, Card, Kpi, Kpis, Field } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { PrintButton } from '@/components/print';
 import { PAYMENTS_TEMPLATES } from './mauIn/baoCaoBanHang';
@@ -42,42 +42,41 @@ export function SalesPaymentsPage() {
           <>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-            <div className="field">
-              <label>Xem theo</label>
-              <select className="select input w-md" value={f.groupBy} onChange={(e) => set({ groupBy: e.target.value })}>
-                <option value="day">Ngày</option>
-                <option value="branch">Chi nhánh</option>
-              </select>
-            </div>
+            <Field label="Xem theo">
+                              <select className="select input w-md" value={f.groupBy} onChange={(e) => set({ groupBy: e.target.value })}>
+                                <option value="day">Ngày</option>
+                                <option value="branch">Chi nhánh</option>
+                              </select>
+                            </Field>
           </>
         }
       >
         {d && (
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Tổng thu của khách</div><div className="value"><Money value={d.totals.received} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Trả lại khách</div><div className="value"><Money value={d.totals.refunded} blankZero={false} /></div></div>
-            <div className="card kpi"><div className="label">Thực thu</div><div className="value"><Money value={d.totals.net} blankZero={false} /></div></div>
-          </div>
+          <Kpis>
+                              <Kpi label="Tổng thu của khách" value={<Money value={d.totals.received} blankZero={false} />} />
+                              <Kpi label="Trả lại khách" value={<Money value={d.totals.refunded} blankZero={false} />} />
+                              <Kpi label="Thực thu" value={<Money value={d.totals.net} blankZero={false} />} />
+                            </Kpis>
         )}
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có khoản thanh toán nào trong khoảng này" /> : (
-            <DataGrid
-              storageKey={`bh03-${f.groupBy}`}
-              rows={d.rows}
-              rowKey={(r) => r.key}
-              columns={[
-                { key: 'key', header: byBranch ? 'Mã chi nhánh' : 'Ngày', type: byBranch ? 'code' : 'date' },
-                ...(byBranch ? [{ key: 'label', header: 'Tên chi nhánh' }] : []),
-                ...d.methods.map((m) => ({ key: `m-${m.code}`, header: `${m.name}${m.isReceivable ? ' *' : ''}`, type: 'money' as const, sum: true, value: (r: (typeof d.rows)[number]) => r.cells[m.code] ?? 0 })),
-                { key: 'received', header: 'Tổng thu', type: 'money', sum: true },
-                { key: 'refunded', header: 'Trả lại khách', type: 'money', sum: true },
-                { key: 'net', header: 'Thực thu', type: 'money', sum: true, bold: true },
-              ]}
-            />
-          )}
-          {d?.methods.some((m) => m.isReceivable) && <div className="muted" style={{ padding: '8px 16px', fontSize: 12 }}>* Ghi nợ / đối trừ (khách chưa trả tiền hoặc bù trừ với phiếu hoàn): không phải tiền thực nhận, không cộng vào Tổng thu, Thực thu.</div>}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không có khoản thanh toán nào trong khoảng này" /> : (
+                          <DataGrid
+                            storageKey={`bh03-${f.groupBy}`}
+                            rows={d.rows}
+                            rowKey={(r) => r.key}
+                            columns={[
+                              { key: 'key', header: byBranch ? 'Mã chi nhánh' : 'Ngày', type: byBranch ? 'code' : 'date' },
+                              ...(byBranch ? [{ key: 'label', header: 'Tên chi nhánh' }] : []),
+                              ...d.methods.map((m) => ({ key: `m-${m.code}`, header: `${m.name}${m.isReceivable ? ' *' : ''}`, type: 'money' as const, sum: true, value: (r: (typeof d.rows)[number]) => r.cells[m.code] ?? 0 })),
+                              { key: 'received', header: 'Tổng thu', type: 'money', sum: true },
+                              { key: 'refunded', header: 'Trả lại khách', type: 'money', sum: true },
+                              { key: 'net', header: 'Thực thu', type: 'money', sum: true, bold: true },
+                            ]}
+                          />
+                        )}
+                        {d?.methods.some((m) => m.isReceivable) && <div className="muted" style={{ padding: '8px 16px', fontSize: 12 }}>* Ghi nợ / đối trừ (khách chưa trả tiền hoặc bù trừ với phiếu hoàn): không phải tiền thực nhận, không cộng vào Tổng thu, Thực thu.</div>}
+                      </Card>
       </FilterLayout>
     </>
   );

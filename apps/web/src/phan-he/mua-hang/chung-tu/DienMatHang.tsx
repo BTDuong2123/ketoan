@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { TAX_RATE, defaultUnitFor, priceFor, ratioOf, supplierItemsOf, type PDoc, type PLine } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Badge, Button } from '@/components/ui';
 import { purchaseApi, vnd, type MhData } from '../du-lieu';
 import { useNeedOf } from '../ton-max/api';
 
@@ -59,15 +59,15 @@ export function DienMatHang({ doc, data, onClose, onAdd }: { doc: PDoc; data: Mh
   };
   return (
     <Modal wide title={`Điền mặt hàng của NCC vào ${doc.kind === 'order' ? 'đơn đặt hàng' : 'phiếu'}`} onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={!chosen.length} onClick={add}>Thêm {chosen.length} dòng vào phiếu</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={!chosen.length} onClick={add}>Thêm {chosen.length} dòng vào phiếu</Button><Button onClick={onClose}>Thoát</Button></>}>
       {!items.length ? (
         <div className="full empty">NCC này chưa có danh mục mặt hàng và chưa mua lần nào. Khai ở <Link to={`/mua-hang/nha-cung-cap/${encodeURIComponent(doc.partnerCode)}?the=mat-hang`}>Hồ sơ NCC → Mặt hàng & giá mua</Link> (chọn nhiều mã hoặc nhập Excel), hoặc gõ tay từng dòng / Nhập Excel.</div>
       ) : <>
         <div className="full row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <input className="input" style={{ width: 240 }} placeholder="Tìm mã, tên, mã bên NCC" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <button className="btn btn-sm" onClick={() => setQty(Object.fromEntries(rows.map((r) => [r.sku, r.lastQtyU ?? 0])))}>Điền SL lần mua trước</button>
-          {doc.kind === 'order' && <button className="btn btn-sm" onClick={() => setQty(Object.fromEntries(rows.map((r) => [r.sku, r.suggest ?? 0])))}>Điền SL cần nhập (phân tích)</button>}
-          <button className="btn btn-sm" onClick={() => { setQty({}); setPick({}); }}>Xoá số đã nhập</button>
+          <Button size="sm" onClick={() => setQty(Object.fromEntries(rows.map((r) => [r.sku, r.lastQtyU ?? 0])))}>Điền SL lần mua trước</Button>
+          {doc.kind === 'order' && <Button size="sm" onClick={() => setQty(Object.fromEntries(rows.map((r) => [r.sku, r.suggest ?? 0])))}>Điền SL cần nhập (phân tích)</Button>}
+          <Button size="sm" onClick={() => { setQty({}); setPick({}); }}>Xoá số đã nhập</Button>
           <span className="muted" style={{ fontSize: 12 }}>{items.length} mã ({items.filter((x) => x.declared).length} đã khai, còn lại từ lịch sử mua) · đơn giá theo {doc.priceIncludesVat ? 'giá gồm thuế' : 'giá chưa thuế'} của phiếu</span>
         </div>
         <div className="full" style={{ maxHeight: 440, overflow: 'auto', marginTop: 6 }}>
@@ -78,7 +78,7 @@ export function DienMatHang({ doc, data, onClose, onAdd }: { doc: PDoc; data: Mh
                 <tr key={r.sku} className={q(r.sku, r.suggest) > 0 ? 'mh-row-pick' : ''}>
                   <td><input type="checkbox" checked={pick[r.sku] ?? q(r.sku, r.suggest) > 0} onChange={(e) => { setPick({ ...pick, [r.sku]: e.target.checked }); if (e.target.checked && !q(r.sku, r.suggest)) setQty({ ...qty, [r.sku]: r.lastQtyU || 1 }); }} /></td>
                   <td className="mono">{r.sku}{r.nccSku ? <div className="muted" style={{ fontSize: 10.5 }}>NCC: {r.nccSku}</div> : null}</td>
-                  <td>{r.name}{!r.declared && <span className="badge badge-gray" style={{ marginLeft: 4 }} title="Chưa khai trong danh mục mặt hàng của NCC — lấy từ lịch sử mua">lịch sử</span>}{!r.inCatalog && cat.data && <span className="badge badge-warn" style={{ marginLeft: 4 }}>chưa có trong danh mục hàng</span>}</td>
+                  <td>{r.name}{!r.declared && <Badge style={{ marginLeft: 4 }} title="Chưa khai trong danh mục mặt hàng của NCC — lấy từ lịch sử mua">lịch sử</Badge>}{!r.inCatalog && cat.data && <Badge tone="warn" style={{ marginLeft: 4 }}>chưa có trong danh mục hàng</Badge>}</td>
                   <td>{r.us.length > 1 ? <select className="select input" style={{ width: 118 }} value={r.us.find((u) => u.unit.toLowerCase() === r.unit.toLowerCase())?.unit ?? r.unit} onChange={(e) => { setUnitPick({ ...unitPick, [r.sku]: e.target.value }); setPrice(({ [r.sku]: _x, ...rest }) => rest); setQty(({ [r.sku]: _q, ...rest }) => rest); }}>{r.us.map((u) => <option key={u.unit} value={u.unit}>{u.unit}{u.ratio !== 1 ? ` (×${u.ratio})` : ''}</option>)}</select> : r.unit}</td>
                   <td className="num" style={{ whiteSpace: 'nowrap', fontSize: 12 }} title={stockOf(r.sku)?.note || undefined}>{stockOf(r.sku) ? <>{stockOf(r.sku)!.kho.toLocaleString('vi-VN')} · {stockOf(r.sku)!.shop.toLocaleString('vi-VN')}{stockOf(r.sku)!.note ? <span className="muted"> *</span> : null}</> : <span className="muted">—</span>}</td>
                   <td style={{ fontSize: 11.5 }}>{r.lastDate ? `${dmy(r.lastDate)} · ${r.lastQty?.toLocaleString('vi-VN')} ${r.lastUnit ?? ''} × ${vnd(r.lastPrice)}` : <span className="muted">chưa mua</span>}</td>

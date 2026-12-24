@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plug, Plus, Trash2 } from 'lucide-react';
 import { CONNECTION_KINDS, CONNECTION_KIND_TEXT, type Connection, type ConnectionView, type PullResult } from '@ketoan/contracts';
 import { api, errorText } from '@/lib/api';
-import { ErrorBox, Modal } from '@/components/ui';
+import { ErrorBox, Modal, Button } from '@/components/ui';
 import { dateTimeShort } from '@/components/voucher/VoucherListPage';
 
 export const useConnections = () => useQuery({ queryKey: ['connections'], queryFn: () => api.get<ConnectionView[]>('/api/v1/connections'), staleTime: 30_000 }).data ?? [];
@@ -34,7 +34,7 @@ export function ConnectionsModal({ onClose, canEdit }: { onClose: () => void; ca
   });
   return (
     <Modal wide title="Kết nối hệ thống khác" onClose={onClose}
-      footer={<>{canEdit && <button className="btn btn-primary" disabled={!draft || save.isPending} onClick={() => save.mutate()}>Ghi</button>}<button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<>{canEdit && <Button variant="primary" disabled={!draft || save.isPending} onClick={() => save.mutate()}>Ghi</Button>}<Button onClick={onClose}>Đóng</Button></>}>
       <div className="full muted" style={{ fontSize: 12, marginBottom: 8 }}>
         Phiếu mua, bán, chuyển kho, điều chỉnh lập ở hệ thống bán hàng. Trạm này kéo các phiếu đang chờ đẩy sang qua API của từng hệ thống,
         lưu ở thẻ <b>Chờ định khoản</b> để xem trước rồi định khoản. Mã kết nối là <b>Nguồn</b> của chứng từ.
@@ -74,15 +74,15 @@ export function ConnectionsModal({ onClose, canEdit }: { onClose: () => void; ca
                   {tested[c.code] && <div>{tested[c.code]}</div>}
                 </td>
                 <td style={{ whiteSpace: 'nowrap' }}>
-                  {saved && !draft && <button className="btn btn-sm" disabled={test.isPending} onClick={() => test.mutate(c.code)}><Plug size={13} /> Thử</button>}
-                  {canEdit && <button className="btn btn-sm" title="Bỏ kết nối" onClick={() => setDraft(list.filter((_, k) => k !== i))}><Trash2 size={13} /></button>}
+                  {saved && !draft && <Button size="sm" disabled={test.isPending} onClick={() => test.mutate(c.code)}><Plug size={13} /> Thử</Button>}
+                  {canEdit && <Button size="sm" title="Bỏ kết nối" onClick={() => setDraft(list.filter((_, k) => k !== i))}><Trash2 size={13} /></Button>}
                 </td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      {canEdit && <button className="btn btn-sm" style={{ marginTop: 6 }} onClick={() => setDraft([...list, blank()])}><Plus size={13} /> Thêm kết nối</button>}
+      {canEdit && <Button size="sm" style={{ marginTop: 6 }} onClick={() => setDraft([...list, blank()])}><Plus size={13} /> Thêm kết nối</Button>}
       {!canEdit && <div className="full muted" style={{ marginTop: 6, fontSize: 12 }}>Sửa kết nối cần quyền cấu hình (kế toán trưởng).</div>}
     </Modal>
   );
@@ -122,7 +122,7 @@ export function PullModal({ from: from0, to: to0, branchCodes, onClose }: { from
   const nameOf = (code: string) => conns.find((c) => c.code === code)?.name ?? code;
   return (
     <Modal title="Kéo chứng từ từ hệ thống kết nối" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={!chosen.size || branchCodes?.length === 0 || pull.isPending} onClick={() => { setResults([]); pull.mutate(); }}>{pull.isPending ? 'Đang kéo…' : 'Kéo chứng từ'}</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<><Button variant="primary" disabled={!chosen.size || branchCodes?.length === 0 || pull.isPending} onClick={() => { setResults([]); pull.mutate(); }}>{pull.isPending ? 'Đang kéo…' : 'Kéo chứng từ'}</Button><Button onClick={onClose}>Đóng</Button></>}>
       {!conns.length ? <div className="muted">Chưa có kết nối nào đang bật. Khai ở nút <b>Kết nối</b>.</div> : (
         <>
           <div className="row" style={{ gap: 8, marginBottom: 8 }}>

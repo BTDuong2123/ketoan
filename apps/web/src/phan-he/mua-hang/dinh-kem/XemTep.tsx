@@ -7,7 +7,7 @@
  *   - Tệp chữ: nội dung. Loại khác (.doc cũ…) thì nút Tải về.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Modal } from '@/components/ui';
+import { Modal, Alert, Tab, Tabs, Button } from '@/components/ui';
 import { errorText } from '@/lib/api';
 import { purchaseApi, type Attachment } from '../du-lieu';
 import { readStyledWorkbook, type XSheet } from './excelView';
@@ -43,9 +43,9 @@ export function XemTep({ file, onClose }: { file: Attachment; onClose: () => voi
   }, [file]);
   const sh = view?.kind === 'sheets' ? view.sheets[sheet] : undefined;
   return (
-    <Modal wide title={`Xem tệp: ${file.fileName}`} onClose={onClose} footer={<><button className="btn" onClick={() => void purchaseApi.openAttachment(file)}>Tải về</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+    <Modal wide title={`Xem tệp: ${file.fileName}`} onClose={onClose} footer={<><Button onClick={() => void purchaseApi.openAttachment(file)}>Tải về</Button><Button onClick={onClose}>Đóng</Button></>}>
       <div className="full" style={{ minHeight: 300 }}>
-        {err && <div className="alert alert-bad">{err}</div>}
+        {err && <Alert tone="bad">{err}</Alert>}
         {!view && !err && <div className="muted">Đang mở tệp…</div>}
         {view?.kind === 'url' && view.type === 'pdf' && <iframe title={file.fileName} src={view.url} style={{ width: '100%', height: '74vh', border: '1px solid var(--line)', borderRadius: 6 }} />}
         {view?.kind === 'url' && view.type === 'img' && (
@@ -56,9 +56,9 @@ export function XemTep({ file, onClose }: { file: Attachment; onClose: () => voi
         )}
         {view?.kind === 'docx' && <WordView buf={view.buf} />}
         {view?.kind === 'text' && <pre style={{ maxHeight: '74vh', overflow: 'auto', whiteSpace: 'pre-wrap', fontSize: 12.5 }}>{view.text}</pre>}
-        {view?.kind === 'none' && <div className="alert alert-info">Loại tệp này chưa xem được trên web (vd Word .doc đời cũ) — bấm <b>Tải về</b> để mở bằng phần mềm trên máy.</div>}
+        {view?.kind === 'none' && <Alert>Loại tệp này chưa xem được trên web (vd Word .doc đời cũ) — bấm <b>Tải về</b> để mở bằng phần mềm trên máy.</Alert>}
         {view?.kind === 'sheets' && sh && <>
-          {view.sheets.length > 1 && <div className="tabs" style={{ padding: 0, marginBottom: 6 }}>{view.sheets.map((s, i) => <button key={s.name} className={`tab ${i === sheet ? 'active' : ''}`} style={s.tabColor ? { boxShadow: `inset 0 -3px 0 ${s.tabColor}` } : undefined} onClick={() => setSheet(i)}>{s.name}</button>)}</div>}
+          {view.sheets.length > 1 && <Tabs style={{ padding: 0, marginBottom: 6 }}>{view.sheets.map((s, i) => <Tab key={s.name} active={i === sheet} style={s.tabColor ? { boxShadow: `inset 0 -3px 0 ${s.tabColor}` } : undefined} onClick={() => setSheet(i)}>{s.name}</Tab>)}</Tabs>}
           <SheetView sh={sh} />
           {sh.truncated && <div className="muted" style={{ fontSize: 12 }}>Chỉ hiện 3.000 dòng / 120 cột đầu — tải về để xem đủ.</div>}
         </>}
@@ -101,5 +101,5 @@ function WordView({ buf }: { buf: ArrayBuffer }) {
     void import('docx-preview').then((m) => m.renderAsync(buf, el, undefined, { className: 'docx', inWrapper: true, ignoreWidth: false, ignoreHeight: false, breakPages: true, renderHeaders: true, renderFooters: true, renderFootnotes: true }))
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)));
   }, [buf]);
-  return <>{err && <div className="alert alert-bad">Không đọc được tệp Word: {err}</div>}<div ref={box} style={{ overflow: 'auto', maxHeight: '74vh', background: '#e5e7eb', borderRadius: 6 }} /></>;
+  return <>{err && <Alert tone="bad">Không đọc được tệp Word: {err}</Alert>}<div ref={box} style={{ overflow: 'auto', maxHeight: '74vh', background: '#e5e7eb', borderRadius: 6 }} /></>;
 }

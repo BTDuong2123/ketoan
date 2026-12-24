@@ -1,0 +1,122 @@
+.drawer-mask { position: fixed; inset: 0; background: rgba(16, 32, 36, 0.35); z-index: 80; }
+/* Ngăn chi tiết hiện thành hộp thoại giữa màn hình, rộng (như form chi tiết của phần mềm kế toán để bàn).
+   Căn giữa bằng left/right 0 + margin auto (không dùng transform để hộp thoại lồng nhau vẫn phủ cả màn hình). */
+.drawer {
+  position: fixed;
+  top: 3vh;
+  bottom: 3vh;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(1400px, 96vw);
+  z-index: 81;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.drawer.narrow { width: min(760px, 96vw); }
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-head h2 { font-size: 17px; }
+.drawer-body { padding: 16px 18px; overflow: auto; flex: 1; }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 13px; margin-bottom: 14px; }
+.kv dt { color: var(--ink-500); }
+.kv dd { margin: 0; }
+.modal-mask { position: fixed; inset: 0; background: rgba(16, 32, 36, 0.35); z-index: 90; display: grid; place-items: center; padding: 16px; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+  width: min(1240px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal.wide { width: min(1560px, 100%); }
+.modal.wide .modal-body { grid-template-columns: repeat(4, 1fr); }
+.modal-head { padding: 14px 18px; border-bottom: 1px solid var(--line); font-weight: 650; font-size: 17px; position: relative; padding-right: 48px; }
+.modal-x {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-500);
+  font-size: 16px;
+  cursor: pointer;
+}
+.modal-x:hover { background: var(--surface-2); color: var(--ink-900); }
+.modal-body .full { grid-column: 1 / -1; }
+/* Hàng thẻ trong hộp thoại có thanh cuộn ngang: lưới cuộn dọc ép cao về 0 khi nội dung dài — giữ đủ cao. */
+.modal-body > .tabs { min-height: 40px; flex: none; align-items: center; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+.doc { line-height: 1.6; color: var(--ink-700); }
+.doc h1 { font-size: 20px; margin: 0 0 10px; }
+.doc h2 { font-size: 16px; margin: 20px 0 8px; color: var(--brand-800); }
+.doc h3 { font-size: 14px; margin: 16px 0 6px; }
+.doc table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 13px; }
+.doc th, .doc td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.doc th { background: var(--surface-2); }
+.doc code { background: var(--line-soft); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+.doc pre { background: var(--ink-900); color: var(--line-soft); padding: 12px; border-radius: 6px; overflow: auto; }
+.doc pre code { background: none; color: inherit; }
+.doc blockquote { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--brand-500); background: var(--brand-50); }
+@media (max-width: 760px) {
+  .drawer, .drawer.narrow { width: 100vw; max-width: 100vw; }
+  .drawer-head { padding: 10px 12px; }
+  .drawer-body { padding: 10px; }
+  .modal-mask { padding: 0; }
+  .modal-body, .modal.wide .modal-body { grid-template-columns: 1fr; }
+}
+.modal-viewing { margin-left: 10px; vertical-align: middle; font-weight: 600; }
+:is(.modal.is-locked .modal-body, .view-plain) select:not([data-view-ok]) { background-image: none !important; }
+/* Vùng có nút sửa riêng (data-view-ok, ví dụ bảng giá mua đang sửa trong form mặt hàng đang xem) giữ ô nhập bình thường. */
+:is(.modal.is-locked .modal-body :is(input, textarea):not([data-view-ok] *), .view-plain :is(input, textarea))::placeholder {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+:is(.modal.is-locked .modal-body input:not([data-view-ok] *), .view-plain input)::-webkit-calendar-picker-indicator { display: none; }
+:is(.modal.is-locked .modal-body input[type="date"]:not([data-view-ok] *), .view-plain input[type="date"]):is([value=""], :not([value]))::-webkit-datetime-edit {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+:is(.modal.is-locked .modal-body, .view-plain) :is(input[type="checkbox"], input[type="radio"]) { pointer-events: none; opacity: 1; }
+.modal.is-locked .modal-body button:not(.tab):not(.btn-help):not([data-view-ok]):not([data-view-ok] *),
+.view-plain button:not(.tab):not(.btn-help):not([data-view-ok]):not(.modal-mask *) {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.view-plain td, .modal.is-locked .modal-body td { vertical-align: middle; }
+/* Form chia khối */
+.modal-body { padding: 16px 18px; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; background: var(--form-bg); }
+.modal-body > .tabs, .modal-body > .full > .tabs { background: transparent; }
+/* Chế độ xem: ô nhập thành "ô giá trị" — nền nhạt, viền mờ, vẫn thấy rõ từng ô (không trắng xoá). */
+.modal.is-locked .modal-body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):not([data-view-ok]):not([data-view-ok] *),
+.view-plain :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: var(--surface-2) !important;
+  box-shadow: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--ink-900);
+  -webkit-text-fill-color: var(--ink-900);
+  opacity: 1;
+  cursor: default;
+  padding-left: 8px;
+  border: 1px solid var(--line-soft) !important;
+  border-radius: 4px;
+}
+.view-plain table :is(input, select) { background: transparent !important; border-color: transparent !important; }

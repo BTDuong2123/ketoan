@@ -9,7 +9,7 @@ import { Save } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Alert, Button, Card } from '@/components/ui';
 import { AccountPicker } from '@/components/pickers';
 
 interface DefaultRow { key: string; label: string; accountCode: string | null; onForm: boolean }
@@ -39,21 +39,21 @@ export function DefaultsPage() {
   return (
     <>
       <PageHeader title="Tài khoản ngầm định" code="ACC41" subtitle="Tài khoản dùng khi chứng từ, lý do, mặt hàng không chỉ định" helpKey="tai-khoan-ngam-dinh" />
-      <div className="card">
-        <div className="catalog-toolbar">
-          <button className="btn btn-sm" disabled={!canWrite || save.isPending} onClick={() => save.mutate()}><Save size={14} /> Ghi</button>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : save.error ? errorText(save.error) : null} />
-        {save.isSuccess && <div className="alert alert-ok" style={{ margin: 12 }}>Cập nhật thành công!</div>}
-        {q.isLoading ? <Loading /> : (
-          <div className="card-body">
-            <div className="defaults-form">{q.data?.filter((r) => r.onForm).map(row)}</div>
-            <div className="field-title" style={{ marginTop: 18 }}>Bộ định khoản</div>
-            <div className="muted" style={{ marginBottom: 8 }}>Dùng khi lý do, hình thức thanh toán, loại thuế không chỉ định tài khoản.</div>
-            <div className="defaults-form">{q.data?.filter((r) => !r.onForm).map(row)}</div>
-          </div>
-        )}
-      </div>
+      <Card>
+                  <div className="catalog-toolbar">
+                    <Button size="sm" disabled={!canWrite || save.isPending} onClick={() => save.mutate()}><Save size={14} /> Ghi</Button>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : save.error ? errorText(save.error) : null} />
+                  {save.isSuccess && <Alert tone="ok" style={{ margin: 12 }}>Cập nhật thành công!</Alert>}
+                  {q.isLoading ? <Loading /> : (
+                    <div className="card-body">
+                      <div className="defaults-form">{q.data?.filter((r) => r.onForm).map(row)}</div>
+                      <div className="field-title" style={{ marginTop: 18 }}>Bộ định khoản</div>
+                      <div className="muted" style={{ marginBottom: 8 }}>Dùng khi lý do, hình thức thanh toán, loại thuế không chỉ định tài khoản.</div>
+                      <div className="defaults-form">{q.data?.filter((r) => !r.onForm).map(row)}</div>
+                    </div>
+                  )}
+                </Card>
     </>
   );
 }

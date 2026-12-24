@@ -1,13 +1,16 @@
 /**
  * Màn hình của phân hệ Bán hàng. Đường dẫn là duy nhất trong cả phần mềm: menu phân hệ khác trỏ tới cũng mở đúng màn này.
- * Thêm màn: import + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
+ * Thêm màn: một dòng lazyPage + một <Route> ở đây, mục menu ở menu.ts cùng thư mục.
  */
 import { Route } from 'react-router-dom';
-import { HangBanTraLaiPage, PhieuBanPage } from './phieu-ban/PhieuBanPages';
-import { SalesDetailPage } from './sales/SalesDetailPage';
-import { SalesPaymentsPage } from './sales/SalesPaymentsPage';
-import { SalesReceiptsPage } from './sales/SalesReceiptsPage';
-import { SalesSummaryPage } from './sales/SalesSummaryPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const HangBanTraLaiPage = lazyPage(() => import('./phieu-ban/PhieuBanPages'), 'HangBanTraLaiPage');
+const PhieuBanPage = lazyPage(() => import('./phieu-ban/PhieuBanPages'), 'PhieuBanPage');
+const SalesDetailPage = lazyPage(() => import('./sales/SalesDetailPage'), 'SalesDetailPage');
+const SalesPaymentsPage = lazyPage(() => import('./sales/SalesPaymentsPage'), 'SalesPaymentsPage');
+const SalesReceiptsPage = lazyPage(() => import('./sales/SalesReceiptsPage'), 'SalesReceiptsPage');
+const SalesSummaryPage = lazyPage(() => import('./sales/SalesSummaryPage'), 'SalesSummaryPage');
 
 export const banHangRoutes = (
   <>

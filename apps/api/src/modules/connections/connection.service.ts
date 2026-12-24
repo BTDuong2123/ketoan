@@ -21,6 +21,7 @@ import type { AuthContext } from '../../core/auth.js';
 import { documentService, postDocumentIn } from '../documents/document.service.js';
 import { fetchWooPage, wooOrderToDocument } from './woocommerce.js';
 import { env } from '../../config/env.js';
+import { safeFetch } from '../../core/security/outbound.js';
 
 type Settings = Record<string, unknown> & { connections?: unknown[]; connectionPulls?: Record<string, ConnectionView['lastPull']> };
 const MAX_PAGES = 500;
@@ -71,6 +72,12 @@ export const connectionService = {
       const t = await trx.selectFrom('tenants').select('settings').where('id', '=', auth.tenantId).forUpdate().executeTakeFirstOrThrow();
       const s = ((t.settings as Settings) ?? {}) as Settings;
       const old = new Map(readConnections(s).map((c) => [c.code, c]));
+      // Khoá đang che chỉ giữ lại khi vẫn gửi tới đúng máy chủ cũ: đổi máy chủ mà giữ khoá là làm lộ khoá cho máy chủ mới.
+      for (const c of input) {
+        const cur = old.get(c.code);
+        const masked = c.apiKey === SECRET_MASK || c.apiSecret === SECRET_MASK;
+        if (cur && masked && new URL(cur.url).origin !== new URL(c.url).origin) throw Errors.validation(`Kết nối ${c.name}: đổi sang máy chủ khác thì phải nhập lại khoá bí mật`);
+      }
       const next = input.map((c) => ({
         ...c,
         apiKey: c.apiKey === SECRET_MASK ? (old.get(c.code)?.apiKey ?? '') : c.apiKey,
@@ -219,7 +226,7 @@ function isInvoicedTrade(raw: unknown): boolean {
 
 /** Báo nhận cho hệ thống nguồn (đầu chuẩn): phiếu nào đã vào cổng chờ, phiếu nào bị từ chối kèm lý do. */
 async function acknowledge(c: Connection, received: unknown[], rejected: unknown[], cancelled: unknown[] = []): Promise<void> {
-  const res = await fetch(gateUrl(c), {
+  const res = await safeFetch(gateUrl(c), {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) },
     body: JSON.stringify({ received, rejected, cancelled }),
@@ -232,7 +239,7 @@ async function acknowledge(c: Connection, received: unknown[], rejected: unknown
       const part = items.slice(i, i + 20);
       const u = gateUrl(c);
       u.searchParams.set('ack', JSON.stringify({ received: part.flatMap((x) => ('r' in x ? [x.r] : [])), rejected: part.flatMap((x) => ('j' in x ? [x.j] : [])), cancelled: part.flatMap((x) => ('c' in x ? [x.c] : [])) }));
-      const g = await fetch(u, { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(30_000) });
+      const g = await safeFetch(u, { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(30_000) });
       if (!g.ok) throw new Error(`báo nhận lỗi ${g.status} (POST bị chặn 403, GET cũng lỗi)`);
     }
     return;
@@ -267,7 +274,7 @@ async function fetchPage(c: Connection, from: string, to: string, cursor: string
   u.searchParams.set('to', to);
   if (cursor) u.searchParams.set('cursor', cursor);
   if (shops?.length) u.searchParams.set('shops', shops.join(','));
-  const res = await fetch(u, { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(60_000) });
+  const res = await safeFetch(u, { headers: { accept: 'application/json', ...(c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}) }, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`hệ thống nguồn trả lỗi ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const body = (await res.json()) as { documents?: unknown; cancelled?: unknown; nextCursor?: unknown; data?: { documents?: unknown; cancelled?: unknown; nextCursor?: unknown } };
   const b = body.data && typeof body.data === 'object' && 'documents' in body.data ? body.data : body;

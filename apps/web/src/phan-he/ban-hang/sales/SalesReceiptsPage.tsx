@@ -9,7 +9,7 @@ import { defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Empty, ErrorBox, Loading } from '@/components/ui';
+import { Empty, ErrorBox, Loading, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
 import { PrintButton } from '@/components/print';
@@ -40,34 +40,34 @@ export function SalesReceiptsPage() {
           </>
         }
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không tìm thấy bản ghi nào thỏa mãn điều kiện" /> : (
-            <DataGrid
-              storageKey="bh05"
-              rows={d.rows}
-              rowKey={(r) => r.id}
-              onRowClick={(r) => setDocId(r.payId)}
-              columns={[
-                { key: 'payNo', header: 'Số phiếu thu tiền', type: 'code' },
-                { key: 'payDate', header: 'Ngày thu tiền', type: 'date' },
-                { key: 'invNo', header: 'Số phiếu bán hàng', type: 'code' },
-                { key: 'invDate', header: 'Ngày phiếu bán hàng', type: 'date' },
-                { key: 'invTotal', header: 'Tổng tiền', type: 'money' },
-                { key: 'paid', header: 'Số tiền đã thanh toán', type: 'money', sum: true },
-                { key: 'partnerCode', header: 'Mã khách hàng', type: 'code' },
-                { key: 'partnerName', header: 'Tên khách hàng' },
-                { key: 'branchName', header: 'Chi nhánh' },
-                { key: 'bank', header: 'Ngân hàng', type: 'code' },
-                { key: 'method', header: 'Hình thức TT' },
-                { key: 'invBranchName', header: 'Mã CN phiếu bán' },
-                { key: 'reasonCode', header: 'Lý do thu', type: 'code' },
-                { key: 'note', header: 'Ghi chú phiếu thu' },
-                { key: 'kind', header: 'Loại phiếu' },
-              ] satisfies Column<Row>[]}
-            />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : !d || d.rows.length === 0 ? <Empty text="Không tìm thấy bản ghi nào thỏa mãn điều kiện" /> : (
+                          <DataGrid
+                            storageKey="bh05"
+                            rows={d.rows}
+                            rowKey={(r) => r.id}
+                            onRowClick={(r) => setDocId(r.payId)}
+                            columns={[
+                              { key: 'payNo', header: 'Số phiếu thu tiền', type: 'code' },
+                              { key: 'payDate', header: 'Ngày thu tiền', type: 'date' },
+                              { key: 'invNo', header: 'Số phiếu bán hàng', type: 'code' },
+                              { key: 'invDate', header: 'Ngày phiếu bán hàng', type: 'date' },
+                              { key: 'invTotal', header: 'Tổng tiền', type: 'money' },
+                              { key: 'paid', header: 'Số tiền đã thanh toán', type: 'money', sum: true },
+                              { key: 'partnerCode', header: 'Mã khách hàng', type: 'code' },
+                              { key: 'partnerName', header: 'Tên khách hàng' },
+                              { key: 'branchName', header: 'Chi nhánh' },
+                              { key: 'bank', header: 'Ngân hàng', type: 'code' },
+                              { key: 'method', header: 'Hình thức TT' },
+                              { key: 'invBranchName', header: 'Mã CN phiếu bán' },
+                              { key: 'reasonCode', header: 'Lý do thu', type: 'code' },
+                              { key: 'note', header: 'Ghi chú phiếu thu' },
+                              { key: 'kind', header: 'Loại phiếu' },
+                            ] satisfies Column<Row>[]}
+                          />
+                        )}
+                      </Card>
       </FilterLayout>
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}
     </>

@@ -10,7 +10,7 @@ import { invoiceLabel } from '@ketoan/contracts/mua-hang';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Loading, Modal, Button, Alert } from '@/components/ui';
 import { PartnerPicker } from '@/components/pickers';
 import { NccInfo } from '../thanh-phan/NccInfo';
 import { STATUS_LABEL, monthStart, today, useNames } from '../du-lieu';
@@ -42,7 +42,7 @@ export function HoaDonNccPage({ embedPartner }: { embedPartner?: string } = {}) 
   const count = (s: InvoiceState) => all.filter((r) => r.state === s).length;
   const columns: Column<InvoiceRow>[] = [
     { key: 'date', header: 'Ngày HĐ', width: 90, value: (r) => dmy(r.date) },
-    { key: 'label', header: 'Ký hiệu - Số HĐ', type: 'code', width: 140, value: (r) => invoiceLabel(r), render: (r) => <button type="button" className="btn btn-xs btn-ghost" onClick={() => setOpen({ id: r.id })}>{invoiceLabel(r)}</button> },
+    { key: 'label', header: 'Ký hiệu - Số HĐ', type: 'code', width: 140, value: (r) => invoiceLabel(r), render: (r) => <Button type="button" variant="ghost" size="xs" onClick={() => setOpen({ id: r.id })}>{invoiceLabel(r)}</Button> },
     ...(embedded ? [] : [
       { key: 'partner', header: 'Mã NCC', type: 'code', width: 120, value: (r: InvoiceRow) => r.partnerCode, render: (r: InvoiceRow) => <span className="row" style={{ gap: 4, alignItems: 'center' }}>{r.partnerCode}<NccInfo code={r.partnerCode} showName={false} /></span> },
       { key: 'partnerName', header: 'Tên NCC', width: 220, value: (r: InvoiceRow) => names.partnerName(r.partnerCode) },
@@ -74,11 +74,11 @@ export function HoaDonNccPage({ embedPartner }: { embedPartner?: string } = {}) 
           <span style={{ fontSize: 13 }}>Ngày HĐ từ</span><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           <span style={{ fontSize: 13 }}>đến</span><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           {!embedded && <div style={{ width: 240 }}><PartnerPicker value={partner} onChange={setPartner} placeholder="Mọi nhà cung cấp" /></div>}
-          <button className="btn btn-sm btn-primary" onClick={() => setOpen({})}>+ Thêm hoá đơn</button>
-          <button className="btn btn-sm" onClick={() => setImportMode('excel')}>Nhập Excel</button>
-          <button className="btn btn-sm" onClick={() => setImportMode('scan')} disabled={!scan.data?.configured} title={scan.data?.configured ? 'Đọc ảnh / PDF hoá đơn bằng dịch vụ AI đã cấu hình' : 'Chưa cấu hình dịch vụ đọc hoá đơn (INVOICE_AI_URL) — hỏi bộ phận IT'}>Quét ảnh / PDF (AI)</button>
-          <button className="btn btn-sm" onClick={() => setAliases(true)} title="Các cách NCC ghi tên / mã hàng mà phần mềm đã học">Bảng nhận diện mã</button>
-          <button className="btn btn-sm" onClick={() => exportRef.current?.()}>Xuất Excel</button>
+          <Button variant="primary" size="sm" onClick={() => setOpen({})}>+ Thêm hoá đơn</Button>
+          <Button size="sm" onClick={() => setImportMode('excel')}>Nhập Excel</Button>
+          <Button size="sm" onClick={() => setImportMode('scan')} disabled={!scan.data?.configured} title={scan.data?.configured ? 'Đọc ảnh / PDF hoá đơn bằng dịch vụ AI đã cấu hình' : 'Chưa cấu hình dịch vụ đọc hoá đơn (INVOICE_AI_URL) — hỏi bộ phận IT'}>Quét ảnh / PDF (AI)</Button>
+          <Button size="sm" onClick={() => setAliases(true)} title="Các cách NCC ghi tên / mã hàng mà phần mềm đã học">Bảng nhận diện mã</Button>
+          <Button size="sm" onClick={() => exportRef.current?.()}>Xuất Excel</Button>
         </div>
         <div className="filters" style={{ paddingTop: 0 }}>{(['chua_nhan_dien', 'chua_co_phieu', 'lech', 'khop', 'da_huy'] as InvoiceState[]).map(chip)}</div>
         <ErrorBox error={q.error ? errorText(q.error) : null} />
@@ -103,10 +103,10 @@ function BangNhanDien({ partnerCode, onClose }: { partnerCode: string; onClose: 
     try { await api.delete(`/api/v1/purchase/invoice-aliases/${id}`); await q.refetch(); } catch (e) { setErr(errorText(e)); }
   };
   return (
-    <Modal wide title={`Bảng nhận diện mã hàng NCC${partnerCode ? ` — ${partnerCode}` : ''}`} onClose={onClose} footer={<button className="btn" onClick={onClose}>Đóng</button>}>
+    <Modal wide title={`Bảng nhận diện mã hàng NCC${partnerCode ? ` — ${partnerCode}` : ''}`} onClose={onClose} footer={<Button onClick={onClose}>Đóng</Button>}>
       <div className="full">
       <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>Mỗi dòng là một cách NCC ghi trên hoá đơn mà phần mềm đã học (khi bạn chọn mã cho dòng hoá đơn). Hoá đơn sau ghi y như vậy thì tự nhận đúng mã. NCC đổi tên hàng: chọn mã một lần là phần mềm nhớ thêm cách ghi mới.</div>
-      {err && <div className="alert alert-bad">{err}</div>}
+      {err && <Alert tone="bad">{err}</Alert>}
       {q.isLoading ? <Loading /> : (
         <table className="mh-mini">
           <thead><tr>{!partnerCode && <th>NCC</th>}<th>Mã NCC</th><th>Tên NCC ghi</th><th>ĐVT NCC</th><th>→ Mã bên mình</th><th>Tên hàng</th><th>ĐVT</th><th className="num">Số lần gặp</th><th>Nguồn</th><th>Người dạy</th><th>Lần gặp gần nhất</th><th /></tr></thead>
@@ -117,7 +117,7 @@ function BangNhanDien({ partnerCode, onClose }: { partnerCode: string; onClose: 
                 <td className="mono">{a.nccSku}</td><td>{a.nccName}</td><td>{a.nccUnit}</td><td className="mono"><b>{a.sku}</b></td><td>{a.productName}</td><td>{a.unit}</td>
                 <td className="num">{a.hits}</td><td>{a.source === 'ai' ? 'AI' : a.source === 'auto' ? 'Tự động' : 'Chọn tay'}</td><td>{a.updatedBy || a.createdBy}</td>
                 <td>{a.lastSeenAt ? new Date(a.lastSeenAt).toLocaleString('vi-VN', { hour12: false }) : ''}</td>
-                <td><button type="button" className="btn btn-xs" data-view-ok onClick={() => void del(a.id!, a.nccName || a.nccSku)}>Xoá</button></td>
+                <td><Button type="button" size="xs" data-view-ok onClick={() => void del(a.id!, a.nccName || a.nccSku)}>Xoá</Button></td>
               </tr>
             ))}
             {!q.isLoading && !(q.data ?? []).length && <tr><td colSpan={12} className="muted">Chưa học cách ghi nào — chọn mã cho dòng hoá đơn chưa nhận diện rồi Ghi.</td></tr>}

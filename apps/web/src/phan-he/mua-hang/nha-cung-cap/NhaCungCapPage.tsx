@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Tab, Tabs, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { ListPicker, PartnerPicker } from '@/components/pickers';
 import { api, errorText } from '@/lib/api';
@@ -65,26 +65,26 @@ export function NhaCungCapPage() {
   return (
     <>
       <PageHeader title="Nhà cung cấp mua hàng" code="MH01" helpKey="mua-hang-nha-cung-cap" subtitle="Mua hàng đi từ nhà cung cấp — bấm một NCC để xem và khai mọi thứ của NCC đó: hợp đồng, hạn mức, hạn trả, chiết khấu, thưởng, giá, mặt hàng, chứng từ, tệp" />
-      <div className="card">
-        <div className="row" style={{ gap: 8, padding: '8px 12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div className="tabs" style={{ margin: 0 }}>
-            <button className={`tab ${scope === 'active' ? 'active' : ''}`} onClick={() => setScope('active')}>Đang giao dịch</button>
-            <button className={`tab ${scope === 'all' ? 'active' : ''}`} onClick={() => setScope('all')}>Mọi nhà cung cấp</button>
-          </div>
-          <div style={{ width: 220 }}>
-            <ListPicker className="input" items={[{ code: '-', name: '(Chưa có nhóm)' }, ...groupList.filter((g) => g.isActive && (g.kind === 'any' || g.kind === 'supplier')).map((g) => ({ code: g.code, name: g.name }))]}
-              value={group} onChange={(c) => setGroup(c)} placeholder="Tất cả nhóm NCC" />
-          </div>
-          <div style={{ width: 280 }}><PartnerPicker value={pick} onChange={(c) => { setPick(c); if (c) open(c); }} placeholder="Mở NCC: gõ mã hoặc tên" /></div>
-          <button className="btn btn-sm btn-primary" onClick={() => setAdding(true)}>+ Thêm nhà cung cấp</button>
-          <span className="muted" style={{ fontSize: 12 }}>{rows.length} nhà cung cấp · bấm đúp một dòng để mở hồ sơ</span>
-        </div>
-        <ErrorBox error={q.error ? errorText(q.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid storageKey="mh-ncc-v1" exportName="nha-cung-cap-mua-hang" exportTitle="NHÀ CUNG CẤP MUA HÀNG" rows={rows} rowKey={(r) => r.code} columns={columns}
-            onRowDoubleClick={(r) => open(r.code)} rowClassName={(r) => (r.overdue > 0 ? 'mh-row-warn' : '')} footerLabel="Cộng" emptyText={group ? `Không có nhà cung cấp ${group === '-' ? 'chưa có nhóm' : `thuộc nhóm ${groupName(group)}`}${scope === 'active' ? ' đang giao dịch — thử tab "Mọi nhà cung cấp"' : ''}` : 'Chưa có nhà cung cấp đang giao dịch — gõ mã / tên NCC ở ô bên trên để mở hồ sơ và khai báo'} />
-        )}
-      </div>
+      <Card>
+                  <div className="row" style={{ gap: 8, padding: '8px 12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Tabs style={{ margin: 0 }}>
+                                        <Tab active={scope === 'active'} onClick={() => setScope('active')}>Đang giao dịch</Tab>
+                                        <Tab active={scope === 'all'} onClick={() => setScope('all')}>Mọi nhà cung cấp</Tab>
+                                      </Tabs>
+                    <div style={{ width: 220 }}>
+                      <ListPicker className="input" items={[{ code: '-', name: '(Chưa có nhóm)' }, ...groupList.filter((g) => g.isActive && (g.kind === 'any' || g.kind === 'supplier')).map((g) => ({ code: g.code, name: g.name }))]}
+                        value={group} onChange={(c) => setGroup(c)} placeholder="Tất cả nhóm NCC" />
+                    </div>
+                    <div style={{ width: 280 }}><PartnerPicker value={pick} onChange={(c) => { setPick(c); if (c) open(c); }} placeholder="Mở NCC: gõ mã hoặc tên" /></div>
+                    <Button variant="primary" size="sm" onClick={() => setAdding(true)}>+ Thêm nhà cung cấp</Button>
+                    <span className="muted" style={{ fontSize: 12 }}>{rows.length} nhà cung cấp · bấm đúp một dòng để mở hồ sơ</span>
+                  </div>
+                  <ErrorBox error={q.error ? errorText(q.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid storageKey="mh-ncc-v1" exportName="nha-cung-cap-mua-hang" exportTitle="NHÀ CUNG CẤP MUA HÀNG" rows={rows} rowKey={(r) => r.code} columns={columns}
+                      onRowDoubleClick={(r) => open(r.code)} rowClassName={(r) => (r.overdue > 0 ? 'mh-row-warn' : '')} footerLabel="Cộng" emptyText={group ? `Không có nhà cung cấp ${group === '-' ? 'chưa có nhóm' : `thuộc nhóm ${groupName(group)}`}${scope === 'active' ? ' đang giao dịch — thử tab "Mọi nhà cung cấp"' : ''}` : 'Chưa có nhà cung cấp đang giao dịch — gõ mã / tên NCC ở ô bên trên để mở hồ sơ và khai báo'} />
+                  )}
+                </Card>
       {adding && <PartnerEditor kind="supplier" onClose={() => { setAdding(false); void q.refetch(); }} />}
     </>
   );

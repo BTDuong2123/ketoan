@@ -7,7 +7,7 @@
  * XemMauNcc: xem ngay trên web (màu như Excel); xuatMauNcc: tải tệp .xlsx có màu, khổ ngang, Times New Roman.
  */
 import { TAX_RATE, type PDoc, type PLine } from '@ketoan/contracts/mua-hang';
-import { Modal } from '@/components/ui';
+import { Modal, Button } from '@/components/ui';
 
 export interface MauNccInfo { code: string; name: string; address?: string; phone?: string; branchName: string; warehouse?: string }
 interface Row { stt: number; sku: string; barcode: string; name: string; pack: string; unit: string; price: number; buy: number; gift: number; need: number | ''; stock: number | ''; pending: number | ''; analysis: [string, string][]; pct: number | ''; ck: number; after: number; note: string; newItem: boolean }
@@ -47,7 +47,7 @@ export function XemMauNcc({ doc, info, onClose, onExport }: { doc: PDoc; info: M
   const t = rowsOf(doc);
   const hd = (x: React.ReactNode, o: React.CSSProperties = {}, span: { r?: number; c?: number } = {}) => <th rowSpan={span.r} colSpan={span.c} style={{ ...cell, fontWeight: 700, textAlign: 'center', background: C.head, ...o }}>{x}</th>;
   return (
-    <Modal wide title={`Mẫu đơn đặt hàng gửi NCC — ${doc.docNo || 'đơn mới'}`} onClose={onClose} footer={<><button className="btn btn-primary" onClick={onExport}>Xuất Excel đúng mẫu</button><button className="btn" onClick={() => window.print()}>In</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+    <Modal wide title={`Mẫu đơn đặt hàng gửi NCC — ${doc.docNo || 'đơn mới'}`} onClose={onClose} footer={<><Button variant="primary" onClick={onExport}>Xuất Excel đúng mẫu</Button><Button onClick={() => window.print()}>In</Button><Button onClick={onClose}>Đóng</Button></>}>
       <div className="full" style={{ overflow: 'auto', maxHeight: '70vh', background: '#fff', padding: 12, border: '1px solid var(--line)' }}>
         <div style={{ textAlign: 'center', fontFamily: '"Times New Roman", serif', fontSize: 24, fontWeight: 700, marginBottom: 10 }}>ĐƠN ĐẶT HÀNG</div>
         <table style={{ borderCollapse: 'collapse', width: '100%', fontFamily: '"Times New Roman", serif', fontSize: 14, marginBottom: 8 }}><tbody>

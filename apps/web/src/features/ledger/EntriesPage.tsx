@@ -9,7 +9,7 @@ import { date, dateTime, defaultFrom, defaultTo } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { Drawer, Empty, ErrorBox, Loading, Money, StatusBadge } from '@/components/ui';
+import { Drawer, Empty, ErrorBox, Loading, Money, StatusBadge, Badge, Card, Alert, Button } from '@/components/ui';
 import { Field, GroupBox } from '@/components/FormBlocks';
 import { type EntryLine } from './EntryLinesTable';
 import { DocumentDetail } from '../documents/DocumentDetail';
@@ -88,8 +88,8 @@ export function EntryDetail({ id, onClose }: { id: string; onClose: () => void }
       actions={
         <>
           {e?.sourceDocumentId && <button className={`btn btn-sm${history ? ' btn-primary' : ''}`} onClick={() => setHistory((x) => !x)}>Lịch sử thay đổi</button>}
-          {e?.sourceDocumentId && <button className="btn btn-sm" onClick={() => setDocId(e.sourceDocumentId)}>Chứng từ gốc</button>}
-          <button className="btn btn-sm" onClick={() => q.refetch()}>Nạp</button>
+          {e?.sourceDocumentId && <Button size="sm" onClick={() => setDocId(e.sourceDocumentId)}>Chứng từ gốc</Button>}
+          <Button size="sm" onClick={() => q.refetch()}>Nạp</Button>
         </>
       }
     >
@@ -99,9 +99,9 @@ export function EntryDetail({ id, onClose }: { id: string; onClose: () => void }
         <>
           {/* Bút toán đảo (ghi số âm) hoặc bút toán đã bị sửa: báo một dòng, phần còn lại giữ đúng form. */}
           {(e.isReversal || e.status !== 'posted') && (
-            <div className="alert alert-warn" style={{ marginBottom: 8 }}>
-              {e.isReversal ? 'Bút toán ghi số âm (đảo bút toán đã sửa / huỷ).' : 'Bút toán này đã bị sửa / huỷ, không còn hiệu lực.'}
-            </div>
+            <Alert tone="warn" style={{ marginBottom: 8 }}>
+                                    {e.isReversal ? 'Bút toán ghi số âm (đảo bút toán đã sửa / huỷ).' : 'Bút toán này đã bị sửa / huỷ, không còn hiệu lực.'}
+                                  </Alert>
           )}
           <GroupBox title="Thông tin chứng từ hạch toán" style={{ marginBottom: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '4px 12px', alignItems: 'center' }}>
@@ -117,66 +117,66 @@ export function EntryDetail({ id, onClose }: { id: string; onClose: () => void }
           </GroupBox>
           <EntryDetailGrid lines={e.lines as DetailLine[]} />
           {(e.links.length > 0 || e.linkedBy.length > 0) && (
-            <div className="card" style={{ marginTop: 12 }}>
-              <div className="card-body" style={{ paddingBottom: 4 }}><b>Liên kết bút toán</b></div>
-              <table className="grid">
-                <thead><tr><th>Quan hệ</th><th>Số bút toán</th><th>Chứng từ</th><th>Ngày</th><th className="num">Tổng tiền</th><th>Ghi chú</th></tr></thead>
-                <tbody>
-                  {[...(e.links as EntryLink[]).map((l) => ({ l, label: LINK_LABEL[l.type]?.[0] ?? l.type })), ...(e.linkedBy as EntryLink[]).map((l) => ({ l, label: LINK_LABEL[l.type]?.[1] ?? l.type }))].map(({ l, label }) => (
-                    <tr key={`${label}-${l.entryId}`} className="clickable" onClick={() => setLinkedId(l.entryId)}>
-                      <td>{label}</td><td className="mono">{l.entryNo}</td>
-                      <td>{DOC_TYPE_LABELS[l.docType as DocType] ?? l.docType} <span className="mono">{l.docNo}</span></td>
-                      <td>{date(l.postingDate)}</td><td className="num"><Money value={l.total} blankZero={false} /></td><td className="muted">{l.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Card style={{ marginTop: 12 }}>
+                                    <div className="card-body" style={{ paddingBottom: 4 }}><b>Liên kết bút toán</b></div>
+                                    <table className="grid">
+                                      <thead><tr><th>Quan hệ</th><th>Số bút toán</th><th>Chứng từ</th><th>Ngày</th><th className="num">Tổng tiền</th><th>Ghi chú</th></tr></thead>
+                                      <tbody>
+                                        {[...(e.links as EntryLink[]).map((l) => ({ l, label: LINK_LABEL[l.type]?.[0] ?? l.type })), ...(e.linkedBy as EntryLink[]).map((l) => ({ l, label: LINK_LABEL[l.type]?.[1] ?? l.type }))].map(({ l, label }) => (
+                                          <tr key={`${label}-${l.entryId}`} className="clickable" onClick={() => setLinkedId(l.entryId)}>
+                                            <td>{label}</td><td className="mono">{l.entryNo}</td>
+                                            <td>{DOC_TYPE_LABELS[l.docType as DocType] ?? l.docType} <span className="mono">{l.docNo}</span></td>
+                                            <td>{date(l.postingDate)}</td><td className="num"><Money value={l.total} blankZero={false} /></td><td className="muted">{l.reason}</td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </Card>
           )}
         </>
       )}
       {history && e?.sourceDocumentId && (
-        <div className="card" style={{ marginTop: 12 }}>
-          <div className="card-body" style={{ paddingBottom: 4 }}>
-            <b>Lịch sử thay đổi của chứng từ {e.docNo}</b>
-            {doc.data && <span className="muted"> · chứng từ đang ở phiên bản {doc.data.version}{doc.data.postedVersion ? `, sổ theo phiên bản ${doc.data.postedVersion}` : ', chưa định khoản'}</span>}
-          </div>
-          {(doc.isLoading || log.isLoading) && <Loading />}
-          {doc.data && (
-            <table className="grid">
-              <thead><tr><th>Số bút toán</th><th>Phiên bản</th><th>Ngày ghi sổ</th><th>Trạng thái</th><th className="num">Tổng tiền</th><th>Diễn giải</th></tr></thead>
-              <tbody>
-                {doc.data.entries.map((x) => (
-                  <tr key={x.id} className="clickable" onClick={() => x.id !== id && setLinkedId(x.id)} style={x.id === id ? { background: 'var(--row-selected, #eaf3fb)' } : undefined}>
-                    <td className="mono">{x.entryNo}{x.id === id && <span className="muted"> (đang xem)</span>}</td>
-                    <td className="num">{x.sourceVersion}</td>
-                    <td>{date(x.postingDate)}</td>
-                    <td>{x.isReversal ? <span className="badge badge-warn">Ghi số âm</span> : x.status === 'posted' ? <span className="badge badge-ok">Đang hiệu lực</span> : <span className="badge badge-gray">Đã đảo</span>}</td>
-                    <td className="num"><Money value={x.total} blankZero={false} /></td>
-                    <td className="muted">{x.description}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          {log.data && log.data.length > 0 && (
-            <>
-              <div className="card-body" style={{ padding: '10px 12px 4px' }}><b>Nhật ký định khoản</b></div>
-              <table className="grid">
-                <thead><tr><th>Thời gian</th><th>Hành động</th><th className="num">Phiên bản</th><th>Bút toán ghi</th><th className="num">Đảo</th><th className="num">Tổng tiền</th><th>Người làm</th><th>Ghi chú</th></tr></thead>
-                <tbody>
-                  {log.data.map((x) => (
-                    <tr key={x.id}>
-                      <td>{dateTime(x.createdAt)}</td><td>{ACTION_TEXT[x.action] ?? x.action}</td><td className="num">{x.version}</td>
-                      <td className="mono">{x.entryNos.join(', ')}</td><td className="num">{x.reversed || ''}</td>
-                      <td className="num">{x.total !== null ? <Money value={x.total} /> : ''}</td><td>{x.actorName}</td><td className="muted">{x.message ?? ''}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
-        </div>
+        <Card style={{ marginTop: 12 }}>
+                        <div className="card-body" style={{ paddingBottom: 4 }}>
+                          <b>Lịch sử thay đổi của chứng từ {e.docNo}</b>
+                          {doc.data && <span className="muted"> · chứng từ đang ở phiên bản {doc.data.version}{doc.data.postedVersion ? `, sổ theo phiên bản ${doc.data.postedVersion}` : ', chưa định khoản'}</span>}
+                        </div>
+                        {(doc.isLoading || log.isLoading) && <Loading />}
+                        {doc.data && (
+                          <table className="grid">
+                            <thead><tr><th>Số bút toán</th><th>Phiên bản</th><th>Ngày ghi sổ</th><th>Trạng thái</th><th className="num">Tổng tiền</th><th>Diễn giải</th></tr></thead>
+                            <tbody>
+                              {doc.data.entries.map((x) => (
+                                <tr key={x.id} className="clickable" onClick={() => x.id !== id && setLinkedId(x.id)} style={x.id === id ? { background: 'var(--row-selected, #eaf3fb)' } : undefined}>
+                                  <td className="mono">{x.entryNo}{x.id === id && <span className="muted"> (đang xem)</span>}</td>
+                                  <td className="num">{x.sourceVersion}</td>
+                                  <td>{date(x.postingDate)}</td>
+                                  <td>{x.isReversal ? <Badge tone="warn">Ghi số âm</Badge> : x.status === 'posted' ? <Badge tone="ok">Đang hiệu lực</Badge> : <Badge>Đã đảo</Badge>}</td>
+                                  <td className="num"><Money value={x.total} blankZero={false} /></td>
+                                  <td className="muted">{x.description}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        )}
+                        {log.data && log.data.length > 0 && (
+                          <>
+                            <div className="card-body" style={{ padding: '10px 12px 4px' }}><b>Nhật ký định khoản</b></div>
+                            <table className="grid">
+                              <thead><tr><th>Thời gian</th><th>Hành động</th><th className="num">Phiên bản</th><th>Bút toán ghi</th><th className="num">Đảo</th><th className="num">Tổng tiền</th><th>Người làm</th><th>Ghi chú</th></tr></thead>
+                              <tbody>
+                                {log.data.map((x) => (
+                                  <tr key={x.id}>
+                                    <td>{dateTime(x.createdAt)}</td><td>{ACTION_TEXT[x.action] ?? x.action}</td><td className="num">{x.version}</td>
+                                    <td className="mono">{x.entryNos.join(', ')}</td><td className="num">{x.reversed || ''}</td>
+                                    <td className="num">{x.total !== null ? <Money value={x.total} /> : ''}</td><td>{x.actorName}</td><td className="muted">{x.message ?? ''}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </>
+                        )}
+                      </Card>
       )}
       {docId && <DocumentDetail id={docId} onClose={() => setDocId(null)} />}
       {linkedId && <EntryDetail id={linkedId} onClose={() => setLinkedId(null)} />}
@@ -204,29 +204,29 @@ export function EntriesPage() {
           </>
         }
       >
-        <div className="card">
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty /> : (
-            <DataGrid
-                storageKey="acc3"
-                rows={rows}
-                rowKey={(r) => r.id}
-                onRowClick={(r) => setOpenId(r.id)}
-                
-                columns={[
-                  { key: 'postingDate', header: 'Ngày', type: 'date' },
-                  { key: 'entryNo', header: 'Số bút toán', type: 'code' },
-                  { key: 'docNo', header: 'Số chứng từ', type: 'code' },
-                  { key: 'docType', header: 'Loại chứng từ', value: (r) => DOC_TYPE_LABELS[r.docType] ?? r.docType },
-                  { key: 'description', header: 'Diễn giải' },
-                  { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
-                  { key: 'partnerName', header: 'Đối tượng' },
-                  { key: 'total', header: 'Số tiền', type: 'money', sum: true },
-                  { key: 'status', header: 'Trạng thái', value: (r) => (r.isReversal ? 'Ghi số âm' : r.status), render: (r) => (r.isReversal ? <span className="badge badge-warn">Ghi số âm</span> : <StatusBadge status={r.status} />) },
-                ] satisfies Column<EntryRow>[]}
-              />
-          )}
-        </div>
+        <Card>
+                        <ErrorBox error={q.error ? errorText(q.error) : null} />
+                        {q.isLoading ? <Loading /> : rows.length === 0 ? <Empty /> : (
+                          <DataGrid
+                              storageKey="acc3"
+                              rows={rows}
+                              rowKey={(r) => r.id}
+                              onRowClick={(r) => setOpenId(r.id)}
+                              
+                              columns={[
+                                { key: 'postingDate', header: 'Ngày', type: 'date' },
+                                { key: 'entryNo', header: 'Số bút toán', type: 'code' },
+                                { key: 'docNo', header: 'Số chứng từ', type: 'code' },
+                                { key: 'docType', header: 'Loại chứng từ', value: (r) => DOC_TYPE_LABELS[r.docType] ?? r.docType },
+                                { key: 'description', header: 'Diễn giải' },
+                                { key: 'branchCode', header: 'Chi nhánh', type: 'code' },
+                                { key: 'partnerName', header: 'Đối tượng' },
+                                { key: 'total', header: 'Số tiền', type: 'money', sum: true },
+                                { key: 'status', header: 'Trạng thái', value: (r) => (r.isReversal ? 'Ghi số âm' : r.status), render: (r) => (r.isReversal ? <Badge tone="warn">Ghi số âm</Badge> : <StatusBadge status={r.status} />) },
+                              ] satisfies Column<EntryRow>[]}
+                            />
+                        )}
+                      </Card>
       </FilterLayout>
       {openId && <EntryOpen id={openId} onClose={() => setOpenId(null)} />}
     </>

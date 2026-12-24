@@ -8,7 +8,7 @@ import { api, errorText } from '@/lib/api';
 import { date, money, defaultFrom, defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { DateRange } from '@/components/filters';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Card, Kpis, Kpi } from '@/components/ui';
 import { AlertsPanel } from '../planning/PlanningPages';
 
 interface Dashboard {
@@ -27,45 +27,45 @@ export function DashboardPage() {
     <>
       <PageHeader title="Tổng quan" subtitle="Số liệu sổ nhật ký chung, cập nhật ngay khi chứng từ được ghi sổ" helpKey="tong-quan" />
       <AlertsPanel />
-      <div className="card" style={{ marginBottom: 14 }}>
-        <div className="filters" style={{ borderBottom: 0 }}>
-          <DateRange from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
-        </div>
-      </div>
+      <Card style={{ marginBottom: 14 }}>
+                  <div className="filters" style={{ borderBottom: 0 }}>
+                    <DateRange from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
+                  </div>
+                </Card>
       {q.isLoading && <Loading />}
       <ErrorBox error={q.error ? errorText(q.error) : null} />
       {d && (
         <>
-          <div className="kpis">
-            <div className="card kpi"><div className="label">Doanh thu bán hàng</div><div className="value">{money(d.totals.revenue)}</div><div className="hint">Phát sinh Có TK 511</div></div>
-            <div className="card kpi"><div className="label">Hàng bán trả lại</div><div className="value">{money(d.totals.returns)}</div><div className="hint">Phát sinh Nợ TK 521</div></div>
-            <div className="card kpi"><div className="label">Thuế GTGT đầu ra</div><div className="value">{money(d.totals.tax)}</div><div className="hint">TK 3331</div></div>
-            <div className="card kpi"><div className="label">Tiền thu về</div><div className="value">{money(d.totals.cashIn)}</div><div className="hint">Tăng thuần tiền mặt + ngân hàng</div></div>
-          </div>
-          <div className="kpis">
-            <Link to="/chung-tu?status=posted" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div className="label">Chứng từ đã ghi sổ</div><div className="value">{(d.documents.posted ?? 0).toLocaleString('vi-VN')}</div>
-            </Link>
-            <Link to="/chung-tu?status=error" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div className="label">Chứng từ lỗi cần xử lý</div>
-              <div className="value" style={{ color: (d.documents.error ?? 0) > 0 ? 'var(--bad)' : undefined }}>{(d.documents.error ?? 0).toLocaleString('vi-VN')}</div>
-              <div className="hint">Bấm để xem và ghi sổ lại</div>
-            </Link>
-          </div>
-          <div className="card">
-            <div className="card-body">
-              <h3 style={{ fontSize: 15 }}>Doanh thu theo ngày</h3>
-              {d.days.length === 0 ? (
-                <div className="empty">Chưa có phát sinh trong khoảng này</div>
-              ) : (
-                <div className="bar-chart">
-                  {d.days.map((x) => (
-                    <div key={x.day} className="bar" style={{ height: `${(Math.max(0, x.revenue) / max) * 100}%` }} title={`${date(x.day)}: ${money(x.revenue)}`} />
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          <Kpis>
+                              <Kpi label="Doanh thu bán hàng" value={money(d.totals.revenue)} hint="Phát sinh Có TK 511" />
+                              <Kpi label="Hàng bán trả lại" value={money(d.totals.returns)} hint="Phát sinh Nợ TK 521" />
+                              <Kpi label="Thuế GTGT đầu ra" value={money(d.totals.tax)} hint="TK 3331" />
+                              <Kpi label="Tiền thu về" value={money(d.totals.cashIn)} hint="Tăng thuần tiền mặt + ngân hàng" />
+                            </Kpis>
+          <Kpis>
+                              <Link to="/chung-tu?status=posted" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
+                                <div className="label">Chứng từ đã ghi sổ</div><div className="value">{(d.documents.posted ?? 0).toLocaleString('vi-VN')}</div>
+                              </Link>
+                              <Link to="/chung-tu?status=error" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}>
+                                <div className="label">Chứng từ lỗi cần xử lý</div>
+                                <div className="value" style={{ color: (d.documents.error ?? 0) > 0 ? 'var(--bad)' : undefined }}>{(d.documents.error ?? 0).toLocaleString('vi-VN')}</div>
+                                <div className="hint">Bấm để xem và ghi sổ lại</div>
+                              </Link>
+                            </Kpis>
+          <Card>
+                              <div className="card-body">
+                                <h3 style={{ fontSize: 15 }}>Doanh thu theo ngày</h3>
+                                {d.days.length === 0 ? (
+                                  <div className="empty">Chưa có phát sinh trong khoảng này</div>
+                                ) : (
+                                  <div className="bar-chart">
+                                    {d.days.map((x) => (
+                                      <div key={x.day} className="bar" style={{ height: `${(Math.max(0, x.revenue) / max) * 100}%` }} title={`${date(x.day)}: ${money(x.revenue)}`} />
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </Card>
         </>
       )}
     </>

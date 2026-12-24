@@ -12,7 +12,7 @@ import { ArrowLeft, ClipboardList, FileSpreadsheet, HandCoins, PackageCheck, Pen
 import { orderProgress, POLICY_LABEL, type Policy, type PolicyKind } from '@ketoan/contracts/mua-hang';
 import { api, errorText } from '@/lib/api';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Tabs, Card, Kpi, Kpis } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { ruleText } from '../chinh-sach/quyTac';
 import { PolicyForm, newPolicy } from '../chinh-sach/PolicyForm';
@@ -73,7 +73,7 @@ export function HoSoNccPage() {
         <div>
           <div className="mh-ncc-name">{p?.name ?? names.partnerName(code)} <span className="mono muted" style={{ fontSize: 13 }}>{code}</span></div>
           <div className="muted" style={{ fontSize: 12 }}>{[p?.taxCode && `MST ${p.taxCode}`, p?.address, p?.phone && `ĐT ${p.phone}`, p?.contactName && `Liên hệ ${p.contactName}`, p?.bankAccount && `TK ${p.bankAccount} ${p.bankName}`].filter(Boolean).join(' · ') || 'Chưa có thông tin liên hệ'}</div>
-          <div style={{ fontSize: 12.5, marginTop: 2 }}>Điều khoản thanh toán: <b>{s?.term || 'chưa khai'}</b> <button className="btn btn-xs" style={{ marginLeft: 6 }} onClick={() => setEditInfo(true)} title="Sửa tên, MST, địa chỉ, nhóm NCC, tài khoản ngân hàng… (một form chung cho cả phần mềm)"><Pencil size={11} /> Sửa thông tin NCC</button></div>
+          <div style={{ fontSize: 12.5, marginTop: 2 }}>Điều khoản thanh toán: <b>{s?.term || 'chưa khai'}</b> <Button size="xs" style={{ marginLeft: 6 }} onClick={() => setEditInfo(true)} title="Sửa tên, MST, địa chỉ, nhóm NCC, tài khoản ngân hàng… (một form chung cho cả phần mềm)"><Pencil size={11} /> Sửa thông tin NCC</Button></div>
           <NhanHangNcc code={code} />
         </div>
       </div>
@@ -85,17 +85,17 @@ export function HoSoNccPage() {
         <NutChungTu kind="return" icon={<RotateCcw size={14} />} label="Trả hàng" docs={docs} go={go} />
         <NutChungTu kind="payment" icon={<HandCoins size={14} />} label="Trả tiền" docs={docs} go={go} />
         <ChungTuKhac docs={docs} go={go} />
-        <button className="btn btn-sm" onClick={() => go('nhap-excel=1')}><FileSpreadsheet size={14} /> Nhập Excel</button>
+        <Button size="sm" onClick={() => go('nhap-excel=1')}><FileSpreadsheet size={14} /> Nhập Excel</Button>
       </div>
     </div>
   );
   const kpis = s && (
-    <div className="kpis" style={{ marginBottom: 10 }}>
-      <div className="card kpi"><div className="label">Nợ phải trả (theo sổ)</div><div className="value">{vnd(s.debt)}</div><div className="hint">{s.overdue > 0 ? <span className="mh-bad">Quá hạn {vnd(s.overdue)}</span> : 'Không có khoản quá hạn'}{s.advance > 0 ? <span title="Tiền đã ứng / trả trước NCC, chưa đối trừ vào hoá đơn: đã trừ trong nợ phải trả nhưng không trừ vào khoản quá hạn — sẽ tự đối trừ khi nhận hàng + hoá đơn"> · ứng trước chờ đối trừ {vnd(s.advance)}</span> : null}{s.dueSoon > 0 ? ` · sắp đến hạn ${vnd(s.dueSoon)}` : ''}</div></div>
-      <div className="card kpi"><div className="label">Hạn mức công nợ</div><div className="value">{s.creditLimit ? vnd(s.creditLimit) : '—'}</div><div className="hint">{s.creditLimit ? `Đã dùng ${Math.round((s.creditUsed / s.creditLimit) * 100)}% · còn ${vnd(s.creditLimit - s.creditUsed)}` : 'Chưa khai — thẻ Hợp đồng & điều khoản'}</div></div>
-      <div className="card kpi"><div className="label">Mua tháng này (trước thuế)</div><div className="value">{vnd(s.monthPurchase)}</div><div className="hint">Nhập gần nhất {dmy(s.lastReceipt) || '—'}</div></div>
-      <div className="card kpi"><div className="label">Đơn đặt đang mở</div><div className="value">{s.openOrders}</div><div className="hint">{s.policies} chính sách · {s.attachments} tệp · {s.documents} chứng từ</div></div>
-    </div>
+    <Kpis style={{ marginBottom: 10 }}>
+            <Kpi label="Nợ phải trả (theo sổ)" value={vnd(s.debt)} hint={<>{s.overdue > 0 ? <span className="mh-bad">Quá hạn {vnd(s.overdue)}</span> : 'Không có khoản quá hạn'}{s.advance > 0 ? <span title="Tiền đã ứng / trả trước NCC, chưa đối trừ vào hoá đơn: đã trừ trong nợ phải trả nhưng không trừ vào khoản quá hạn — sẽ tự đối trừ khi nhận hàng + hoá đơn"> · ứng trước chờ đối trừ {vnd(s.advance)}</span> : null}{s.dueSoon > 0 ? ` · sắp đến hạn ${vnd(s.dueSoon)}` : ''}</>} />
+            <Kpi label="Hạn mức công nợ" value={s.creditLimit ? vnd(s.creditLimit) : '—'} hint={s.creditLimit ? `Đã dùng ${Math.round((s.creditUsed / s.creditLimit) * 100)}% · còn ${vnd(s.creditLimit - s.creditUsed)}` : 'Chưa khai — thẻ Hợp đồng & điều khoản'} />
+            <Kpi label="Mua tháng này (trước thuế)" value={vnd(s.monthPurchase)} hint={<>Nhập gần nhất {dmy(s.lastReceipt) || '—'}</>} />
+            <Kpi label="Đơn đặt đang mở" value={s.openOrders} hint={<>{s.policies} chính sách · {s.attachments} tệp · {s.documents} chứng từ</>} />
+          </Kpis>
   );
 
   return (
@@ -106,19 +106,19 @@ export function HoSoNccPage() {
       {/* Lệnh lập / mở phiếu từ các nút ở đầu hồ sơ: chỉ mở hộp phiếu tại chỗ (không vẽ danh sách). */}
       <ChungTuPage embedPartner={code} command={ctCmd} formsOnly />
       {kpis}
-      <div className="card">
-        <div className="tabs" style={{ marginBottom: 0 }}>{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => (LINK_TABS[k] ? navigate(`${LINK_TABS[k]}?ncc=${encodeURIComponent(code)}`) : setTab(k))} title={LINK_TABS[k] ? `Mở ${l} (thẻ mới), lọc sẵn NCC này` : undefined}>{l}{k === 'tong-hop' ? ` (${docs.length}) ↗` : k === 'bao-cao' ? ' ↗' : k === 'mat-hang' ? ` (${s?.items ?? 0})` : KINDS_OF[k] ? ` (${policies.filter((x) => KINDS_OF[k]!.includes(x.kind)).length})` : ''}</button>)}</div>
-        <div style={{ padding: 12 }}>
-          {!data || prof.isLoading ? <Loading /> : <>
-            {tab === 'tong-quan' && <TongQuan code={code} credit={prof.data?.credit} months={prof.data?.months ?? []} docs={docs} allDocs={data.docs} units={data.units} onOpen={(d) => go(`mo=${encodeURIComponent(d.docNo)}`)} onReceipt={(d) => go(`nhan-tu=${d.id}`)} />}
-            {tab === 'mat-hang' && <MatHangNcc code={code} data={data} onChanged={reload} />}
-            {KINDS_OF[tab] && <PolicyBlock tab={tab} policies={policies} kinds={KINDS_OF[tab]!} onAdd={addPolicy} onEdit={(x) => setEditing({ p: x, kinds: KINDS_OF[tab]! })} />}
-            {tab === 'hoa-don' && <HoaDonNccPage embedPartner={code} />}
-            {tab === 'tep' && <TepDinhKem ownerType="partner" ownerId={code} defaultKind="hop_dong" />}
-            {tab === 'nhat-ky' && <LichSu rows={prof.data?.logs ?? []} partnerCode={code} title="Nhật ký của NCC: chính sách, mặt hàng, tệp, chứng từ — ai làm, lúc nào, đổi gì" />}
-          </>}
-        </div>
-      </div>
+      <Card>
+                  <Tabs style={{ marginBottom: 0 }}>{TABS.map(([k, l]) => <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => (LINK_TABS[k] ? navigate(`${LINK_TABS[k]}?ncc=${encodeURIComponent(code)}`) : setTab(k))} title={LINK_TABS[k] ? `Mở ${l} (thẻ mới), lọc sẵn NCC này` : undefined}>{l}{k === 'tong-hop' ? ` (${docs.length}) ↗` : k === 'bao-cao' ? ' ↗' : k === 'mat-hang' ? ` (${s?.items ?? 0})` : KINDS_OF[k] ? ` (${policies.filter((x) => KINDS_OF[k]!.includes(x.kind)).length})` : ''}</button>)}</Tabs>
+                  <div style={{ padding: 12 }}>
+                    {!data || prof.isLoading ? <Loading /> : <>
+                      {tab === 'tong-quan' && <TongQuan code={code} credit={prof.data?.credit} months={prof.data?.months ?? []} docs={docs} allDocs={data.docs} units={data.units} onOpen={(d) => go(`mo=${encodeURIComponent(d.docNo)}`)} onReceipt={(d) => go(`nhan-tu=${d.id}`)} />}
+                      {tab === 'mat-hang' && <MatHangNcc code={code} data={data} onChanged={reload} />}
+                      {KINDS_OF[tab] && <PolicyBlock tab={tab} policies={policies} kinds={KINDS_OF[tab]!} onAdd={addPolicy} onEdit={(x) => setEditing({ p: x, kinds: KINDS_OF[tab]! })} />}
+                      {tab === 'hoa-don' && <HoaDonNccPage embedPartner={code} />}
+                      {tab === 'tep' && <TepDinhKem ownerType="partner" ownerId={code} defaultKind="hop_dong" />}
+                      {tab === 'nhat-ky' && <LichSu rows={prof.data?.logs ?? []} partnerCode={code} title="Nhật ký của NCC: chính sách, mặt hàng, tệp, chứng từ — ai làm, lúc nào, đổi gì" />}
+                    </>}
+                  </div>
+                </Card>
       {editInfo && <PartnerEditor code={code} onClose={() => { setEditInfo(false); void prof.refetch(); }} />}
       {editing && <PolicyForm value={editing.p} all={data?.policies ?? []} kinds={editing.kinds} lockPartner onClose={() => setEditing(null)} onSaved={(_code, stay) => { if (!stay) setEditing(null); reload(); }} />}
     </>
@@ -136,9 +136,9 @@ function TongQuan({ code, credit, months, docs, allDocs, units, onOpen, onReceip
         {openOrders.length ? (
           <table className="mh-mini"><thead><tr><th>Đơn</th><th>Ngày</th><th>Chi nhánh</th><th>Đã nhận / đặt</th><th /></tr></thead><tbody>
             {openOrders.map(({ d, pr }) => (
-              <tr key={d.id}><td><button className="btn btn-xs btn-ghost mono" onClick={() => onOpen(d)}>{d.docNo}</button></td><td>{dmy(d.docDate)}</td><td>{d.branchCode}</td>
+              <tr key={d.id}><td><Button variant="ghost" size="xs" className="mono" onClick={() => onOpen(d)}>{d.docNo}</Button></td><td>{dmy(d.docDate)}</td><td>{d.branchCode}</td>
                 <td><div className="mh-progress"><span style={{ width: `${pr.ordered ? (pr.received / pr.ordered) * 100 : 0}%` }} /></div><span style={{ fontSize: 11 }}>{pr.received} / {pr.ordered}{pr.receipts.length ? ` · ${pr.receipts.join(', ')}` : ''}</span></td>
-                <td><button className="btn btn-xs btn-primary" onClick={() => onReceipt(d)}>Lập phiếu nhập</button></td></tr>
+                <td><Button variant="primary" size="xs" onClick={() => onReceipt(d)}>Lập phiếu nhập</Button></td></tr>
             ))}
           </tbody></table>
         ) : <div className="muted" style={{ fontSize: 12 }}>Không có đơn đang chờ giao.</div>}
@@ -171,7 +171,7 @@ function PolicyBlock({ tab, policies, kinds, onAdd, onEdit }: { tab: Tab; polici
   return (
     <div style={{ marginBottom: 12 }}>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-        {kinds.map((k) => <button key={k} className="btn btn-sm" onClick={() => onAdd(k, kinds)}><Plus size={13} /> {POLICY_LABEL[k]}</button>)}
+        {kinds.map((k) => <Button key={k} size="sm" onClick={() => onAdd(k, kinds)}><Plus size={13} /> {POLICY_LABEL[k]}</Button>)}
         <span className="muted" style={{ fontSize: 12 }}>{hint[tab]}</span>
       </div>
       {all.length > 5 && <div className="row" style={{ gap: 6, marginBottom: 6, alignItems: 'center' }}><input className="input" style={{ width: 260 }} placeholder="Tìm chính sách: loại, nội dung, mã" value={find} onChange={(e) => setFind(e.target.value)} /><span className="muted" style={{ fontSize: 12 }}>{rows.length} / {all.length} chính sách</span></div>}
@@ -189,7 +189,7 @@ function PolicyBlock({ tab, policies, kinds, onAdd, onEdit }: { tab: Tab; polici
                 <td><span className={`badge ${st === 'Đang áp' ? 'badge-ok' : 'badge-gray'}`}>{st}</span></td>
                 <td className="mono" style={{ fontSize: 11 }}>{p.code}</td>
                 <td style={{ fontSize: 11.5 }}>{p.createdBy || '—'} · {p.createdAt ? new Date(p.createdAt).toLocaleString('vi-VN', { hour12: false }) : ''}</td>
-                <td><button className="btn btn-xs" onClick={() => onEdit(p)}>Sửa</button></td>
+                <td><Button size="xs" onClick={() => onEdit(p)}>Sửa</Button></td>
               </tr>
             );
           })}
@@ -247,7 +247,7 @@ function ChungTuKhac({ docs, go }: { docs: StoredDoc[]; go: (q: string) => void 
   const pick = (q: string) => { setOpen(false); go(q); };
   return (
     <div ref={ref} className="ncc-act">
-      <button className="btn btn-sm" aria-expanded={open} onClick={() => { const r = ref.current?.getBoundingClientRect(); setRight(Boolean(r && r.left + 380 > window.innerWidth)); setOpen(!open); }}><Plus size={14} /> Chứng từ khác <span style={{ fontSize: 10, opacity: 0.7 }}>▾</span></button>
+      <Button size="sm" aria-expanded={open} onClick={() => { const r = ref.current?.getBoundingClientRect(); setRight(Boolean(r && r.left + 380 > window.innerWidth)); setOpen(!open); }}><Plus size={14} /> Chứng từ khác <span style={{ fontSize: 10, opacity: 0.7 }}>▾</span></Button>
       {open && (
         <div className="ncc-act-menu" role="menu" style={right ? { right: 0, minWidth: 360 } : { left: 0, minWidth: 360 }}>
           {kinds.map((k) => { const n = docs.filter((d) => d.kind === k).length; return (

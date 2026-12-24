@@ -12,7 +12,7 @@ import { defaultTo, periodFrom } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { BranchSelect, DateRange } from '@/components/filters';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Card, Field, Tab, Tabs } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { AccountPicker, ListPicker } from '@/components/pickers';
 import { DocumentDetail } from '../../../features/documents/DocumentDetail';
@@ -56,20 +56,20 @@ export function ExpenseDetailPage() {
         print={<PrintButton screen="ACC47" templates={EXPENSE_DETAIL_TEMPLATES} disabled={!q.data} getDocs={() => (q.data ? [{ ...f, rows: q.data }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản chi phí</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="64" /></div>
+            <Field label="Tài khoản chi phí"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="64" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
-            <div className="field"><label>Khoản mục</label><ListPicker items={items} value={f.costItems} onChange={(costItems) => set({ costItems })} placeholder="Tất cả" /></div>
-            <div className="field"><label>Bộ phận</label><ListPicker items={depts} value={f.departments} onChange={(departments) => set({ departments })} placeholder="Tất cả" /></div>
+            <Field label="Khoản mục"><ListPicker items={items} value={f.costItems} onChange={(costItems) => set({ costItems })} placeholder="Tất cả" /></Field>
+            <Field label="Bộ phận"><ListPicker items={depts} value={f.departments} onChange={(departments) => set({ departments })} placeholder="Tất cả" /></Field>
           </>
         }
       >
-        <div className="card">
-          <div style={{ padding: '0 16px 16px' }}>
-            <ErrorBox error={q.error ? errorText(q.error) : null} />
-            {q.isLoading ? <Loading /> : <DataGrid storageKey="acc47" rows={q.data ?? []} rowKey={(r, i) => `${i}`} columns={columns} onRowClick={(r) => r.eventId && setDoc(r.eventId)} exportName={`chi-tiet-chi-phi-${f.from}-${f.to}`} exportTitle={`Chi tiết chi phí theo khoản mục, bộ phận TK ${f.account}`} />}
-          </div>
-        </div>
+        <Card>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <ErrorBox error={q.error ? errorText(q.error) : null} />
+                          {q.isLoading ? <Loading /> : <DataGrid storageKey="acc47" rows={q.data ?? []} rowKey={(r, i) => `${i}`} columns={columns} onRowClick={(r) => r.eventId && setDoc(r.eventId)} exportName={`chi-tiet-chi-phi-${f.from}-${f.to}`} exportTitle={`Chi tiết chi phí theo khoản mục, bộ phận TK ${f.account}`} />}
+                        </div>
+                      </Card>
       </FilterLayout>
       {doc && <DocumentDetail id={doc} onClose={() => setDoc(null)} />}
     </>
@@ -101,21 +101,21 @@ export function DimensionSummaryPage() {
         print={<PrintButton screen="ACC69" templates={DIMENSION_SUM_TEMPLATES} disabled={!q.data} getDocs={() => (q.data ? [{ ...f, label, rows: q.data }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản (trống = mọi TK)</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="Ví dụ 64, 131" /></div>
+            <Field label="Tài khoản (trống = mọi TK)"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="Ví dụ 64, 131" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
           </>
         }
       >
-        <div className="card">
-          <div className="tabs" role="tablist">
-            {DIMS.map((d) => <button key={d.key} role="tab" className={`tab ${f.dimension === d.key ? 'active' : ''}`} onClick={() => set({ dimension: d.key })}>Theo {d.label.toLowerCase()}</button>)}
-          </div>
-          <div style={{ padding: '0 16px 16px' }}>
-            <ErrorBox error={q.error ? errorText(q.error) : null} />
-            {q.isLoading ? <Loading /> : <DataGrid storageKey={`acc69-${f.dimension}`} rows={q.data ?? []} rowKey={(r) => `${r.code}|${r.accountCode}`} columns={columns} exportName={`tong-hop-theo-${f.dimension}-${f.from}-${f.to}`} />}
-          </div>
-        </div>
+        <Card>
+                        <Tabs>
+                                            {DIMS.map((d) => <Tab key={d.key} active={f.dimension === d.key} onClick={() => set({ dimension: d.key })}>Theo {d.label.toLowerCase()}</Tab>)}
+                                          </Tabs>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <ErrorBox error={q.error ? errorText(q.error) : null} />
+                          {q.isLoading ? <Loading /> : <DataGrid storageKey={`acc69-${f.dimension}`} rows={q.data ?? []} rowKey={(r) => `${r.code}|${r.accountCode}`} columns={columns} exportName={`tong-hop-theo-${f.dimension}-${f.from}-${f.to}`} />}
+                        </div>
+                      </Card>
       </FilterLayout>
     </>
   );
@@ -148,18 +148,18 @@ export function CashByItemPage() {
         print={<PrintButton screen="ACC75" templates={CASH_ITEM_TEMPLATES} disabled={!q.data} getDocs={() => (q.data ? [{ ...f, items: q.data.columns, rows: q.data.rows }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản tiền (trống = 111, 112, 113)</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="111, 1121…" /></div>
+            <Field label="Tài khoản tiền (trống = 111, 112, 113)"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="111, 1121…" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
           </>
         }
       >
-        <div className="card">
-          <div style={{ padding: '0 16px 16px' }}>
-            <ErrorBox error={q.error ? errorText(q.error) : null} />
-            {q.isLoading ? <Loading /> : <DataGrid storageKey="acc75" rows={q.data?.rows ?? []} rowKey={(r) => `${r.entryId}|${r.cashAccount}`} columns={columns} onRowClick={(r) => r.eventId && setDoc(r.eventId)} exportName={`nhat-ky-chi-tien-khoan-muc-${f.from}-${f.to}`} />}
-          </div>
-        </div>
+        <Card>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <ErrorBox error={q.error ? errorText(q.error) : null} />
+                          {q.isLoading ? <Loading /> : <DataGrid storageKey="acc75" rows={q.data?.rows ?? []} rowKey={(r) => `${r.entryId}|${r.cashAccount}`} columns={columns} onRowClick={(r) => r.eventId && setDoc(r.eventId)} exportName={`nhat-ky-chi-tien-khoan-muc-${f.from}-${f.to}`} />}
+                        </div>
+                      </Card>
       </FilterLayout>
       {doc && <DocumentDetail id={doc} onClose={() => setDoc(null)} />}
     </>
@@ -189,19 +189,19 @@ export function ExpenseItemBranchPage() {
         print={<PrintButton screen="ACC90" templates={ITEM_BRANCH_TEMPLATES} disabled={!q.data} getDocs={() => (q.data ? [{ ...f, branches: q.data.branches, rows: q.data.rows }] : [])} />}
         filters={
           <>
-            <div className="field"><label>Tài khoản chi phí</label><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="64" /></div>
+            <Field label="Tài khoản chi phí"><AccountPicker className="input w-md" value={f.account} onChange={(account) => set({ account })} placeholder="64" /></Field>
             <DateRange from={f.from} to={f.to} onChange={(from, to) => set({ from, to })} />
             <BranchSelect value={f.branchCodes} onChange={(branchCodes) => set({ branchCodes })} />
             <label className="checkbox" style={{ alignSelf: 'flex-end', height: 34 }}><input type="checkbox" checked={f.byDepartment === 'true'} onChange={(e) => set({ byDepartment: e.target.checked ? 'true' : 'false' })} /> Tách theo bộ phận</label>
           </>
         }
       >
-        <div className="card">
-          <div style={{ padding: '0 16px 16px' }}>
-            <ErrorBox error={q.error ? errorText(q.error) : null} />
-            {q.isLoading ? <Loading /> : <DataGrid storageKey="acc90" rows={q.data?.rows ?? []} rowKey={(r) => `${r.accountCode}|${r.costItemCode}|${r.departmentCode}`} columns={columns} exportName={`chi-phi-khoan-muc-chi-nhanh-${f.from}-${f.to}`} />}
-          </div>
-        </div>
+        <Card>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <ErrorBox error={q.error ? errorText(q.error) : null} />
+                          {q.isLoading ? <Loading /> : <DataGrid storageKey="acc90" rows={q.data?.rows ?? []} rowKey={(r) => `${r.accountCode}|${r.costItemCode}|${r.departmentCode}`} columns={columns} exportName={`chi-phi-khoan-muc-chi-nhanh-${f.from}-${f.to}`} />}
+                        </div>
+                      </Card>
       </FilterLayout>
     </>
   );

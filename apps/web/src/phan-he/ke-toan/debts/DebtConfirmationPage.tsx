@@ -13,7 +13,7 @@ import { amountInWords } from '@/lib/docso';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterLayout } from '@/components/ReportPanel';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Loading } from '@/components/ui';
+import { ErrorBox, Loading, Button, Card, Field } from '@/components/ui';
 import { useTenant } from '../../../features/system/TenantPage';
 
 interface Line { date: string; docNo: string; invoiceNo: string; description: string; debit: number; credit: number }
@@ -67,29 +67,29 @@ export function DebtConfirmationPage() {
       <FilterLayout
         filters={
           <>
-            <div className="field"><label>Từ ngày</label><input type="date" className="input" value={f.from} onChange={(e) => set({ from: e.target.value })} /></div>
-            <div className="field"><label>Đến ngày</label><input type="date" className="input" value={f.to} onChange={(e) => set({ to: e.target.value })} /></div>
-            <div className="field"><label>Tài khoản</label>
-              <select className="select input" value={f.account} onChange={(e) => set({ account: e.target.value })}>
-                <option value="*">Mọi tài khoản công nợ</option><option value="131">131 — Phải thu khách hàng</option><option value="331">331 — Phải trả người bán</option>
-                <option value="141">141 — Tạm ứng</option><option value="1388">1388 — Phải thu khác</option><option value="3388">3388 — Phải trả khác</option>
-              </select>
-            </div>
+            <Field label="Từ ngày"><input type="date" className="input" value={f.from} onChange={(e) => set({ from: e.target.value })} /></Field>
+            <Field label="Đến ngày"><input type="date" className="input" value={f.to} onChange={(e) => set({ to: e.target.value })} /></Field>
+            <Field label="Tài khoản">
+                                    <select className="select input" value={f.account} onChange={(e) => set({ account: e.target.value })}>
+                                      <option value="*">Mọi tài khoản công nợ</option><option value="131">131 — Phải thu khách hàng</option><option value="331">331 — Phải trả người bán</option>
+                                      <option value="141">141 — Tạm ứng</option><option value="1388">1388 — Phải thu khác</option><option value="3388">3388 — Phải trả khác</option>
+                                    </select>
+                                  </Field>
           </>
         }
       >
-        <div className="card">
-          <div style={{ padding: '0 16px 16px' }}>
-            <div className="row" style={{ gap: 10, marginBottom: 10, alignItems: 'center' }}>
-              <span>Đã chọn <b>{selected.size}</b> đối tác</span>
-              <label className="checkbox"><input type="checkbox" checked={withDetail} onChange={(e) => setWithDetail(e.target.checked)} /> Kèm chi tiết chứng từ trong kỳ</label>
-              <button className="btn btn-primary" disabled={!selected.size || busy} onClick={() => void print()}><Printer size={16} /> In biên bản</button>
-            </div>
-            <div className="muted" style={{ marginBottom: 6 }}>Dư dương: đối tác nợ đơn vị; dư âm: đơn vị nợ đối tác. Đối tác vừa mua vừa bán thì biên bản ghi từng tài khoản và số còn nợ sau bù trừ.</div>
-            <ErrorBox error={q.error ? errorText(q.error) : err} />
-            {q.isLoading ? <Loading /> : <DataGrid storageKey="cn07" rows={rows} rowKey={(r) => r.partner.code} columns={columns} exportName={`doi-chieu-cong-no-${f.from}-${f.to}`} exportTitle={`Đối chiếu công nợ từ ${date(f.from)} đến ${date(f.to)}`} />}
-          </div>
-        </div>
+        <Card>
+                        <div style={{ padding: '0 16px 16px' }}>
+                          <div className="row" style={{ gap: 10, marginBottom: 10, alignItems: 'center' }}>
+                            <span>Đã chọn <b>{selected.size}</b> đối tác</span>
+                            <label className="checkbox"><input type="checkbox" checked={withDetail} onChange={(e) => setWithDetail(e.target.checked)} /> Kèm chi tiết chứng từ trong kỳ</label>
+                            <Button variant="primary" disabled={!selected.size || busy} onClick={() => void print()}><Printer size={16} /> In biên bản</Button>
+                          </div>
+                          <div className="muted" style={{ marginBottom: 6 }}>Dư dương: đối tác nợ đơn vị; dư âm: đơn vị nợ đối tác. Đối tác vừa mua vừa bán thì biên bản ghi từng tài khoản và số còn nợ sau bù trừ.</div>
+                          <ErrorBox error={q.error ? errorText(q.error) : err} />
+                          {q.isLoading ? <Loading /> : <DataGrid storageKey="cn07" rows={rows} rowKey={(r) => r.partner.code} columns={columns} exportName={`doi-chieu-cong-no-${f.from}-${f.to}`} exportTitle={`Đối chiếu công nợ từ ${date(f.from)} đến ${date(f.to)}`} />}
+                        </div>
+                      </Card>
       </FilterLayout>
       {printing && <ConfirmationPrint data={printing} onDone={() => setPrinting(null)} />}
     </>

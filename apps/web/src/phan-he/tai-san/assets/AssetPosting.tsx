@@ -14,7 +14,7 @@ import { api, errorText } from '@/lib/api';
 import { money, today } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { DataGrid, type Column } from '@/components/DataGrid';
-import { ErrorBox, Field, Loading, Modal } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, Card, Button, Alert } from '@/components/ui';
 import { AccountPicker, PartnerPicker } from '@/components/pickers';
 
 type Line = { debitAccount: string; creditAccount: string; amount: string; description: string; partnerCode: string; taxCode: string; taxAmount: string; costItem?: string; department?: string; contract?: string };
@@ -59,10 +59,10 @@ export function PostingDialog({ code, kind, onClose }: { code: string; kind: 'in
   const a = sug.data?.asset;
   return (
     <Modal wide title={`${kind === 'increase' ? 'Hạch toán ghi tăng' : 'Hạch toán ghi giảm / thanh lý'} — ${code}`} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Đóng</button>{!done && <button className="btn btn-primary" disabled={!ok || save.isPending} onClick={() => save.mutate()}>Ghi sổ phiếu kế toán</button>}</>}>
-      {done && <div className="alert alert-ok full">{done}</div>}
+      footer={<><Button onClick={onClose}>Đóng</Button>{!done && <Button variant="primary" disabled={!ok || save.isPending} onClick={() => save.mutate()}>Ghi sổ phiếu kế toán</Button>}</>}>
+      {done && <Alert tone="ok" className="full">{done}</Alert>}
       {a && <div className="full muted">{a.name} · nguyên giá <b>{money(a.currentCost)}</b> · đã {a.kind === 'fixed_asset' ? 'khấu hao' : 'phân bổ'} <b>{money(a.accumulated)}</b> · còn lại <b>{money(a.remaining)}</b>{a.lastPeriod ? ` · tới tháng ${a.lastPeriod.slice(5)}/${a.lastPeriod.slice(0, 4)}` : ''}</div>}
-      {sug.data?.warnings.map((w) => <div key={w} className="alert alert-warn full">{w}</div>)}
+      {sug.data?.warnings.map((w) => <Alert key={w} tone="warn" className="full">{w}</Alert>)}
       <Field label={kind === 'increase' ? 'Ngày ghi tăng' : 'Ngày ghi giảm'}><input type="date" className="input" value={docDate} onChange={(e) => setDocDate(e.target.value)} /></Field>
       <Field label={kind === 'increase' ? 'Nhà cung cấp (đối tượng của phiếu)' : 'Đối tượng của phiếu'}><PartnerPicker activeOnly value={partnerCode} onChange={setPartnerCode} placeholder="Không bắt buộc" /></Field>
       <Field label="Diễn giải" full><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
@@ -81,17 +81,17 @@ export function PostingDialog({ code, kind, onClose }: { code: string; kind: 'in
                 </td>
                 <td style={{ minWidth: 150 }}><PartnerPicker activeOnly value={l.partnerCode} onChange={(partnerCode) => setLine(i, { partnerCode })} placeholder="Như phiếu" /></td>
                 <td><input className="input" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} /></td>
-                <td><button className="btn btn-sm" title="Bỏ dòng" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}><Trash2 size={14} /></button></td>
+                <td><Button size="sm" title="Bỏ dòng" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}><Trash2 size={14} /></Button></td>
               </tr>
             ))}
           </tbody>
         </table>
         <div className="row" style={{ gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
-          <button className="btn btn-sm" onClick={() => setLines((ls) => [...ls, blank()])}><Plus size={14} /> Thêm dòng</button>
+          <Button size="sm" onClick={() => setLines((ls) => [...ls, blank()])}><Plus size={14} /> Thêm dòng</Button>
           {kind === 'decrease' && (
             <>
-              <button className="btn btn-sm" onClick={() => setLines((ls) => [...ls, blank({ debitAccount: '1311', creditAccount: '7111', description: 'Thu nhập thanh lý, nhượng bán tài sản', taxCode: 'R10' })])}><Plus size={14} /> Giá bán thanh lý</button>
-              <button className="btn btn-sm" onClick={() => setLines((ls) => [...ls, blank({ debitAccount: '8111', creditAccount: '1111', description: 'Chi phí thanh lý, nhượng bán tài sản' })])}><Plus size={14} /> Chi phí thanh lý</button>
+              <Button size="sm" onClick={() => setLines((ls) => [...ls, blank({ debitAccount: '1311', creditAccount: '7111', description: 'Thu nhập thanh lý, nhượng bán tài sản', taxCode: 'R10' })])}><Plus size={14} /> Giá bán thanh lý</Button>
+              <Button size="sm" onClick={() => setLines((ls) => [...ls, blank({ debitAccount: '8111', creditAccount: '1111', description: 'Chi phí thanh lý, nhượng bán tài sản' })])}><Plus size={14} /> Chi phí thanh lý</Button>
             </>
           )}
         </div>
@@ -116,7 +116,7 @@ const mm = (p: string) => `${p.slice(5)}/${p.slice(0, 4)}`;
 export function PlanDialog({ code, onClose }: { code: string; onClose: () => void }) {
   const q = useQuery({ queryKey: ['asset-plan', code], queryFn: () => api.get<{ name: string; depreciable: number; months: PlanMonth[] }>(`/api/v1/assets/${encodeURIComponent(code)}/plan`) });
   return (
-    <Modal wide title={`Lịch khấu hao / phân bổ — ${code}`} onClose={onClose} footer={<button className="btn" onClick={onClose}>Đóng</button>}>
+    <Modal wide title={`Lịch khấu hao / phân bổ — ${code}`} onClose={onClose} footer={<Button onClick={onClose}>Đóng</Button>}>
       <div className="full">
         <ErrorBox error={q.error ? errorText(q.error) : null} />
         {q.isLoading ? <Loading /> : q.data && (
@@ -170,18 +170,18 @@ export function AssetPlanPage() {
   return (
     <>
       <PageHeader title="Kế hoạch khấu hao, phân bổ" code="TS01" subtitle="Số khấu hao / phân bổ từng tháng của mọi tài sản, công cụ, chi phí trả trước: tháng đã ghi sổ và kế hoạch các tháng tới" helpKey="tai-san" />
-      <div className="card">
-        <div className="filters">
-          <div className="field"><label>Từ tháng</label><input type="month" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-          <div className="field"><label>Số tháng</label><select className="select input" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[3, 6, 12, 24, 36].map((n) => <option key={n} value={n}>{n} tháng</option>)}</select></div>
-          <div className="field"><label>Nhóm</label><select className="select input" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">Tất cả</option><option value="fixed_asset">Tài sản cố định</option><option value="tool">Công cụ dụng cụ</option><option value="prepaid">Chi phí trả trước</option></select></div>
-        </div>
-        <div style={{ padding: '0 16px 16px' }}>
-          <div className="muted" style={{ marginBottom: 6 }}>Số đen: đã ghi sổ · số xám: kế hoạch (tính theo thẻ hiện tại) · số đỏ: tháng đã qua chưa trích. Bấm một dòng để xem lịch cả vòng đời.</div>
-          <ErrorBox error={q.error ? errorText(q.error) : null} />
-          {q.isLoading ? <Loading /> : <DataGrid storageKey="ts01" rows={q.data?.rows ?? []} rowKey={(r) => r.code} columns={columns} onRowClick={(r) => setOpen(r.code)} exportName={`ke-hoach-khau-hao-${from}`} exportTitle={`Kế hoạch khấu hao, phân bổ ${months} tháng từ ${mm(from)}`} />}
-        </div>
-      </div>
+      <Card>
+                  <div className="filters">
+                    <Field label="Từ tháng"><input type="month" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+                    <Field label="Số tháng"><select className="select input" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[3, 6, 12, 24, 36].map((n) => <option key={n} value={n}>{n} tháng</option>)}</select></Field>
+                    <Field label="Nhóm"><select className="select input" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">Tất cả</option><option value="fixed_asset">Tài sản cố định</option><option value="tool">Công cụ dụng cụ</option><option value="prepaid">Chi phí trả trước</option></select></Field>
+                  </div>
+                  <div style={{ padding: '0 16px 16px' }}>
+                    <div className="muted" style={{ marginBottom: 6 }}>Số đen: đã ghi sổ · số xám: kế hoạch (tính theo thẻ hiện tại) · số đỏ: tháng đã qua chưa trích. Bấm một dòng để xem lịch cả vòng đời.</div>
+                    <ErrorBox error={q.error ? errorText(q.error) : null} />
+                    {q.isLoading ? <Loading /> : <DataGrid storageKey="ts01" rows={q.data?.rows ?? []} rowKey={(r) => r.code} columns={columns} onRowClick={(r) => setOpen(r.code)} exportName={`ke-hoach-khau-hao-${from}`} exportTitle={`Kế hoạch khấu hao, phân bổ ${months} tháng từ ${mm(from)}`} />}
+                  </div>
+                </Card>
       {open && <PlanDialog code={open} onClose={() => setOpen(null)} />}
     </>
   );

@@ -13,7 +13,7 @@ import { api, errorText } from '@/lib/api';
 import { money } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { ListPicker, PartnerPicker } from '@/components/pickers';
@@ -112,35 +112,35 @@ export function DimensionsPage({ kind }: { kind: DimensionKind }) {
   return (
     <>
       <PageHeader title={meta.title} code={meta.code} subtitle={meta.subtitle} helpKey={meta.helpKey} />
-      <div className="card">
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true, extra: isContract ? { type: 'rent' } : {} })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={remove}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey={`dim2-${kind}`}
-            exportName={`danh-muc-${kind}`}
-            groupable
-            exportRef={exportRef}
-            rows={q.data ?? []}
-            rowKey={(r) => r.code}
-            onSelect={setSel}
-            onRowDoubleClick={(r) => canWrite && setEditing(r)}
-            rowClassName={(r) => (r.isActive ? '' : 'muted')}
-            footerLabel={false}
-            emptyText={(q.data ?? []).length ? undefined : 'Chưa có mã nào. Khi danh mục còn trống, phiếu nhập chưa bắt buộc chọn chiều này.'}
-            columns={columns}
-          />
-        )}
-      </div>
+      <Card>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true, extra: isContract ? { type: 'rent' } : {} })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={remove}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey={`dim2-${kind}`}
+                      exportName={`danh-muc-${kind}`}
+                      groupable
+                      exportRef={exportRef}
+                      rows={q.data ?? []}
+                      rowKey={(r) => r.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(r) => canWrite && setEditing(r)}
+                      rowClassName={(r) => (r.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      emptyText={(q.data ?? []).length ? undefined : 'Chưa có mã nào. Khi danh mục còn trống, phiếu nhập chưa bắt buộc chọn chiều này.'}
+                      columns={columns}
+                    />
+                  )}
+                </Card>
       {editing && <DimensionForm kind={kind} value={editing} parents={q.data ?? []} onClose={() => setEditing(null)} />}
     </>
   );
@@ -186,7 +186,7 @@ function DimensionForm({ kind, value, parents, onClose }: { kind: DimensionKind;
   const total = sched.filter((x) => x.status !== 'cancelled').reduce((t, x) => t + x.amount, 0);
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} wide={isContract} title={meta.form} onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !code || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Đóng</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !code || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Đóng</Button></>}>
       {isContract && <div className="field-title full">Thông tin chung hợp đồng</div>}
       <Field label="Mã (*)"><input className="input mono" value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value.trim() })} autoFocus /></Field>
       <Field label="Tên" full={!isContract}><input className="input" value={v.name ?? ''} onChange={(e) => set({ name: e.target.value })} /></Field>
@@ -247,13 +247,12 @@ function DimensionForm({ kind, value, parents, onClose }: { kind: DimensionKind;
             <label className="sub-field"><span>Mỗi kỳ (tháng)</span><input className="input num" style={{ width: 70 }} value={gen.months} onChange={(e) => setGen({ ...gen, months: e.target.value.replace(/\D/g, '') })} /></label>
             <label className="sub-field"><span>Số tiền mỗi kỳ</span><input className="input num" style={{ width: 140 }} value={gen.amount ? money(n(gen.amount)) : ''} onChange={(e) => setGen({ ...gen, amount: e.target.value })} /></label>
             <label className="sub-field"><span>Thuế nộp thay mỗi kỳ</span><input className="input num" style={{ width: 130 }} value={gen.tax ? money(n(gen.tax)) : ''} onChange={(e) => setGen({ ...gen, tax: e.target.value })} /></label>
-            <button type="button" className="btn" disabled={!gen.first || !n(gen.periods) || !n(gen.amount)}
-              onClick={() => { if (sched.some((x) => x.status === 'paid') && !window.confirm('Lịch hiện có kỳ đã trả. Sinh lại sẽ thay toàn bộ lịch. Tiếp tục?')) return; setSched(generate(gen.first, n(gen.periods), Math.max(1, n(gen.months)), n(gen.amount), n(gen.tax))); setSchedDirty(true); }}>
-              Sinh lịch
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => { const last = sched[sched.length - 1]; setSched([...sched, { seq: (last?.seq ?? 0) + 1, dueDate: last?.dueDate ?? '', amount: last?.amount ?? 0, taxAmount: last?.taxAmount ?? 0, description: '', status: 'pending', paidDate: null, paidRef: '' }]); setSchedDirty(true); }}>
-              <Plus size={14} /> Thêm kỳ
-            </button>
+            <Button type="button" disabled={!gen.first || !n(gen.periods) || !n(gen.amount)} onClick={() => { if (sched.some((x) => x.status === 'paid') && !window.confirm('Lịch hiện có kỳ đã trả. Sinh lại sẽ thay toàn bộ lịch. Tiếp tục?')) return; setSched(generate(gen.first, n(gen.periods), Math.max(1, n(gen.months)), n(gen.amount), n(gen.tax))); setSchedDirty(true); }}>
+                                    Sinh lịch
+                                  </Button>
+            <Button type="button" variant="ghost" onClick={() => { const last = sched[sched.length - 1]; setSched([...sched, { seq: (last?.seq ?? 0) + 1, dueDate: last?.dueDate ?? '', amount: last?.amount ?? 0, taxAmount: last?.taxAmount ?? 0, description: '', status: 'pending', paidDate: null, paidRef: '' }]); setSchedDirty(true); }}>
+                                    <Plus size={14} /> Thêm kỳ
+                                  </Button>
           </div>
           {sched.length > 0 && (
             <div className="table-wrap" style={{ maxHeight: 280 }}>
@@ -273,7 +272,7 @@ function DimensionForm({ kind, value, parents, onClose }: { kind: DimensionKind;
                         </select>
                       </td>
                       <td><input className="input" style={{ width: 130 }} value={x.paidRef} disabled={x.status !== 'paid'} onChange={(e) => setRow(i, { paidRef: e.target.value })} /></td>
-                      <td><button type="button" className="btn btn-sm btn-ghost" title="Xoá kỳ" onClick={() => { setSched((xs) => xs.filter((_, j) => j !== i)); setSchedDirty(true); }}><Trash2 size={14} /></button></td>
+                      <td><Button type="button" variant="ghost" size="sm" title="Xoá kỳ" onClick={() => { setSched((xs) => xs.filter((_, j) => j !== i)); setSchedDirty(true); }}><Trash2 size={14} /></Button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -283,7 +282,7 @@ function DimensionForm({ kind, value, parents, onClose }: { kind: DimensionKind;
           <div className="muted" style={{ marginTop: 4 }}>Các kỳ chưa trả hiện ở màn <b>Lịch thanh toán hợp đồng</b> (nhắc hạn). Bấm Ghi để lưu cả hợp đồng và lịch.</div>
         </div>
       )}
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }

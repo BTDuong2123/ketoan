@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
-import { ErrorBox, Modal } from './ui';
+import { ErrorBox, Modal, Alert, Field, Button } from './ui';
 import { errorText } from '@/lib/api';
 
 export interface ImportColumn { key: string; header: string }
@@ -129,18 +129,18 @@ export function ExcelImport({ columns, keyColumn, onImport, onTemplate, disabled
 
   return (
     <>
-      <button className="btn btn-sm" disabled={disabled} onClick={() => input.current?.click()} title="Nạp tệp Excel theo tiêu đề cột của lưới"><FileUp size={14} /> {buttonLabel ?? 'Tìm file excel để nhập'}</button>
-      {onTemplate && <button className="btn btn-sm" onClick={onTemplate} title="Xuất lưới đang xem làm mẫu nhập liệu"><FileDown size={14} /> Tạo mẫu nhập liệu</button>}
+      <Button size="sm" disabled={disabled} onClick={() => input.current?.click()} title="Nạp tệp Excel theo tiêu đề cột của lưới"><FileUp size={14} /> {buttonLabel ?? 'Tìm file excel để nhập'}</Button>
+      {onTemplate && <Button size="sm" onClick={onTemplate} title="Xuất lưới đang xem làm mẫu nhập liệu"><FileDown size={14} /> Tạo mẫu nhập liệu</Button>}
       <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
       {book && (
         <Modal title={`Nhập Excel: ${book.name}`} onClose={close} wide={Boolean(check?.preview)}
-          footer={<>{!result && <button className="btn btn-primary" disabled={busy || !parsed?.rows.length || (onCheck ? !check?.ok : false)} onClick={() => void run()}>{busy ? (onCheck && !check ? 'Đang kiểm tra…' : 'Đang ghi…') : onCheck && check ? `Ghi ${check.ok.toLocaleString('vi-VN')} dòng đúng` : 'Ghi'}</button>}<button className="btn" onClick={close}>Đóng</button></>}>
+          footer={<>{!result && <Button variant="primary" disabled={busy || !parsed?.rows.length || (onCheck ? !check?.ok : false)} onClick={() => void run()}>{busy ? (onCheck && !check ? 'Đang kiểm tra…' : 'Đang ghi…') : onCheck && check ? `Ghi ${check.ok.toLocaleString('vi-VN')} dòng đúng` : 'Ghi'}</Button>}<Button onClick={close}>Đóng</Button></>}>
           {book.sheets.length > 1 && (
-            <div className="field full"><label>Sheet</label>
-              <select className="select input" value={sheet} onChange={(e) => { setSheet(e.target.value); setResult(null); }}>{book.sheets.map((s) => <option key={s} value={s}>{s}</option>)}</select>
-            </div>
+            <Field label="Sheet" full>
+                                    <select className="select input" value={sheet} onChange={(e) => { setSheet(e.target.value); setResult(null); }}>{book.sheets.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+                                  </Field>
           )}
-          {parsed && !parsed.found.length && <div className="alert alert-bad full">Không thấy dòng tiêu đề có cột "{keyHeader}". Dùng "Tạo mẫu nhập liệu" để lấy đúng tiêu đề cột.</div>}
+          {parsed && !parsed.found.length && <Alert tone="bad" className="full">Không thấy dòng tiêu đề có cột "{keyHeader}". Dùng "Tạo mẫu nhập liệu" để lấy đúng tiêu đề cột.</Alert>}
           {parsed && parsed.found.length > 0 && !result && (
             <div className="full">
               <p><b>{parsed.rows.length.toLocaleString('vi-VN')}</b> dòng có {keyHeader}.</p>
@@ -163,8 +163,8 @@ export function ExcelImport({ columns, keyColumn, onImport, onTemplate, disabled
           )}
           {result && (
             <div className="full">
-              <div className="alert alert-ok">Đã cập nhật {result.updated.toLocaleString('vi-VN')} dòng{result.skipped ? `, bỏ qua ${result.skipped.toLocaleString('vi-VN')} dòng không đổi` : ''}.</div>
-              {result.errors.length > 0 && <div className="alert alert-bad" style={{ maxHeight: 220, overflow: 'auto' }}>{result.errors.slice(0, 200).map((e, i) => <div key={i}>{e}</div>)}</div>}
+              <Alert tone="ok">Đã cập nhật {result.updated.toLocaleString('vi-VN')} dòng{result.skipped ? `, bỏ qua ${result.skipped.toLocaleString('vi-VN')} dòng không đổi` : ''}.</Alert>
+              {result.errors.length > 0 && <Alert tone="bad" style={{ maxHeight: 220, overflow: 'auto' }}>{result.errors.slice(0, 200).map((e, i) => <div key={i}>{e}</div>)}</Alert>}
             </div>
           )}
           <ErrorBox error={err} />

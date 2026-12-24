@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { PageHeader } from '@/components/PageHeader';
-import { ErrorBox, Field, Loading, Modal, useViewAgain } from '@/components/ui';
+import { ErrorBox, Field, Loading, Modal, useViewAgain, Alert, Button, Card } from '@/components/ui';
 import { DataGrid, type Column } from '@/components/DataGrid';
 import { CatalogToolbar } from '@/components/CatalogToolbar';
 import { BranchPicker } from '@/components/filters';
@@ -38,50 +38,50 @@ export function WarehousesPage() {
   return (
     <>
       <PageHeader title="Danh mục kho" code="DM12" subtitle="Kho của từng chi nhánh — kho mặc định nhận các dòng nhập xuất không ghi mã kho" helpKey="chi-nhanh" />
-      <div className="card">
-        <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>
-          <span className="muted">Chi nhánh</span>
-          <BranchPicker value={branch} onChange={setBranch} placeholder="Tất cả chi nhánh" className="input w-lg" />
-          <span className="muted">{rows.length} kho</span>
-        </div>
-        <CatalogToolbar
-          canWrite={canWrite}
-          hasSelection={Boolean(sel)}
-          busy={del.isPending}
-          onAdd={() => setEditing({ isNew: true, isActive: true, branchCode: branch || sel?.branchCode || '' })}
-          onEdit={() => sel && setEditing(sel)}
-          onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá kho ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
-          onRefresh={() => q.refetch()}
-          onExport={() => exportRef.current?.()}
-        />
-        <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
-        {q.isLoading ? <Loading /> : (
-          <DataGrid
-            storageKey="dm12"
-            exportName="kho"
-            groupable
-            exportRef={exportRef}
-            rows={rows}
-            rowKey={(w) => w.code}
-            onSelect={setSel}
-            onRowDoubleClick={(w) => canWrite && setEditing(w)}
-            rowClassName={(w) => (w.isActive ? '' : 'muted')}
-            footerLabel={false}
-            columns={[
-              { key: 'branchCode', header: 'Chi nhánh', type: 'code', width: 120 },
-              { key: 'branchName', header: 'Tên chi nhánh', width: 160 },
-              { key: 'code', header: 'Mã kho', type: 'code', width: 110 },
-              { key: 'name', header: 'Tên kho', width: 200 },
-              { key: 'address', header: 'Địa chỉ', width: 260 },
-              { key: 'isActive', header: 'Theo dõi', type: 'check', width: 70 },
-              { key: 'isDefault', header: 'Kho mặc định', type: 'check', width: 90 },
-              { key: 'isPromo', header: 'Kho khuyến mại', type: 'check', width: 100 },
-              { key: 'account', header: 'Tài khoản', type: 'code', width: 90 },
-              { key: 'note', header: 'Ghi chú', width: 200 },
-            ] satisfies Column<Warehouse>[]}
-          />
-        )}
-      </div>
+      <Card>
+                  <div className="row" style={{ gap: 8, alignItems: 'center', padding: '6px 8px' }}>
+                    <span className="muted">Chi nhánh</span>
+                    <BranchPicker value={branch} onChange={setBranch} placeholder="Tất cả chi nhánh" className="input w-lg" />
+                    <span className="muted">{rows.length} kho</span>
+                  </div>
+                  <CatalogToolbar
+                    canWrite={canWrite}
+                    hasSelection={Boolean(sel)}
+                    busy={del.isPending}
+                    onAdd={() => setEditing({ isNew: true, isActive: true, branchCode: branch || sel?.branchCode || '' })}
+                    onEdit={() => sel && setEditing(sel)}
+                    onDelete={() => { if (sel && window.confirm(`Bạn có chắc chắn muốn xoá kho ${sel.code} - ${sel.name}?`)) del.mutate(sel.code); }}
+                    onRefresh={() => q.refetch()}
+                    onExport={() => exportRef.current?.()}
+                  />
+                  <ErrorBox error={q.error ? errorText(q.error) : del.error ? errorText(del.error) : null} />
+                  {q.isLoading ? <Loading /> : (
+                    <DataGrid
+                      storageKey="dm12"
+                      exportName="kho"
+                      groupable
+                      exportRef={exportRef}
+                      rows={rows}
+                      rowKey={(w) => w.code}
+                      onSelect={setSel}
+                      onRowDoubleClick={(w) => canWrite && setEditing(w)}
+                      rowClassName={(w) => (w.isActive ? '' : 'muted')}
+                      footerLabel={false}
+                      columns={[
+                        { key: 'branchCode', header: 'Chi nhánh', type: 'code', width: 120 },
+                        { key: 'branchName', header: 'Tên chi nhánh', width: 160 },
+                        { key: 'code', header: 'Mã kho', type: 'code', width: 110 },
+                        { key: 'name', header: 'Tên kho', width: 200 },
+                        { key: 'address', header: 'Địa chỉ', width: 260 },
+                        { key: 'isActive', header: 'Theo dõi', type: 'check', width: 70 },
+                        { key: 'isDefault', header: 'Kho mặc định', type: 'check', width: 90 },
+                        { key: 'isPromo', header: 'Kho khuyến mại', type: 'check', width: 100 },
+                        { key: 'account', header: 'Tài khoản', type: 'code', width: 90 },
+                        { key: 'note', header: 'Ghi chú', width: 200 },
+                      ] satisfies Column<Warehouse>[]}
+                    />
+                  )}
+                </Card>
       {editing && <WarehouseForm value={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -106,7 +106,7 @@ function WarehouseForm({ value, onClose }: { value: Partial<Warehouse> & { isNew
   const check = (k: 'isActive' | 'isDefault' | 'isPromo', label: string) => <label className="checkbox"><input type="checkbox" checked={k === 'isActive' ? v.isActive !== false : Boolean(v[k])} onChange={(e) => set({ [k]: e.target.checked })} /> {label}</label>;
   return (
     <Modal viewAgain={viewAgain} viewFirst={!value.isNew} wide title="Thông tin kho" onClose={onClose}
-      footer={<><button className="btn btn-primary" disabled={save.isPending || !v.code?.trim() || !v.branchCode || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</button><button className="btn" onClick={onClose}>Thoát</button></>}>
+      footer={<><Button variant="primary" disabled={save.isPending || !v.code?.trim() || !v.branchCode || !v.name?.trim()} onClick={() => save.mutate()}>Ghi</Button><Button onClick={onClose}>Thoát</Button></>}>
       <fieldset className="fgroup">
         <legend>Thông tin kho</legend>
         <Field label="Mã kho (*)" hint="Khớp mã kho của dòng nhập xuất gửi sang"><input className="input mono" maxLength={12} value={v.code ?? ''} disabled={!value.isNew} onChange={(e) => set({ code: e.target.value })} autoFocus /></Field>
@@ -123,7 +123,7 @@ function WarehouseForm({ value, onClose }: { value: Partial<Warehouse> & { isNew
           </div>
         </Field>
       </fieldset>
-      {save.error && <div className="alert alert-bad full">{errorText(save.error)}</div>}
+      {save.error && <Alert tone="bad" className="full">{errorText(save.error)}</Alert>}
     </Modal>
   );
 }
