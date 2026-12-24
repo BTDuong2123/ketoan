@@ -146,6 +146,12 @@ Mục tiêu: mở một file là đọc hết được. **File quá khoảng 300
 
 File con không import ngược file chính (tránh import vòng): phần dùng chung đưa ra file `-common`.
 
+## 5c-1. Khuôn zod
+
+- Khuôn sửa một phần (PATCH) dựng bằng `patchOf(khuônTạo)` (`core/http.ts`), không dùng `.partial()` trên khuôn có `.default()`: zod 4 điền mặc định cho trường không gửi, nên sửa một trường sẽ ghi đè các trường khác.
+- Khuôn con có mặc định bên trong mà cả khối bỏ trống được: `.prefault({})`, không phải `.default({})`.
+- Câu báo lỗi mặc định và phần đổi sang tiếng Việt ở `core/zod-messages.ts`, kiểm ở `test/zod-messages.test.ts`.
+
 ## 5d. Bảo mật khi viết code
 
 Kiểm thử hồi quy ở `apps/api/test/bao-mat.test.ts`. Khi thêm chức năng:

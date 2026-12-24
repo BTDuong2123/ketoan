@@ -217,5 +217,5 @@ export interface IngestResult {
 export const APPROVABLE_DOC_TYPES = ['sale', 'sale_return', 'purchase', 'purchase_return', 'transfer', 'stock_adjustment', 'cash_transfer', 'customer_payment', 'supplier_payment'] as const;
 
 export type ApprovableDocType = (typeof APPROVABLE_DOC_TYPES)[number];
-export const postingModesSchema = z.object(Object.fromEntries(APPROVABLE_DOC_TYPES.map((t) => [t, z.enum(['auto', 'approve']).default('approve')])) as Record<ApprovableDocType, z.ZodDefault<z.ZodEnum<['auto', 'approve']>>>);
+export const postingModesSchema = z.object(Object.fromEntries(APPROVABLE_DOC_TYPES.map((t) => [t, z.enum(['auto', 'approve']).default('approve')])) as Record<ApprovableDocType, z.ZodDefault<z.ZodEnum<{ auto: 'auto'; approve: 'approve' }>>>);
 export type PostingModes = z.infer<typeof postingModesSchema>;

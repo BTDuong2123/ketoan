@@ -35,7 +35,7 @@ export const invoiceInputSchema = z.object({
   total: money.default(0),
   source: z.enum(['manual', 'excel', 'ai', 'api']).default('manual'),
   note: z.string().max(1000).default(''),
-  data: z.record(z.unknown()).default({}),
+  data: z.record(z.string(), z.unknown()).default({}),
   lines: z.array(invoiceLineSchema).min(1, 'Hoá đơn chưa có dòng hàng').max(2000),
 });
 
@@ -45,7 +45,7 @@ export const parsedInvoiceSchema = z.object({
   form: z.string().optional(), series: z.string().optional(), no: z.coerce.string().min(1), date: z.string().optional(),
   sellerTaxCode: z.string().optional(), sellerName: z.string().optional(), buyerTaxCode: z.string().optional(), priceIncludesVat: z.boolean().optional(),
   totalBeforeTax: z.number().optional(), totalDiscount: z.number().optional(), totalTax: z.number().optional(), total: z.number().optional(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   lines: z.array(z.object({
     nccSku: z.coerce.string().optional(), nccName: z.coerce.string().default(''), nccUnit: z.coerce.string().optional(), qty: z.number(), price: z.number().optional(),
     discountAmount: z.number().optional(), amount: z.number().optional(), taxRate: z.number().nullable().optional(), taxAmount: z.number().optional(), isGift: z.boolean().optional(),

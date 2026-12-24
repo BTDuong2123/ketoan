@@ -10,7 +10,7 @@ export const reasonSchema = z.object({
   revenueAccount: acc.optional(),
   expenseAccount: acc.optional(),
   cashflowCode: z.string().trim().max(16).optional(),
-  flags: z.record(z.unknown()).default({}),
+  flags: z.record(z.string(), z.unknown()).default({}),
   isActive: z.boolean().default(true),
 });
 export type ReasonInput = z.infer<typeof reasonSchema>;
@@ -69,4 +69,8 @@ export const DEFAULT_KEYS = {
 /** Khoá thuộc form ACC41 (phần trên); các khoá còn lại hiện ở phần "Bộ định khoản". */
 export const FORM_KEYS = ['cash', 'tax_output', 'tax_input', 'goods_in_transit', 'internal_receivable_goods', 'internal_payable_goods', 'internal_receivable', 'internal_payable', 'internal_cogs', 'commission_debit', 'commission_credit'] as const;
 
-export const defaultsSchema = z.record(z.enum(Object.keys(DEFAULT_KEYS) as [keyof typeof DEFAULT_KEYS]), acc.min(3));
+/** Chỉ gửi khoá cần sửa. Khoá lạ báo kèm tên khoá và danh sách khoá đúng (z.partialRecord chỉ báo chung chung). */
+export const defaultsSchema = z.record(z.string(), acc.min(3)).superRefine((v, ctx) => {
+  const values = Object.keys(DEFAULT_KEYS);
+  for (const key of Object.keys(v)) if (!values.includes(key)) ctx.addIssue({ code: 'invalid_value', values, input: key, path: [key] });
+});

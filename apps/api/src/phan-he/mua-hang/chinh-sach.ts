@@ -15,7 +15,7 @@ const num = z.number().finite().min(0);
 export const pct = z.number().finite().min(0).max(100);
 
 /** Khuôn quy tắc từng loại — kế toán nhập bằng form, máy chủ vẫn kiểm. */
-export const RULE_SCHEMAS: Record<PolicyKind, z.ZodTypeAny> = {
+export const RULE_SCHEMAS: Record<PolicyKind, z.ZodType> = {
   trade_discount: z.union([z.object({ pct }), z.object({ amount: num })]),
   // Bảng nhiều mã: mỗi dòng một mã (một mã nhiều dòng khi khác ĐVT / SL tối thiểu); % hoặc giảm tiền trên 1 ĐVT.
   item_discount: z.object({ items: z.array(z.object({ sku: z.string().trim().min(1).max(64), pct: pct.optional(), amount: num.optional(), unit: z.string().trim().max(32).optional(), minQty: num.optional(), note: z.string().max(200).optional() })
@@ -35,9 +35,9 @@ export const RULE_SCHEMAS: Record<PolicyKind, z.ZodTypeAny> = {
   period_rebate: z.object({ period: z.enum(['month', 'quarter', 'year']), tiers: z.array(z.object({ from: num, pct })).min(1), vatPct: z.number().optional() }),
   target_rebate: z.object({ period: z.enum(['month', 'quarter', 'year']), target: z.number().positive(), tiers: z.array(z.object({ fromPct: num, pct })).min(1) }),
   stage_rebate: z.object({ mode: z.enum(['stage', 'cumulative']), stages: z.array(z.object({ from: z.number().int().min(1).max(31), to: z.number().int().min(1).max(31), min: num, pct: pct.optional(), amount: num.optional() })).min(1) }),
-  credit_limit: z.object({ limit: z.number().positive(), warnPct: pct.default(90), branches: z.record(num).default({}) }),
+  credit_limit: z.object({ limit: z.number().positive(), warnPct: pct.default(90), branches: z.record(z.string(), num).default({}) }),
   payment_term: termSchema,
-  supply_target: z.object({ period: z.string().regex(/^\d{4}-\d{2}$/), branches: z.record(num) }),
+  supply_target: z.object({ period: z.string().regex(/^\d{4}-\d{2}$/), branches: z.record(z.string(), num) }),
   lot_tracking: z.object({ required: z.boolean().default(true) }),
   gift_budget: z.object({ program: z.string().trim().min(1), amount: z.number().positive() }),
   contract: z.object({ no: z.string().trim().min(1).max(64), signedOn: day.optional(), note: z.string().trim().max(500).optional() }),
@@ -52,7 +52,7 @@ export const policyInputSchema = z.object({
   validTo: day.optional().nullable(),
   priority: z.number().int().default(0),
   isActive: z.boolean().default(true),
-  rule: z.record(z.unknown()),
+  rule: z.record(z.string(), z.unknown()),
 }).superRefine((p, ctx) => {
   const r = RULE_SCHEMAS[p.kind].safeParse(p.rule);
   if (!r.success) ctx.addIssue({ code: 'custom', path: ['rule'], message: `Nội dung chính sách chưa đúng: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}` });

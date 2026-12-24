@@ -15,7 +15,7 @@ const itemSchema = z.object({
   key: z.string().trim().min(1).max(64), sku: z.string().trim().max(64).default(''), name: z.string().trim().max(500).default(''), unit: z.string().trim().max(32).optional(),
   pack: z.number().positive().optional(), nccSku: z.string().trim().max(64).optional(), partnerCode: z.string().trim().max(64).optional(),
   currentMax: z.number().min(0).optional(), suggestedMax: z.number().min(0).optional(), avgPerDay: z.number().min(0).optional(), windowDays: z.number().int().min(0).optional(),
-  proposedMax: z.number().min(0, 'Max đề nghị không âm').optional(), maxByShop: z.record(z.number().min(0)).optional(), note: z.string().trim().max(300).optional(),
+  proposedMax: z.number().min(0, 'Max đề nghị không âm').optional(), maxByShop: z.record(z.string(), z.number().min(0)).optional(), note: z.string().trim().max(300).optional(),
   applied: z.boolean().optional(),
 });
 

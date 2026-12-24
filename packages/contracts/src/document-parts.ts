@@ -122,7 +122,7 @@ export const baseDocument = {
    */
   sourceRef: z.object({ type: z.string().trim().max(64), id: z.string().trim().max(64), label: z.string().trim().max(120).optional(), url: z.string().trim().max(500).optional().transform((u) => (u && isHttpUrl(u) ? u : undefined)) }).optional(),
   /** Dữ liệu thêm của hệ thống nguồn, lưu nguyên để tra cứu, không dùng để định khoản. */
-  extra: z.record(z.unknown()).optional(),
+  extra: z.record(z.string(), z.unknown()).optional(),
 };
 
 /** Một dòng hàng của phiếu kho (chuyển kho, điều chỉnh kho): chỉ có số lượng và giá trị. */

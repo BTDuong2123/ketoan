@@ -44,7 +44,7 @@ export const connectionSchema = z
     /** woocommerce: chi nhánh nhận đơn, loại thuế mặc định của dòng hàng, mã hình thức thanh toán theo cổng thanh toán. */
     branchCode: z.string().trim().max(32).default(''),
     taxCode: z.string().trim().max(16).default('KCT'),
-    methodMap: z.record(z.string().trim().max(32)).default({}),
+    methodMap: z.record(z.string(), z.string().trim().max(32)).default({}),
     enabled: z.boolean().default(true),
     /** Kết nối chính tới hệ thống bán hàng (đầu chuẩn): cầu nối website ↔ chi nhánh ở danh mục Chi nhánh. Chỉ một kết nối. */
     primary: z.boolean().default(false),

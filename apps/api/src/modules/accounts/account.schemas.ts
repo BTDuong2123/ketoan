@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { queryBool } from '../../core/http.js';
+import { patchOf, queryBool } from '../../core/http.js';
 
 const accountCode = z.string().trim().regex(/^[0-9A-Za-z]{3,20}$/, 'Số tài khoản 3–20 ký tự chữ số');
 
@@ -30,7 +30,7 @@ export const accountCreateSchema = z.object({
 });
 export type AccountCreate = z.infer<typeof accountCreateSchema>;
 
-export const accountUpdateSchema = accountCreateSchema.omit({ code: true, parentCode: true }).partial().extend({
+export const accountUpdateSchema = patchOf(accountCreateSchema.omit({ code: true, parentCode: true })).extend({
   isActive: z.boolean().optional(),
 });
 export type AccountUpdate = z.infer<typeof accountUpdateSchema>;

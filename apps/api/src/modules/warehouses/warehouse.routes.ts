@@ -14,7 +14,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { authOf, requirePermission, type AuthContext } from '../../core/auth.js';
-import { ok } from '../../core/http.js';
+import { ok, patchOf } from '../../core/http.js';
 import { Errors } from '../../core/errors.js';
 import { writeAudit } from '../../core/audit.js';
 import { db, type Db } from '../../db/client.js';
@@ -32,7 +32,7 @@ const bodySchema = z.object({
   account: z.string().trim().max(32).default(''),
   note: z.string().trim().max(500).default(''),
 });
-const patchSchema = bodySchema.omit({ code: true }).partial();
+const patchSchema = patchOf(bodySchema.omit({ code: true }));
 type Body = z.infer<typeof bodySchema>;
 
 export interface WarehouseDto { code: string; branchCode: string; branchName: string; name: string; address: string; isActive: boolean; isDefault: boolean; isPromo: boolean; account: string; note: string }

@@ -93,7 +93,7 @@ export const dimensionInputSchema = z.object({
   note: z.string().trim().max(500).default(''),
   isActive: z.boolean().default(true),
   /** Thông tin thêm của hợp đồng: type, signedDate, endDate, value, partnerCode, landlordTax. */
-  extra: z.record(z.unknown()).default({}),
+  extra: z.record(z.string(), z.unknown()).default({}),
 });
 
 export type DimensionInput = z.infer<typeof dimensionInputSchema>;

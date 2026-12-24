@@ -9,11 +9,11 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import { jsonSchemaTransform, serializerCompiler } from 'fastify-type-provider-zod';
 import { env } from './config/env.js';
 import { db } from './db/client.js';
 import { authPlugin } from './core/auth.js';
-import { registerErrorHandler } from './core/http.js';
+import { registerErrorHandler, zodValidator } from './core/http.js';
 import { selectEnabled } from './core/addins.js';
 import { BUILTIN_ADDINS } from './addins/index.js';
 
@@ -30,7 +30,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     trustProxy: (_addr, hop) => hop < env.TRUST_PROXY,
   });
 
-  app.setValidatorCompiler(validatorCompiler);
+  app.setValidatorCompiler(zodValidator);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandler(app);
 
