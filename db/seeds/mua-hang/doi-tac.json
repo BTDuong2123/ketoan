@@ -1,0 +1,144 @@
+{
+  "partners": [
+    {
+      "code": "NCC-ANPHU",
+      "name": "Công ty TNHH Thương Mại An Phú",
+      "taxCode": "9900000111",
+      "group": "NCC hàng hóa",
+      "address": "Số 2 đường Mẫu, Hà Nội",
+      "phone": "0900000000",
+      "openingDebt": 362057680
+    },
+    {
+      "code": "NCC-BINHMINH",
+      "name": "Công ty Bình Minh",
+      "taxCode": "0101111222",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NCC-DONGA",
+      "name": "Công ty Đông Á Mẫu",
+      "taxCode": "0102222333",
+      "group": "NCC hàng hóa",
+      "openingDebt": 480000000
+    },
+    {
+      "code": "NCC-ANLENE",
+      "name": "Nhà phân phối Anlene miền Bắc",
+      "taxCode": "0103333444",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NCC-VANTAI",
+      "name": "Công ty vận tải Minh Phát",
+      "taxCode": "0104444555",
+      "group": "NCC dịch vụ",
+      "openingDebt": 0
+    },
+    {
+      "code": "NCC-QUATANG",
+      "name": "Công ty quà tặng Hồng Phát",
+      "taxCode": "0105555666",
+      "group": "NCC quà tặng",
+      "openingDebt": 0
+    },
+    {
+      "code": "NCC-TANMAU",
+      "name": "Công ty TNHH Phân phối Tân Mẫu",
+      "taxCode": "0106666777",
+      "group": "NCC hàng hóa",
+      "address": "Số 2 đường Mẫu, Hà Nội",
+      "phone": "0900000000",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC100227",
+      "name": "Công ty TNHH Thương Mại Cát Tường",
+      "taxCode": "9900000129",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC100214",
+      "name": "Công ty TNHH Thương Mại và Xây Dựng Đức Mẫu",
+      "taxCode": "9900000136",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC100495",
+      "name": "Công ty cổ phần Minh Mẫu",
+      "taxCode": "9900000143",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC209097",
+      "name": "Công ty TNHH Lam Mẫu",
+      "taxCode": "9900000150",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC208354",
+      "name": "Công ty TNHH Thương Mại Gia Mẫu",
+      "taxCode": "9900000168",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC100220",
+      "name": "Công ty TNHH TM & Dịch vụ Vận Tải Hải Mẫu",
+      "taxCode": "9900000175",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    },
+    {
+      "code": "NC100620",
+      "name": "Công ty TNHH DV TM và XNK Khang Mẫu",
+      "taxCode": "9900000182",
+      "group": "NCC hàng hóa",
+      "openingDebt": 0
+    }
+  ],
+  "branches": [
+    {
+      "code": "CN-NA",
+      "name": "CN Nghệ An"
+    },
+    {
+      "code": "CN-ND",
+      "name": "CN Nam Định"
+    },
+    {
+      "code": "CN-PT",
+      "name": "CN Phú Thọ"
+    },
+    {
+      "code": "CN-HCM",
+      "name": "CN Hồ Chí Minh"
+    }
+  ],
+  "holidays": [
+    "2026-01-01",
+    "2026-02-16",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-20",
+    "2026-04-27",
+    "2026-04-30",
+    "2026-05-01",
+    "2026-09-01",
+    "2026-09-02"
+  ],
+  "brandOpeningDebt": {
+    "ANLENE": {
+      "CN-ND": 250000000,
+      "CN-PT": 0,
+      "CN-HCM": 150000000
+    }
+  }
+}

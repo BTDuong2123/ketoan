@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+backups/
+
+# Cấu hình Docker riêng từng máy (tên miền .local, ổ dữ liệu…): không đưa lên git
+docker-compose.override.yml
+apps/api/data/
+/data/
+
+# Tệp chạy riêng trên từng máy
+.local/
